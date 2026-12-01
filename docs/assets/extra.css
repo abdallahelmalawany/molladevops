@@ -27,6 +27,7 @@
   --tool-azure: #0078d4;
   --tool-numpy: #0b7fab;
   --tool-pandas: #c8037a;
+  --tool-ml: #059669;
   --tool: var(--mld-teal-700);
 }
 
@@ -77,6 +78,7 @@
   --tool-azure: #38bdf8;
   --tool-numpy: #4dd0e1;
   --tool-pandas: #f472b6;
+  --tool-ml: #34d399;
   --tool: var(--mld-teal-400);
 }
 
@@ -86,6 +88,7 @@ body[data-section="kubernetes"] { --tool: var(--tool-kubernetes); }
 body[data-section="azure"]      { --tool: var(--tool-azure); }
 body[data-section="numpy"]      { --tool: var(--tool-numpy); }
 body[data-section="pandas"]     { --tool: var(--tool-pandas); }
+body[data-section="ml-course"]  { --tool: var(--tool-ml); }
 
 /* ---------- Header & tabs ---------- */
 .md-header {
@@ -269,6 +272,7 @@ body[data-section="pandas"]     { --tool: var(--tool-pandas); }
 .mld-card--azure      { --card: var(--tool-azure); }
 .mld-card--numpy      { --card: var(--tool-numpy); }
 .mld-card--pandas     { --card: var(--tool-pandas); }
+.mld-card--ml         { --card: var(--tool-ml); }
 .mld-card--soon       { --card: var(--mld-slate-400); opacity: .7; }
 
 .mld-card__head { display: flex; align-items: center; gap: .55rem; margin-bottom: .5rem; }

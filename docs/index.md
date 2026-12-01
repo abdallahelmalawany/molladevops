@@ -18,7 +18,7 @@ hide:
 [:material-rocket-launch: Start with Kubernetes](kubernetes/index.md){ .md-button }
 
 <div class="mld-stats">
-<span><b>5</b> tracks</span>
+<span><b>6</b> tracks</span>
 <span><b>90+</b> pages</span>
 <span><b>4</b> exam guides · CKA · CKS · AZ-900 · Terraform</span>
 <span><b>100%</b> tested NumPy &amp; pandas examples</span>
@@ -88,8 +88,18 @@ DataFrames, cleaning, group-by, joins, time series and feature engineering.
 <div class="mld-links" markdown>[Start](pandas/index.md) [Cheat sheet](pandas/14-cheatsheet.md) [Exercises](pandas/13-exercises.md)</div>
 </div>
 
+<div class="mld-card mld-card--ml" markdown>
+<div class="mld-card__head" markdown>:material-robot-outline: <span class="mld-card__name">ML Course</span><span class="mld-card__step">03</span></div>
+
+Machine learning from zero for junior engineers — following ML Zoomcamp, lesson by lesson.
+
+<p><span class="mld-badge">ML Zoomcamp</span><span class="mld-badge">In progress</span></p>
+
+<div class="mld-links" markdown>[Start](ml-course/index.md) [Latest lesson](ml-course/01-ml-vs-rules-supervised.md)</div>
+</div>
+
 <div class="mld-card mld-card--soon" markdown>
-<div class="mld-card__head" markdown>:material-brain: <span class="mld-card__name">MLOps</span><span class="mld-card__step">03</span></div>
+<div class="mld-card__head" markdown>:material-brain: <span class="mld-card__name">MLOps</span><span class="mld-card__step">04</span></div>
 
 Experiment tracking, model registry, serving and monitoring.
 

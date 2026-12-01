@@ -234,4 +234,8 @@ nav:
               - Exercises with Solutions: pandas/13-exercises.md
               - Cheat Sheet: pandas/14-cheatsheet.md
               - pandas 3 Migration: pandas/15-pandas3-migration.md
+      - ML Course:
+          - ml-course/index.md
+          - Module 1 · Introduction:
+              - "1.1–1.3 ML vs Rules & Supervised Learning": ml-course/01-ml-vs-rules-supervised.md
   - Tags: tags.md

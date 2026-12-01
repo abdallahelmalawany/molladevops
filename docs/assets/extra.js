@@ -1,7 +1,7 @@
-// Tag the page with its top-level section (terraform, kubernetes, azure, numpy, pandas)
+// Tag the page with its top-level section (terraform, kubernetes, azure, numpy, pandas, ml-course)
 // so CSS can apply a per-tool accent colour. Re-runs on instant navigation.
 function mldSetSection() {
-  var known = ["terraform", "kubernetes", "azure", "numpy", "pandas"];
+  var known = ["terraform", "kubernetes", "azure", "numpy", "pandas", "ml-course"];
   var parts = window.location.pathname.split("/").filter(Boolean);
   var section = "home";
   for (var i = 0; i < parts.length; i++) {
