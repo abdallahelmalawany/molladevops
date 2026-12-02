@@ -238,4 +238,5 @@ nav:
           - ml-course/index.md
           - Module 1 · Introduction:
               - "1.1–1.3 ML vs Rules & Supervised Learning": ml-course/01-ml-vs-rules-supervised.md
+              - "1.4–1.5 CRISP-DM & Model Selection": ml-course/02-crisp-dm-model-selection.md
   - Tags: tags.md

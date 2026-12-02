@@ -323,3 +323,5 @@ Things that matter once a model leaves the notebook:
 - Andrew Ng — [Machine Learning Specialization](https://www.coursera.org/specializations/machine-learning-introduction), Course 1 Week 1 (supervised vs unsupervised; audit for free)
 
 Related pages on this site: [NumPy for Machine Learning](../numpy/12-numpy-for-ml.md) · [pandas for Machine Learning](../pandas/12-pandas-for-ml.md)
+
+Next lesson: [1.4 – 1.5 CRISP-DM & Model Selection](02-crisp-dm-model-selection.md)

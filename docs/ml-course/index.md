@@ -24,8 +24,8 @@ A step-by-step machine learning course for **junior and fresh engineers**, follo
 | # | Page | Videos | Status |
 |---|------|--------|--------|
 | 1 | [ML vs Rule-Based Systems & Supervised Learning](01-ml-vs-rules-supervised.md) | 1.1 – 1.3 | :material-check-circle: Done |
-| 2 | CRISP-DM & model selection | 1.4 – 1.5 | Next |
-| 3 | Environment, NumPy, linear algebra & pandas refresher | 1.6 – 1.10 | Planned |
+| 2 | [CRISP-DM & Model Selection](02-crisp-dm-model-selection.md) | 1.4 – 1.5 | :material-check-circle: Done |
+| 3 | Environment, NumPy, linear algebra & pandas refresher | 1.6 – 1.10 | Next |
 
 ## Big picture
 
