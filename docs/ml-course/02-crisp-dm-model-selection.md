@@ -315,4 +315,4 @@ round(candidates[best_name].score(X_test, y_test), 3)   # -> 0.92   close to 0.9
 - scikit-learn — [`train_test_split`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html) and [Cross-validation: evaluating estimator performance](https://scikit-learn.org/stable/modules/cross_validation.html)
 - Google — [Rules of Machine Learning](https://developers.google.com/machine-learning/guides/rules-of-ml) (start simple, measure, iterate)
 
-Previous: [1.1 – 1.3 ML vs Rules & Supervised Learning](01-ml-vs-rules-supervised.md) · Next lesson: environment setup, NumPy, linear algebra and pandas refresher (1.6 – 1.10).
+Previous: [1.1 – 1.3 ML vs Rules & Supervised Learning](01-ml-vs-rules-supervised.md) · Next lesson: [1.6 – 1.8 Environment, NumPy & Linear Algebra](03-environment-numpy-linear-algebra.md)

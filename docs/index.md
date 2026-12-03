@@ -95,7 +95,7 @@ Machine learning from zero for junior engineers — following ML Zoomcamp, lesso
 
 <p><span class="mld-badge">ML Zoomcamp</span><span class="mld-badge">In progress</span></p>
 
-<div class="mld-links" markdown>[Start](ml-course/index.md) [Latest lesson](ml-course/02-crisp-dm-model-selection.md)</div>
+<div class="mld-links" markdown>[Start](ml-course/index.md) [Latest lesson](ml-course/03-environment-numpy-linear-algebra.md)</div>
 </div>
 
 <div class="mld-card mld-card--soon" markdown>
