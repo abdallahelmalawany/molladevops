@@ -418,4 +418,4 @@ bool(np.allclose(A_inv @ A, np.eye(2)))    # -> True    use allclose: floats are
 - MIT OCW — [18.06 Linear Algebra (Gilbert Strang)](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/) for the full course
 - Deisenroth, Faisal & Ong — [*Mathematics for Machine Learning*](https://mml-book.github.io/) (free PDF), chapter 2
 
-Previous: [1.4 – 1.5 CRISP-DM & Model Selection](02-crisp-dm-model-selection.md) · Next: 1.9 – 1.10 pandas & module summary
+Previous: [1.4 – 1.5 CRISP-DM & Model Selection](02-crisp-dm-model-selection.md) · Next: [1.9 pandas & Car-Price Practice](04-pandas-car-price.md)

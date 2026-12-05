@@ -240,4 +240,5 @@ nav:
               - "1.1–1.3 ML vs Rules & Supervised Learning": ml-course/01-ml-vs-rules-supervised.md
               - "1.4–1.5 CRISP-DM & Model Selection": ml-course/02-crisp-dm-model-selection.md
               - "1.6–1.8 Environment, NumPy & Linear Algebra": ml-course/03-environment-numpy-linear-algebra.md
+              - "1.9 pandas & Car-Price Practice": ml-course/04-pandas-car-price.md
   - Tags: tags.md
