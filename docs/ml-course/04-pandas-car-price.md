@@ -524,4 +524,4 @@ Load and clean the data first (Step 1 above), then answer each question with pan
 
 On this site: [pandas section](../pandas/index.md) · [Cleaning data](../pandas/05-cleaning.md) · [GroupBy](../pandas/07-groupby.md) · [pandas for ML](../pandas/12-pandas-for-ml.md)
 
-Previous: [1.6 – 1.8 Environment, NumPy & Linear Algebra](03-environment-numpy-linear-algebra.md) · Next: 1.10 Module 1 summary
+Previous: [1.6 – 1.8 Environment, NumPy & Linear Algebra](03-environment-numpy-linear-algebra.md) · Next: [1.10 Module 1 Summary](05-module-1-summary.md)

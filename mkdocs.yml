@@ -241,4 +241,7 @@ nav:
               - "1.4–1.5 CRISP-DM & Model Selection": ml-course/02-crisp-dm-model-selection.md
               - "1.6–1.8 Environment, NumPy & Linear Algebra": ml-course/03-environment-numpy-linear-algebra.md
               - "1.9 pandas & Car-Price Practice": ml-course/04-pandas-car-price.md
+              - "1.10 Module 1 Summary": ml-course/05-module-1-summary.md
+          - Module 2 · Regression:
+              - "2.1–2.3 Car-Price Project, Data Prep & EDA": ml-course/06-car-price-project-eda.md
   - Tags: tags.md

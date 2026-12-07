@@ -27,7 +27,9 @@ A step-by-step machine learning course for **junior and fresh engineers**, follo
 | 2 | [CRISP-DM & Model Selection](02-crisp-dm-model-selection.md) | 1.4 – 1.5 | :material-check-circle: Done |
 | 3 | [Environment, NumPy & Linear Algebra](03-environment-numpy-linear-algebra.md) | 1.6 – 1.8 | :material-check-circle: Done |
 | 4 | [pandas for ML: Car-Price Practice](04-pandas-car-price.md) | 1.9 | :material-check-circle: Done |
-| 5 | Module 1 summary | 1.10 | Next |
+| 5 | [Module 1 Summary & Self-Check](05-module-1-summary.md) | 1.10 | :material-check-circle: Done |
+| 6 | [Car-Price Project: Data Preparation & EDA](06-car-price-project-eda.md) | 2.1 – 2.3 | :material-check-circle: Done |
+| 7 | Validation framework & linear regression | 2.4 – … | Next |
 
 ## Big picture
 
