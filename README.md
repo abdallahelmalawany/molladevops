@@ -32,3 +32,14 @@ docs/
     ├── index.md
     └── 01-...md … 18-...md
 ```
+
+## Checking code examples
+
+Every ```python block in the NumPy, pandas, ML course and vector DB pages is executed and its `# -> expected` comments are verified:
+
+```bash
+pip install -r scripts/requirements-docs-check.txt
+python scripts/check_docs.py docs/numpy/*.md docs/pandas/*.md docs/ml-course/*.md docs/vector-db/*.md
+```
+
+Mark a block `# no-run` to skip it (e.g. it downloads a model or needs a server). The same check runs in GitHub Actions (`.github/workflows/docs-check.yml`).

@@ -47,7 +47,7 @@ np.median(x)               # -> np.float64(4.5)
 np.std(x)                  # -> np.float64(2.0)        population std (ddof=0)
 np.std(x, ddof=1)          # sample std (divide by n-1) — matches pandas default
 np.var(x)                  # -> np.float64(4.0)
-np.percentile(x, [25, 50, 75])   # -> array([4.  , 4.5 , 5.5 ])
+np.percentile(x, [25, 50, 75])   # -> array([4. , 4.5, 5.5])
 np.quantile(x, 0.9)        # 90th percentile
 np.ptp(x)                  # -> np.float64(7.0)        max - min (peak to peak)
 np.average(x, weights=np.arange(1, 9))   # weighted mean

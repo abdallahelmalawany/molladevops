@@ -70,31 +70,7 @@ docs[scores.argmax()]        # 'Cabin baggage limit is 7 kg per passenger.'
 
 ## Chunking: قبل الـ embedding
 
-مينفعش تعمل embedding لـ PDF 100 صفحة كـ vector واحد — المعنى هيتوه، والـ models ليها **max input length** (مثلاً 256–512 tokens لـ MiniLM، 8192 لـ OpenAI). فبنقسم الداتا **chunks**:
-
-| Strategy | إزاي | إمتى |
-|---|---|---|
-| Fixed size + overlap | كل ~500 token، و overlap ~50–100 | default بسيط ومقبول |
-| By structure | بالـ headings / paragraphs / sections | docs منظمة (Markdown, HTML, policies) |
-| Semantic | تقسم لما المعنى يتغير | أدق، أغلى |
-
-```python
-def chunk_text(text, size=40, overlap=10):
-    """Split into word windows of `size` words, each overlapping the previous by `overlap`."""
-    words = text.split()
-    step = size - overlap
-    return [" ".join(words[i:i + size]) for i in range(0, max(len(words) - overlap, 1), step)]
-
-text = " ".join(f"w{i}" for i in range(100))   # a 100-word document
-chunks = chunk_text(text)
-len(chunks)                          # -> 3
-chunks[1].split()[:2]                # -> ['w30', 'w31']   starts 10 words before chunk 0 ends
-```
-
-الـ **overlap** بيمنع إن جملة مهمة تتقطع نصين في chunks مختلفة.
-
-!!! info "خزّن مع كل chunk"
-    الـ text الأصلي + metadata: `source`، `section`، `page`، `updated_at`، `lang`… هتحتاجهم في الـ **filtering** وفي إنك تعرض للـ user الإجابة جت منين (citations).
+مينفعش تعمل embedding لـ PDF 100 صفحة كـ vector واحد — المعنى هيتوه، والـ models ليها **max input length** (مثلاً 256 token لـ `all-MiniLM-L6-v2`، 8192 لـ OpenAI). فبنقسم الداتا **chunks** الأول، ونخزن مع كل chunk الـ metadata بتاعته. الموضوع ده مهم كفاية إن ليه صفحة لوحده: **[Chunking & Metadata](03-chunking.md)**.
 
 ## تختار embedding model إزاي؟
 
@@ -119,7 +95,7 @@ for dims in (384, 768, 1536, 3072):
 round(1_000_000 * 1536 * 4 / 1024**3, 2)   # -> 5.72
 ```
 
-ده raw vectors بس — الـ HNSW index بيزود فوقهم (الـ graph links). عشان كده الـ [quantization](05-internals.md#quantization) مهم.
+ده raw vectors بس — الـ HNSW index بيزود فوقهم (الـ graph links). عشان كده الـ [quantization](06-internals.md#quantization) مهم.
 
 ## قواعد لازم تمشي عليها
 
@@ -128,12 +104,39 @@ round(1_000_000 * 1536 * 4 / 1024**3, 2)   # -> 5.72
 - سجّل **model name + version** مع الـ collection. لو غيرته → **re-embed كل حاجة** (اعمل collection جديدة وبدّل عليها: blue/green زي الـ deployments).
 - لو هتستخدم cosine/dot، خلي `normalize_embeddings=True` عشان الـ scores تبقى consistent.
 
+## Exercises
+
+**1.** عندك 5M chunk ومحتار بين model بـ 384 dim و model بـ 1024 dim. احسب الـ raw memory (float32) للاتنين.
+
+??? success "Solution"
+
+    ```python
+    for dims in (384, 1024):
+        print(dims, round(5_000_000 * dims * 4 / 1024**3, 2), "GiB")
+    # 384 7.15 GiB
+    # 1024 19.07 GiB
+
+    round(5_000_000 * 1024 * 4 / 1024**3, 2)   # -> 19.07
+    ```
+
+    ده raw vectors بس، والـ HNSW والـ replicas بيضاعفوا الرقم. قرّر بعد ما تقيس الجودة على داتا بتاعتك: لو الفرق في الـ recall صغير، الـ 384 أوفر بكتير.
+
+**2.** الـ docs عربي والـ users بيسألوا بالمصري وأحياناً بالإنجليزي. تختار embedding model إزاي؟
+
+??? success "Solution"
+    Multilingual model (مثلاً `bge-m3` أو `multilingual-e5` أو multilingual MiniLM). اعمل eval set فيه أسئلة بالمصري والفصحى والإنجليزي، وقارن 2–3 models بالـ recall@k. اختبر كمان الأسئلة اللي فيها كلمات إنجليزي مكتوبة عربي ("الـ refund").
+
+**3.** إيه الغلط في ده: الـ documents اتعملها embedding بـ `normalize_embeddings=True`، والـ queries من غير normalize، والـ index بـ dot product؟
+
+??? success "Solution"
+    الـ scores هتتأثر بطول الـ query vector، فمش هتساوي cosine، والمقارنة بين queries مختلفة (أو أي threshold) هتبوظ. لازم نفس الـ preprocessing للاتنين — أو استخدم cosine في الـ index.
+
 ## Quick recap
 
 - [x] Embedding = vector بطول ثابت بيمثل المعنى؛ الـ model هو اللي "بيفهم"، الـ DB بتقارن أرقام.
 - [x] Text: sentence-transformers (local) أو APIs؛ **عربي ← multilingual model**.
 - [x] Images/audio: CLIP / CLAP بيحطوا أنواع مختلفة في **نفس الـ space**.
-- [x] **Chunking** مع overlap + metadata قبل الـ embedding.
+- [x] **Chunking** + metadata قبل الـ embedding ([صفحة الـ chunking](03-chunking.md)).
 - [x] اختار بالـ quality على داتا بتاعتك + اللغة + الـ dimensions (memory) + التكلفة.
 - [x] نفس الـ model للـ docs والـ queries؛ تغيير الـ model = re-embed.
 
@@ -145,4 +148,4 @@ round(1_000_000 * 1536 * 4 / 1024**3, 2)   # -> 5.72
 - Radford et al. — [CLIP: Learning Transferable Visual Models From Natural Language Supervision](https://arxiv.org/abs/2103.00020)
 - OpenAI — [Embeddings guide](https://platform.openai.com/docs/guides/embeddings)
 
-Previous: [Vector Databases & GenAI](01-intro.md) · Next: [Similarity Metrics](03-similarity.md)
+Previous: [Vector Databases & GenAI](01-intro.md) · Next: [Chunking & Metadata](03-chunking.md)

@@ -136,6 +136,31 @@ round(float(np.linalg.norm(an - bn) ** 2), 6) == round(2 - 2 * cos, 6)   # -> Tr
 !!! warning "الـ metric بيتحدد وقت إنشاء الـ index"
     في أغلب الـ DBs (Qdrant `distance`، Milvus `metric_type`، Chroma `space`، pgvector operator class) الـ metric جزء من الـ index. تغييره = **rebuild للـ index**.
 
+## Exercises
+
+**1.** احسب cosine و Euclidean و dot لـ `a = [1, 0]` و `b = [0, 2]`.
+
+??? success "Solution"
+
+    ```python
+    import numpy as np
+
+    a, b = np.array([1.0, 0.0]), np.array([0.0, 2.0])
+    float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))   # -> 0.0   perpendicular
+    round(float(np.linalg.norm(a - b)), 4)                   # -> 2.2361
+    float(a @ b)                                             # -> 0.0
+    ```
+
+**2.** في recommendation system، الـ item embeddings الـ popular طولها أكبر. لو عايز الـ popularity تأثر على الترتيب، تستخدم أنهي metric؟ ولو مش عايزها تأثر؟
+
+??? success "Solution"
+    Dot product (الطول بيدخل في الـ score). لو مش عايزها تأثر: cosine (أو normalize الـ vectors واستخدم dot).
+
+**3.** الـ vector DB بتقول `distance = 0.12` بـ cosine. يعني الـ similarity كام؟
+
+??? success "Solution"
+    أغلب الـ DBs بتستخدم cosine distance = 1 − cosine similarity، فالـ similarity = 0.88. بس اتأكد من الـ docs بتاعة الـ DB: بعضها بيرجّع similarity على طول (أكبر = أقرب) والبعض distance (أصغر = أقرب).
+
 ## Quick recap
 
 - [x] **Cosine** = الاتجاه بس (default للـ text)؛ **L2** = المسافة؛ **dot** = اتجاه × طول.
@@ -149,4 +174,4 @@ round(float(np.linalg.norm(an - bn) ** 2), 6) == round(2 - 2 * cos, 6)   # -> Tr
 - Weaviate docs — [Distance metrics](https://weaviate.io/developers/weaviate/config-refs/distances)
 - sentence-transformers — [Semantic search & normalization](https://sbert.net/examples/sentence_transformer/applications/semantic-search/README.html)
 
-Previous: [Embeddings](02-embeddings.md) · Next: [Querying](04-querying.md)
+Previous: [Embeddings](02-embeddings.md) · Next: [Querying](05-querying.md)

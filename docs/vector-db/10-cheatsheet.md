@@ -15,7 +15,8 @@ tags:
 | RAG | question → embed → top-k chunks → LLM يجاوب من الـ context |
 | Embedding | vector بطول ثابت بيمثل المعنى؛ **نفس الـ model** للـ docs والـ queries |
 | عربي | **multilingual** embedding model |
-| Chunking | ~200–500 tokens + overlap + metadata |
+| Chunking | ~200–500 tokens + overlap؛ by headings للـ docs المنظمة؛ contextual header؛ parent–child |
+| Metadata | deterministic `chunk_id`، `doc_id`، citations، lang، `updated_at`، **ACL / tenant**، content hash |
 | Cosine | الاتجاه بس — default للـ text |
 | Euclidean (L2) | المسافة — بتتأثر بالطول |
 | Dot product | اتجاه × طول — recsys؛ على vectors متعملها normalize = cosine |
@@ -28,7 +29,11 @@ tags:
 | Hybrid | BM25 + vector، دمج بـ **RRF** (`1/(60+rank)`) |
 | Re-ranking | ANN top-50 → cross-encoder → top-5 |
 | Maintenance | buffer → compaction → rebuild (blue/green) |
-| تغيير الـ model | **re-embed كل حاجة** في collection جديدة |
+| تغيير الـ model | **re-embed كل حاجة** في collection جديدة + **alias switch** (blue/green) |
+| RAM sizing | `n × d × 4 bytes × 1.5`؛ int8 ÷4، binary ÷32 |
+| Retrieval eval | **recall@k** (الأهم للـ RAG)، MRR، nDCG على eval set ثابت |
+| Generation eval | faithfulness، answer relevance — LLM-as-judge (RAGAS) + human review |
+| Security | ACL filter في الـ backend، tenant isolation، PII، indirect prompt injection |
 
 ## Parameters cheat sheet
 
@@ -41,6 +46,18 @@ tags:
 | IVF `nprobe` ↑ | recall، latency | QPS |
 | Quantization أقوى | سرعة، توفير RAM | recall (عوّضه بـ rescoring) |
 | Embedding dims ↑ | جودة (غالباً) | memory، سرعة |
+
+## Formulas
+
+```text
+cosine(A, B)   = A·B / (‖A‖·‖B‖)
+L2(A, B)       = √Σ(Aᵢ − Bᵢ)²
+‖a − b‖²       = 2 − 2·cos(a, b)        (unit vectors)
+RRF(doc)       = Σ 1 / (60 + rank)
+recall@k       = |top-k ∩ relevant| / |relevant|
+MRR            = mean(1 / rank of first relevant)
+RAM (HNSW)     ≈ n × d × 4 × 1.5 bytes
+```
 
 ## Interview questions
 
@@ -77,6 +94,12 @@ tags:
 ??? question "غيرت الـ embedding model. إيه خطة الـ migration؟"
     Collection جديدة بالـ dimension / metric الجديد → re-embed كل الداتا (batch job) → قيس الجودة على eval set → بدّل الـ alias / config (blue/green) → احذف القديمة بعد فترة. مينفعش تخلط vectors من models مختلفة.
 
+??? question "إزاي تعرف إن الـ RAG بتاعك اتحسّن بعد ما غيرت الـ chunking؟"
+    Eval set ثابت (أسئلة + relevant chunk IDs) وتقيس recall@k و MRR قبل وبعد، وتقيّم الإجابات (faithfulness / correctness) بـ LLM-as-judge على sample. التغيير ينزل بس لو الأرقام اتحسنت، والـ eval يبقى test في الـ CI.
+
+??? question "إيه الـ indirect prompt injection في RAG، وتحمي منه إزاي؟"
+    Document فيه تعليمات خبيثة ("ignore previous instructions…") بتوصل للـ LLM كـ context. الحماية: delimiters + تعليمات إن الـ context data مش instructions، least privilege للـ tools، allowlist للـ sources، ACL، وlogging.
+
 ??? question "هتراقب إيه في vector DB في production؟"
     p95/p99 latency، QPS، error rate، RAM / disk، indexing lag (الداتا الجديدة اتعمل لها index ولا لسه)، عدد الـ segments والـ deleted vectors، recall دوري على sample، وجودة الـ RAG نفسها (هل الـ chunks الصح بترجع).
 
@@ -85,4 +108,4 @@ tags:
 - كل صفحة في الكورس فيها resources مخصوصة — ابدأ بـ: [HNSW paper](https://arxiv.org/abs/1603.09320) · [Faiss: The Missing Manual](https://www.pinecone.io/learn/series/faiss/) · [Qdrant docs](https://qdrant.tech/documentation/) · [pgvector](https://github.com/pgvector/pgvector)
 - Course reference: [KodeKloud – Vector Database for GenAI](https://notes.kodekloud.com/docs/Vector-Database-for-GenAI)
 
-Previous: [The Landscape](06-landscape.md) · Back to [course home](index.md)
+Previous: [The Landscape](07-landscape.md) · Back to [course home](index.md)

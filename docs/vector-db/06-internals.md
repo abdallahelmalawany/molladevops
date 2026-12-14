@@ -137,6 +137,22 @@ hnsw.hnsw.efSearch = 64;  recall(hnsw.search(xq, 10)[1])   # -> 1.0
 **المميزات:** recall عالي جداً، latency قليلة، تقدر تضيف vectors من غير training.
 **العيوب:** **memory** (الـ vectors + الـ links لازم يبقوا في الـ RAM عشان يبقى سريع)، والـ **deletes** صعبة (بتتعلم "deleted" وتتشال بعدين)، والبناء أبطأ من IVF.
 
+## Recall vs speed — الصورة الكاملة
+
+نفس الداتا (200K vector × 128 dim، clustered)، وغيّرنا الـ knob بتاع كل index وقِسنا recall@10 والـ QPS على CPU thread واحد:
+
+![Recall vs QPS for HNSW and IVF compared with flat search](img/recall-vs-qps.png)
+
+اقرا الـ chart كده:
+
+- **الـ Flat** (الخط المتقطع): recall = 1.0 بس ~1,100 query/sec — ده سقفك من غير index.
+- **HNSW** عند `efSearch=64` → recall **0.997** بـ ~12,600 QPS — يعني **~11× أسرع** من الـ flat تقريباً بنفس الدقة.
+- **IVF** عند `nprobe=4` → recall **0.996** بـ ~22,000 QPS.
+- كل ما تطلب recall أعلى، الـ curve بينزل جامد — آخر 1% recall هو الأغلى.
+
+!!! warning "متعممش من الـ chart ده"
+    الداتا هنا synthetic ومتجمعة في clusters واضحة — وده الوضع المثالي لـ IVF. على embeddings حقيقية، HNSW غالباً بيكسب في الـ recall العالي، وبيستحمل الـ inserts المستمرة من غير retraining. والـ chart مش بيوضح الـ **memory** ولا **build time** (HNSW أغلى في الاتنين). القاعدة: **اعمل الـ sweep ده على داتا بتاعتك**.
+
 ## Quantization
 
 الـ memory هي أكبر تكلفة: **1536 dim × 4 bytes ≈ 6 KB لكل vector** → 100M vector ≈ **600 GB** float32. الـ quantization = تخزين نسخة **مضغوطة** من الـ vectors.
@@ -207,6 +223,35 @@ recall(np.array(rescored))                     # -> 0.66
 !!! info "من ناحية Ops"
     راقب: **recall** (قارن بـ flat على sample)، **p95/p99 latency**، **RAM** (الـ HNSW لازم يبقى في الـ memory)، عدد الـ segments، ونسبة الـ deleted vectors. الـ deletes الكتير من غير compaction = recall وسرعة بيقلّوا بهدوء.
 
+## Exercises
+
+**1.** الـ p99 latency عالية والـ recall 0.999. عندك HNSW بـ `efSearch=400`. تعمل إيه؟
+
+??? success "Solution"
+    قلّل `efSearch` تدريجياً (مثلاً 200، 100، 64) وقيس recall و latency لحد ما توصل لأقل `ef` بيحقق الـ recall المطلوب (غالباً 0.95–0.99 كفاية للـ RAG). لو لسه بطيء: quantization، replicas أكتر، أو hardware أسرع.
+
+**2.** عندك 1B vector × 768 dim. ليه HNSW على float32 في الـ RAM صعب؟ اقترح بديل.
+
+??? success "Solution"
+    Raw vectors لوحدها ≈ 1e9 × 768 × 4 bytes ≈ 2.8 TiB، من غير الـ graph links. البدائل: IVF + PQ (Faiss / Milvus)، أو DiskANN (index على الـ SSD)، أو binary / scalar quantization في الـ RAM مع originals على الـ disk + rescoring، و sharding على nodes كتير.
+
+**3.** احسب الـ compression لـ PQ بـ `m=48` sub-vectors و 8 bits لكل code على vectors بـ 768 dim float32.
+
+??? success "Solution"
+
+    ```python
+    original_bytes = 768 * 4          # float32
+    pq_bytes = 48 * 8 // 8            # 48 codes × 8 bits
+    original_bytes, pq_bytes, original_bytes // pq_bytes   # -> (3072, 48, 64)
+    ```
+
+    64× أصغر — وعلشان كده محتاج rescoring بالـ vectors الأصلية لو الدقة مهمة.
+
+**4.** collection عليها deletes كتير جداً كل يوم، والـ recall والسرعة بيقلّوا مع الوقت. ليه؟
+
+??? success "Solution"
+    الـ deletes في HNSW بتبقى soft (tombstones): الـ nodes لسه في الـ graph والـ search بيعدّي عليها. لازم compaction / optimization (merge الـ segments وشيل المحذوف) أو rebuild دوري. راقب نسبة الـ deleted vectors.
+
 ## Quick recap
 
 - [x] **Flat** = دقيق وبطيء؛ **IVF** = clusters + `nprobe`؛ **HNSW** = graph طبقات + `M` / `efConstruction` / `efSearch`.
@@ -223,4 +268,4 @@ recall(np.array(rescored))                     # -> 0.66
 - Qdrant docs — [Quantization](https://qdrant.tech/documentation/guides/quantization/) و [Indexing](https://qdrant.tech/documentation/concepts/indexing/)
 - Milvus docs — [Index explained](https://milvus.io/docs/index-explained.md)
 
-Previous: [Querying](04-querying.md) · Next: [The Landscape](06-landscape.md)
+Previous: [Querying](05-querying.md) · Next: [The Landscape](07-landscape.md)

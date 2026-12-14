@@ -51,7 +51,10 @@ theme:
     - content.tooltips
 
 plugins:
-  - search
+  - search:
+      lang:
+        - en
+        - ar
   - tags
   - git-revision-date-localized:
       type: date
@@ -247,11 +250,17 @@ nav:
   - GenAI:
       - Vector Databases:
           - vector-db/index.md
-          - Vector Databases & GenAI: vector-db/01-intro.md
-          - Embeddings: vector-db/02-embeddings.md
-          - Similarity Metrics: vector-db/03-similarity.md
-          - Querying: vector-db/04-querying.md
-          - Indexing & Internals: vector-db/05-internals.md
-          - The Landscape: vector-db/06-landscape.md
-          - Cheat Sheet & Interview Qs: vector-db/07-cheatsheet.md
+          - Foundations:
+              - Vector Databases & GenAI: vector-db/01-intro.md
+              - Embeddings: vector-db/02-embeddings.md
+              - Chunking & Metadata: vector-db/03-chunking.md
+              - Similarity Metrics: vector-db/04-similarity.md
+          - Search & Internals:
+              - Querying: vector-db/05-querying.md
+              - Indexing & Internals: vector-db/06-internals.md
+              - The Landscape: vector-db/07-landscape.md
+          - Production & Practice:
+              - Production & Ops: vector-db/08-production-ops.md
+              - "RAG Lab & Evaluation": vector-db/09-rag-lab.md
+              - Cheat Sheet & Interview Qs: vector-db/10-cheatsheet.md
   - Tags: tags.md

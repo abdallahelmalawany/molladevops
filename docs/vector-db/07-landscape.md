@@ -150,6 +150,23 @@ SET hnsw.ef_search = 100;                -- recall vs speed knob (default 40)
 - **Security:** API keys / RBAC، TLS، NetworkPolicies، والـ multi-tenancy (collection أو namespace أو filter لكل tenant).
 - **Upgrades:** الـ index formats بتتغير بين versions — اقرا الـ release notes واعمل backup قبل أي upgrade.
 
+## Exercises
+
+**1.** Startup عندها PostgreSQL على RDS، 2M chunk، وفريق من 3 developers ومفيش DevOps. تنصحهم بإيه؟
+
+??? success "Solution"
+    pgvector على نفس الـ RDS: مفيش system جديد، SQL + joins + نفس الـ backups. لو كبروا جامد أو الـ filtering/hybrid بقى معقد، يفكروا في managed vector DB (Pinecone، Qdrant Cloud، Weaviate Cloud).
+
+**2.** بنك عايز RAG on-prem على Kubernetes، 300M vector، multi-tenant، وفريق platform قوي. ترشّح إيه؟
+
+??? success "Solution"
+    Self-hosted open source: **Milvus** (distributed، scale ضخم، DiskANN / GPU) أو **Qdrant** cluster (filtering قوي، multitenancy، quantization). الاتنين ليهم Helm charts. اعمل PoC على داتا حقيقية وقيس recall / p99 / RAM قبل القرار.
+
+**3.** vendor بيقولك "إحنا 10× أسرع من المنافسين". تسأل إيه؟
+
+??? success "Solution"
+    على أنهي dataset و dimensions؟ بأنهي recall (السرعة من غير recall ملهاش معنى)؟ p99 ولا average؟ مع filters و inserts شغالة؟ على أنهي hardware وبكام فلوس؟ ومين اللي عمل الـ benchmark؟ وبعدين: جرّب بنفسك على داتا بتاعتك.
+
 ## Quick recap
 
 - [x] 3 عائلات: **purpose-built DBs**، **DB موجودة + vectors** (pgvector…)، **libraries** (Faiss).
@@ -164,4 +181,4 @@ SET hnsw.ef_search = 100;                -- recall vs speed knob (default 40)
 - Milvus — [Architecture overview](https://milvus.io/docs/architecture_overview.md)
 - [ANN-Benchmarks](https://ann-benchmarks.com/) · [VectorDBBench](https://github.com/zilliztech/VectorDBBench)
 
-Previous: [Indexing & Internals](05-internals.md) · Next: [Cheat Sheet & Interview Questions](07-cheatsheet.md)
+Previous: [Indexing & Internals](06-internals.md) · Next: [Cheat Sheet & Interview Questions](10-cheatsheet.md)

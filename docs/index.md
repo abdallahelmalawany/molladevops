@@ -105,7 +105,7 @@ Embeddings, similarity, HNSW / IVF / quantization and choosing a vector DB for R
 
 <p><span class="mld-badge">GenAI</span><span class="mld-badge">New</span></p>
 
-<div class="mld-links" markdown>[Start](vector-db/index.md) [Internals](vector-db/05-internals.md) [Cheat sheet](vector-db/07-cheatsheet.md)</div>
+<div class="mld-links" markdown>[Start](vector-db/index.md) [Internals](vector-db/06-internals.md) [Cheat sheet](vector-db/10-cheatsheet.md)</div>
 </div>
 
 <div class="mld-card mld-card--soon" markdown>

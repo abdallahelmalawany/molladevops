@@ -33,7 +33,7 @@ tags:
 - في 2D: `[3, 2]` نقطة على ورقة.
 - الـ embeddings الحقيقية: 384 / 768 / 1536 / 3072 dimension — مش هتتخيلها، بس نفس الرياضة بالظبط.
 
-الـ **distance** بين نقطتين = قد إيه المعنى مختلف. نقط قريبة = معنى قريب. (التفاصيل في [Similarity Metrics](03-similarity.md).)
+الـ **distance** بين نقطتين = قد إيه المعنى مختلف. نقط قريبة = معنى قريب. (التفاصيل في [Similarity Metrics](04-similarity.md).)
 
 ## دورها في GenAI: الـ RAG
 
@@ -87,13 +87,30 @@ flowchart LR
 | أحسن في | transactions، joins، consistency | flexible schema، scale | semantic / similarity search |
 
 !!! info "مش لازم database جديدة دايماً"
-    كتير من الـ databases العادية بقت تدعم vectors: **PostgreSQL + pgvector**، **MongoDB Atlas Vector Search**، **OpenSearch / Elasticsearch kNN**، **Redis**. لو عندك Postgres أصلاً وداتا متوسطة (ملايين قليلة)، pgvector غالباً كفاية. التفاصيل في [The Landscape](06-landscape.md).
+    كتير من الـ databases العادية بقت تدعم vectors: **PostgreSQL + pgvector**، **MongoDB Atlas Vector Search**، **OpenSearch / Elasticsearch kNN**، **Redis**. لو عندك Postgres أصلاً وداتا متوسطة (ملايين قليلة)، pgvector غالباً كفاية. التفاصيل في [The Landscape](07-landscape.md).
 
 ## من ناحية DevOps / MLOps
 
 - الـ vector DB = **stateful service** زي أي database: backups، replication، monitoring، capacity planning — والـ RAM بالذات، لأن الـ HNSW index بيحب يبقى في الـ memory.
 - فيه **pipeline** لازم يتبني: ingestion → chunking → embedding → upsert، ويتعاد لما الداتا تتغير.
 - الـ **embedding model version جزء من الـ schema**: لو غيرت الـ model لازم **re-embed لكل الداتا** — الـ vectors بتاعة models مختلفة مينفعش تتقارن ببعض.
+
+## Exercises
+
+**1.** شركة عندها 2000 PDF policies داخلية وعايزة chatbot للموظفين. ارسم الـ RAG flow واكتب أهم 3 قرارات.
+
+??? success "Solution"
+    Ingestion: PDFs → parsing → chunking → embedding → vector DB (+ metadata: doc، page، department، ACL). Query: سؤال → embedding بنفس الـ model → top-k مع ACL filter → LLM بـ citations. القرارات: الـ embedding model (عربي؟)، الـ chunking strategy، والـ vector DB (عندهم Postgres؟ → pgvector).
+
+**2.** إمتى vector DB **مش** الحل الصح؟
+
+??? success "Solution"
+    لما الـ query exact: ID، رقم أوردر، فلترة بتاريخ وسعر، joins وtransactions. ولما الداتا صغيرة جداً (brute force في الـ memory كفاية). ولما الكلمات الدقيقة أهم من المعنى (keyword search / BM25 أنسب، أو hybrid).
+
+**3.** ليه مينفعش تقارن vector عملته بـ model A بـ vector عملته بـ model B؟
+
+??? success "Solution"
+    كل model بيبني vector space خاص بيه: الـ dimensions مالهاش نفس المعنى (وممكن يكون عددها مختلف كمان). المسافة بينهم ملهاش أي معنى — لازم re-embed لكل الداتا بنفس الـ model.
 
 ## Quick recap
 

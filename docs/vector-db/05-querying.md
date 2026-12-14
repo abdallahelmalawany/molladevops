@@ -60,7 +60,7 @@ int(top5[0])                                # -> 42   the vector we perturbed co
 
 ### 2. Approximate Nearest Neighbour (ANN)
 
-بدل ما تقارن بالكل، الـ index (HNSW / IVF) يوصلك **لمنطقة** الـ neighbours على طول. بتضحّي بشوية دقة (**recall** ~95–99%) مقابل سرعة **أضعاف مضاعفة**. ده اللي كل vector DB بتعمله في الـ production — التفاصيل في [Internals](05-internals.md).
+بدل ما تقارن بالكل، الـ index (HNSW / IVF) يوصلك **لمنطقة** الـ neighbours على طول. بتضحّي بشوية دقة (**recall** ~95–99%) مقابل سرعة **أضعاف مضاعفة**. ده اللي كل vector DB بتعمله في الـ production — التفاصيل في [Internals](06-internals.md).
 
 ```text
 recall@k = (عدد النتايج الصح اللي الـ ANN رجعها من الـ top-k الحقيقيين) / k
@@ -163,6 +163,35 @@ res["documents"][0]                          # -> ['وزن شنطة الكابي
 
 في الحقيقة هتسيب Chroma تعمل الـ embedding بنفسها (`embedding_function=...`) أو تبعت `query_texts=["..."]`.
 
+## Exercises
+
+**1.** الـ query جاب top-10 بالـ ANN وبعدين اتعمل filter بـ `lang = "ar"`، ورجع نتيجتين بس رغم إن فيه مئات الـ docs العربي. ليه؟ والحل؟
+
+??? success "Solution"
+    ده post-filtering: من الـ 10 الأقرب كان فيه 2 بس عربي. الحل: filtered ANN (الفلتر جوه الـ search: `where` في Chroma، `query_filter` في Qdrant) + payload index على `lang`، أو collection منفصلة لكل لغة.
+
+**2.** طبّق RRF على الـ rankings دي: BM25 = `[A, B, C]`، vector = `[C, A, D]`. مين الأول؟
+
+??? success "Solution"
+
+    ```python
+    def rrf(*rankings, k=60):
+        scores = {}
+        for ranking in rankings:
+            for rank, doc in enumerate(ranking, start=1):
+                scores[doc] = scores.get(doc, 0) + 1 / (k + rank)
+        return sorted(scores, key=scores.get, reverse=True)
+
+    rrf(["A", "B", "C"], ["C", "A", "D"])   # -> ['A', 'C', 'B', 'D']
+    ```
+
+    A في المركز 1 و 2 → أعلى مجموع. C في المركز 3 و 1 → قريب منه.
+
+**3.** إمتى تستخدم exact kNN في production؟
+
+??? success "Solution"
+    لما الداتا صغيرة (آلاف لحد ~100K) والـ latency مقبولة، أو بعد filter ضيق جداً (الباقي كام مية vector)، أو لما محتاج دقة 100% (مثلاً deduplication حساس)، أو كـ ground truth لقياس الـ ANN.
+
 ## Quick recap
 
 - [x] Vector query = **ranked top-k by similarity**، مش exact match — ودايماً بيرجّع حاجة (حط threshold).
@@ -180,4 +209,4 @@ res["documents"][0]                          # -> ['وزن شنطة الكابي
 - sentence-transformers — [Retrieve & Re-rank](https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html)
 - [Chroma docs](https://docs.trychroma.com/)
 
-Previous: [Similarity Metrics](03-similarity.md) · Next: [Indexing & Internals](05-internals.md)
+Previous: [Similarity Metrics](04-similarity.md) · Next: [Indexing & Internals](06-internals.md)

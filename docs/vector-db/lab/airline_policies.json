@@ -1,0 +1,20 @@
+[
+  {"id": "bag-01", "section": "baggage", "text": "Cabin baggage: each passenger may bring one carry-on bag up to 7 kg with maximum dimensions 55 x 40 x 20 cm, plus one small personal item such as a handbag or laptop bag."},
+  {"id": "bag-02", "section": "baggage", "text": "Checked baggage allowance depends on the fare: Economy Light includes no checked bag, Economy Classic includes 23 kg, Business includes two pieces of 32 kg each."},
+  {"id": "bag-03", "section": "baggage", "text": "Excess baggage is charged per extra kilogram at the airport counter. Buying extra weight online at least 24 hours before departure is 30 percent cheaper."},
+  {"id": "bag-04", "section": "baggage", "text": "Sports equipment such as bicycles, golf bags and surfboards must be declared during booking and is carried as special baggage for a fixed fee."},
+  {"id": "pet-01", "section": "pets", "text": "Small cats and dogs up to 8 kg including the carrier may travel in the cabin. The soft carrier must fit under the seat in front of you."},
+  {"id": "pet-02", "section": "pets", "text": "Larger animals travel in the temperature-controlled hold. A veterinary health certificate issued within 10 days of travel is required."},
+  {"id": "ref-01", "section": "refunds", "text": "Refundable tickets are refunded to the original payment method within 14 business days after the cancellation request."},
+  {"id": "ref-02", "section": "refunds", "text": "Non-refundable fares can only get the airport taxes back. The request must be submitted within 12 months of the travel date."},
+  {"id": "chg-01", "section": "changes", "text": "Date changes are free on Flex fares. On other fares a change fee of 50 USD applies plus any fare difference."},
+  {"id": "chg-02", "section": "changes", "text": "Name corrections of up to three characters are free. A full name change transfers the ticket to another person and is not allowed."},
+  {"id": "chk-01", "section": "check-in", "text": "Online check-in opens 48 hours and closes 2 hours before departure. Boarding passes can be saved to the mobile wallet."},
+  {"id": "chk-02", "section": "check-in", "text": "Airport check-in counters close 60 minutes before departure for international flights and 45 minutes for domestic flights."},
+  {"id": "err-01", "section": "errors", "text": "Error code BK-4012 means the payment was authorised but the booking was not confirmed. Do not pay again; the amount is released automatically within 7 days."},
+  {"id": "err-02", "section": "errors", "text": "Error code CK-221 appears when online check-in is not available for your route, for example flights to the United States. Please check in at the airport."},
+  {"id": "med-01", "section": "special-assistance", "text": "Passengers who need a wheelchair should request assistance at least 48 hours before the flight. The service is free of charge."},
+  {"id": "med-02", "section": "special-assistance", "text": "Pregnant passengers after week 28 need a doctor's letter dated within 7 days of travel. Travel after week 36 is not permitted."},
+  {"id": "ar-01", "section": "baggage", "text": "وزن شنطة الكابينة المسموح بيه 7 كيلو لكل راكب، ومعاها شنطة صغيرة شخصية زي شنطة اللابتوب."},
+  {"id": "ar-02", "section": "refunds", "text": "التذاكر القابلة للاسترداد بيرجع فلوسها على نفس وسيلة الدفع خلال 14 يوم عمل من طلب الإلغاء."}
+]

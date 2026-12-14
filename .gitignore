@@ -3,3 +3,12 @@ site/
 __pycache__/
 .venv/
 .DS_Store
+# files written by running the documentation examples
+/*.csv
+/*.csv.gz
+/*.parquet
+/*.xlsx
+/*.png
+/*.jsonl
+/*.npy
+/*.npz

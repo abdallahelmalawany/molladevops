@@ -1,0 +1,14 @@
+[
+  {"question": "How heavy can my hand luggage be?", "relevant": ["bag-01", "ar-01"]},
+  {"question": "Can I take my cat with me on the plane?", "relevant": ["pet-01"]},
+  {"question": "When will I get my money back after cancelling?", "relevant": ["ref-01", "ar-02"]},
+  {"question": "I got BK-4012, should I pay again?", "relevant": ["err-01"]},
+  {"question": "What does CK-221 mean?", "relevant": ["err-02"]},
+  {"question": "How much does it cost to change my flight date?", "relevant": ["chg-01"]},
+  {"question": "When does web check-in open?", "relevant": ["chk-01"]},
+  {"question": "Is a wheelchair free?", "relevant": ["med-01"]},
+  {"question": "Can I fly when I am 30 weeks pregnant?", "relevant": ["med-02"]},
+  {"question": "Can I bring my bike?", "relevant": ["bag-04"]},
+  {"question": "How many kilos of checked bags in business class?", "relevant": ["bag-02"]},
+  {"question": "My ticket was non-refundable, can I get anything back?", "relevant": ["ref-02"]}
+]
