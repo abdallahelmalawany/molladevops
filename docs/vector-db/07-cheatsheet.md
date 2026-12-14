@@ -1,0 +1,88 @@
+---
+tags:
+  - Vector databases
+  - GenAI
+  - Cheat sheet
+---
+
+# Cheat Sheet & Interview Questions
+
+## الكورس كله في جدول
+
+| Topic | افتكر |
+|---|---|
+| Vector DB | تخزين **embeddings** + **similarity search** + **ANN index** للسرعة |
+| RAG | question → embed → top-k chunks → LLM يجاوب من الـ context |
+| Embedding | vector بطول ثابت بيمثل المعنى؛ **نفس الـ model** للـ docs والـ queries |
+| عربي | **multilingual** embedding model |
+| Chunking | ~200–500 tokens + overlap + metadata |
+| Cosine | الاتجاه بس — default للـ text |
+| Euclidean (L2) | المسافة — بتتأثر بالطول |
+| Dot product | اتجاه × طول — recsys؛ على vectors متعملها normalize = cosine |
+| Exact kNN | دقيق، `O(n)`، ground truth |
+| ANN | سريع، recall ~95–99% |
+| IVF | clusters + `nlist` / `nprobe` |
+| HNSW | graph طبقات + `M` / `efConstruction` / `efSearch`؛ memory عالية |
+| SQ8 / PQ / Binary | 4× / 8–64× / 32× compression → oversample + rescore |
+| Filtering | **filtered ANN** + metadata index؛ tenant filter دايماً |
+| Hybrid | BM25 + vector، دمج بـ **RRF** (`1/(60+rank)`) |
+| Re-ranking | ANN top-50 → cross-encoder → top-5 |
+| Maintenance | buffer → compaction → rebuild (blue/green) |
+| تغيير الـ model | **re-embed كل حاجة** في collection جديدة |
+
+## Parameters cheat sheet
+
+| Knob | يزوّد | يقلّل |
+|---|---|---|
+| HNSW `M` ↑ | recall، memory، build time | — |
+| HNSW `efConstruction` ↑ | جودة الـ graph، build time | — |
+| HNSW `efSearch` ↑ | recall، latency | QPS |
+| IVF `nlist` ↑ | سرعة البحث لكل probe | recall (لو `nprobe` ثابت) |
+| IVF `nprobe` ↑ | recall، latency | QPS |
+| Quantization أقوى | سرعة، توفير RAM | recall (عوّضه بـ rescoring) |
+| Embedding dims ↑ | جودة (غالباً) | memory، سرعة |
+
+## Interview questions
+
+??? question "إيه الفرق بين vector database و Faiss؟"
+    Faiss **library** للـ ANN في الـ memory جوه الـ process. الـ vector DB = index + persistence + CRUD API + metadata filtering + replication / sharding + backups + auth.
+
+??? question "اشرح RAG من أوله لآخره."
+    Ingestion: docs → chunking → embedding → upsert في الـ vector DB مع metadata. Query: السؤال → embedding بنفس الـ model → top-k similar chunks (+ filters / re-ranking) → prompt فيه السؤال والـ chunks → الـ LLM يجاوب من الـ context ومعاه citations.
+
+??? question "Cosine vs dot product vs Euclidean — تختار إزاي؟"
+    استخدم اللي الـ embedding model اتدرب عليه. للـ text غالباً cosine؛ لو الـ vectors normalized فالـ dot product = cosine وأسرع. Euclidean لما الـ magnitude ليها معنى. الـ dot product للـ recsys لما الـ popularity (الطول) مهمة.
+
+??? question "إزاي HNSW بيشتغل، وإيه الـ parameters؟"
+    Graph متعدد الطبقات: الطبقات العليا فيها nodes قليلة بـ links طويلة، layer 0 فيها الكل. البحث greedy من فوق لتحت، وفي layer 0 بحث أوسع حجمه `efSearch`. `M` = عدد الـ links لكل node، `efConstruction` = جودة البناء. Trade-off: recall وسرعة عالية مقابل memory.
+
+??? question "IVF vs HNSW؟"
+    IVF: k-means clusters، بتدور في `nprobe` cluster؛ memory أقل، محتاج training، ممكن يبقى أبطأ في الـ recall العالي. HNSW: مفيش training، recall / latency أحسن، بس memory أكتر و deletes أصعب. ممكن تجمع IVF + PQ للـ scale الضخم.
+
+??? question "عندك 100M vector × 1536 dim والـ RAM مش كفاية. هتعمل إيه؟"
+    Quantization (SQ8 = 4×، binary = 32×) مع oversampling + rescoring من الـ originals على الـ disk؛ أو disk-based index (DiskANN)؛ أو تقلل الـ dimensions (models بتدعم ده زي OpenAI text-embedding-3)؛ أو sharding على nodes أكتر.
+
+??? question "الـ recall بتاع الـ search قلّ بعد شهور في production. إيه الأسباب المحتملة؟"
+    Deletes كتير من غير compaction، segments صغيرة كتير، IVF centroids قديمة بعد ما الداتا اتغيرت، data drift، حد غيّر الـ embedding model من غير re-embed، أو `efSearch` / `nprobe` اتغيروا. قيس recall دورياً مقابل flat search على sample.
+
+??? question "الـ vector search بيفشل مع أكواد الأخطاء وأسماء المنتجات. الحل؟"
+    **Hybrid search**: BM25 (keyword) + vector، ودمج النتايج بـ RRF. وممكن re-ranking بعدها.
+
+??? question "Post-filtering vs pre-filtering vs filtered ANN؟"
+    Post-filter: top-k وبعدين فلتر → ممكن ترجع أقل من k. Pre-filter: فلتر وبعدين brute force → بطيء لو الفلتر واسع. Filtered ANN: الفلتر يتطبق وانت ماشي في الـ graph، مع payload index → الأحسن.
+
+??? question "إزاي تعمل multi-tenancy بأمان؟"
+    Collection / namespace لكل tenant (عزل قوي، overhead أكتر)، أو collection واحدة بـ `tenant_id` في الـ payload + index + filter **إجباري** في كل query (يتفرض في الـ backend مش من الـ client). مع RBAC و API keys.
+
+??? question "غيرت الـ embedding model. إيه خطة الـ migration؟"
+    Collection جديدة بالـ dimension / metric الجديد → re-embed كل الداتا (batch job) → قيس الجودة على eval set → بدّل الـ alias / config (blue/green) → احذف القديمة بعد فترة. مينفعش تخلط vectors من models مختلفة.
+
+??? question "هتراقب إيه في vector DB في production؟"
+    p95/p99 latency، QPS، error rate، RAM / disk، indexing lag (الداتا الجديدة اتعمل لها index ولا لسه)، عدد الـ segments والـ deleted vectors، recall دوري على sample، وجودة الـ RAG نفسها (هل الـ chunks الصح بترجع).
+
+## Resources
+
+- كل صفحة في الكورس فيها resources مخصوصة — ابدأ بـ: [HNSW paper](https://arxiv.org/abs/1603.09320) · [Faiss: The Missing Manual](https://www.pinecone.io/learn/series/faiss/) · [Qdrant docs](https://qdrant.tech/documentation/) · [pgvector](https://github.com/pgvector/pgvector)
+- Course reference: [KodeKloud – Vector Database for GenAI](https://notes.kodekloud.com/docs/Vector-Database-for-GenAI)
+
+Previous: [The Landscape](06-landscape.md) · Back to [course home](index.md)

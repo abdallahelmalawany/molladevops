@@ -18,7 +18,7 @@ hide:
 [:material-rocket-launch: Start with Kubernetes](kubernetes/index.md){ .md-button }
 
 <div class="mld-stats">
-<span><b>6</b> tracks</span>
+<span><b>7</b> tracks</span>
 <span><b>90+</b> pages</span>
 <span><b>4</b> exam guides · CKA · CKS · AZ-900 · Terraform</span>
 <span><b>100%</b> tested NumPy &amp; pandas examples</span>
@@ -98,8 +98,18 @@ Machine learning from zero for junior engineers — following ML Zoomcamp, lesso
 <div class="mld-links" markdown>[Start](ml-course/index.md) [Latest lesson](ml-course/06-car-price-project-eda.md)</div>
 </div>
 
+<div class="mld-card mld-card--vdb" markdown>
+<div class="mld-card__head" markdown>:material-vector-polyline: <span class="mld-card__name">Vector Databases</span><span class="mld-card__step">04</span></div>
+
+Embeddings, similarity, HNSW / IVF / quantization and choosing a vector DB for RAG — in Egyptian Arabic + English.
+
+<p><span class="mld-badge">GenAI</span><span class="mld-badge">New</span></p>
+
+<div class="mld-links" markdown>[Start](vector-db/index.md) [Internals](vector-db/05-internals.md) [Cheat sheet](vector-db/07-cheatsheet.md)</div>
+</div>
+
 <div class="mld-card mld-card--soon" markdown>
-<div class="mld-card__head" markdown>:material-brain: <span class="mld-card__name">MLOps</span><span class="mld-card__step">04</span></div>
+<div class="mld-card__head" markdown>:material-brain: <span class="mld-card__name">MLOps</span><span class="mld-card__step">05</span></div>
 
 Experiment tracking, model registry, serving and monitoring.
 

@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap");
 /* =========================================================================
    OopsIT theme — dark navy + teal (Dev/Ops) + amber (ML)
    ========================================================================= */
@@ -28,6 +29,7 @@
   --tool-numpy: #0b7fab;
   --tool-pandas: #c8037a;
   --tool-ml: #059669;
+  --tool-vdb: #4f46e5;
   --tool: var(--mld-teal-700);
 }
 
@@ -79,6 +81,7 @@
   --tool-numpy: #4dd0e1;
   --tool-pandas: #f472b6;
   --tool-ml: #34d399;
+  --tool-vdb: #818cf8;
   --tool: var(--mld-teal-400);
 }
 
@@ -89,6 +92,7 @@ body[data-section="azure"]      { --tool: var(--tool-azure); }
 body[data-section="numpy"]      { --tool: var(--tool-numpy); }
 body[data-section="pandas"]     { --tool: var(--tool-pandas); }
 body[data-section="ml-course"]  { --tool: var(--tool-ml); }
+body[data-section="vector-db"]  { --tool: var(--tool-vdb); }
 
 /* ---------- Header & tabs ---------- */
 .md-header {
@@ -273,6 +277,7 @@ body[data-section="ml-course"]  { --tool: var(--tool-ml); }
 .mld-card--numpy      { --card: var(--tool-numpy); }
 .mld-card--pandas     { --card: var(--tool-pandas); }
 .mld-card--ml         { --card: var(--tool-ml); }
+.mld-card--vdb        { --card: var(--tool-vdb); }
 .mld-card--soon       { --card: var(--mld-slate-400); opacity: .7; }
 
 .mld-card__head { display: flex; align-items: center; gap: .55rem; margin-bottom: .5rem; }
@@ -336,3 +341,19 @@ body[data-section="ml-course"]  { --tool: var(--tool-ml); }
 .md-footer-meta { background-color: #070b16; }
 /* page tags sit on their own row above the title */
 .md-typeset .md-tags { display: block; margin-bottom: .6rem; }
+
+/* Arabic glyph fallback (Inter has no Arabic) */
+:root { --md-text-font: "Inter", "IBM Plex Sans Arabic"; }
+
+/* Mixed Egyptian-Arabic / English pages: each block picks its own direction
+   from its first strong character (Arabic -> RTL, English -> LTR). Code stays LTR. */
+.mld-mixed .md-typeset :is(p, li, td, th, h1, h2, h3, h4, summary, blockquote, .admonition-title),
+body[data-section="vector-db"] .md-typeset :is(p, li, td, th, h1, h2, h3, h4, summary, blockquote, .admonition-title) {
+  unicode-bidi: plaintext; text-align: start;
+}
+body[data-section="vector-db"] .md-typeset :is(pre, code) { direction: ltr; unicode-bidi: isolate; }
+body[data-section="vector-db"] .md-typeset { line-height: 1.85; }
+/* Arabic-first section: content column reads right-to-left; code & diagrams stay LTR */
+body[data-section="vector-db"] .md-content__inner { direction: rtl; }
+body[data-section="vector-db"] .md-content__inner :is(pre, .highlight, .mermaid, .md-tags, .md-source-file, .md-path, .md-typeset__table) { direction: ltr; }
+body[data-section="vector-db"] .md-content__inner .md-typeset h1 { margin-left: auto; }
