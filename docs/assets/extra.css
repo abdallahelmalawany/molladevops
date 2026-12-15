@@ -345,15 +345,18 @@ body[data-section="vector-db"]  { --tool: var(--tool-vdb); }
 /* Arabic glyph fallback (Inter has no Arabic) */
 :root { --md-text-font: "Inter", "IBM Plex Sans Arabic"; }
 
-/* Mixed Egyptian-Arabic / English pages: each block picks its own direction
-   from its first strong character (Arabic -> RTL, English -> LTR). Code stays LTR. */
-.mld-mixed .md-typeset :is(p, li, td, th, h1, h2, h3, h4, summary, blockquote, .admonition-title),
-body[data-section="vector-db"] .md-typeset :is(p, li, td, th, h1, h2, h3, h4, summary, blockquote, .admonition-title) {
-  unicode-bidi: plaintext; text-align: start;
-}
-body[data-section="vector-db"] .md-typeset :is(pre, code) { direction: ltr; unicode-bidi: isolate; }
-body[data-section="vector-db"] .md-typeset { line-height: 1.85; }
-/* Arabic-first section: content column reads right-to-left; code & diagrams stay LTR */
-body[data-section="vector-db"] .md-content__inner { direction: rtl; }
-body[data-section="vector-db"] .md-content__inner :is(pre, .highlight, .mermaid, .md-tags, .md-source-file, .md-path, .md-typeset__table) { direction: ltr; }
-body[data-section="vector-db"] .md-content__inner .md-typeset h1 { margin-left: auto; }
+/* Mixed Egyptian-Arabic / English pages.
+   extra.js sets dir="rtl" on blocks that contain Arabic and dir="ltr" on pure-English blocks;
+   in Arabic-first sections (vector-db) the whole article is dir="rtl" so Material's own RTL
+   rules (list indents, admonition borders, blockquotes) apply. Code, diagrams and breadcrumbs stay LTR; tables follow the page (RTL). */
+.md-typeset [dir="rtl"] { text-align: right; }
+.md-typeset [dir="rtl"] :is(code, kbd) { direction: ltr; unicode-bidi: isolate; }
+.md-content[dir="rtl"] { line-height: 1.85; }
+.md-content[dir="rtl"] :is(p, h1, h2, h3, h4, h5, h6, summary, .admonition-title)[dir="ltr"] { text-align: right; }
+.md-content[dir="rtl"] h1 { margin-left: auto; }
+.md-content[dir="rtl"] .md-tags { justify-content: flex-end; display: flex; flex-wrap: wrap; }
+.md-content[dir="rtl"] :is(pre, .highlight, .mermaid) { text-align: left; }
+.md-content[dir="rtl"] .md-typeset :is(.admonition, details) { border-width: 0 4px 0 0; }
+.md-content[dir="rtl"] .md-typeset details.question { border: 1px solid var(--mld-card-border); border-right: 4px solid var(--md-accent-fg-color); }
+.md-content[dir="rtl"] .md-typeset :is(th, td)[dir="ltr"] { text-align: right; }
+.md-content[dir="rtl"] .md-path { direction: ltr; }

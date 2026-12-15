@@ -8,7 +8,11 @@ tags:
 
 # RAG Lab & Evaluation
 
-اللاب ده بيجمع الكورس كله في project واحد: **policies شركة طيران → chunks → embeddings → vector DB → retrieval → LLM**. والأهم: إزاي **تقيس** إن الـ retrieval شغال صح بالأرقام، مش بالإحساس.
+اللاب ده بيجمع الكورس كله في project واحد:
+
+**airline policies → chunks → embeddings → vector DB → retrieval → LLM**
+
+والأهم: إزاي **تقيس** إن الـ retrieval شغال صح بالأرقام، مش بالإحساس.
 
 > "If you can't measure it, you can't improve it." كل تغيير في الـ chunking أو الـ model أو الـ k لازم يتقاس على **eval set ثابت**.
 

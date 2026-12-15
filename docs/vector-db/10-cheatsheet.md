@@ -11,29 +11,29 @@ tags:
 
 | Topic | افتكر |
 |---|---|
-| Vector DB | تخزين **embeddings** + **similarity search** + **ANN index** للسرعة |
-| RAG | question → embed → top-k chunks → LLM يجاوب من الـ context |
-| Embedding | vector بطول ثابت بيمثل المعنى؛ **نفس الـ model** للـ docs والـ queries |
-| عربي | **multilingual** embedding model |
-| Chunking | ~200–500 tokens + overlap؛ by headings للـ docs المنظمة؛ contextual header؛ parent–child |
-| Metadata | deterministic `chunk_id`، `doc_id`، citations، lang، `updated_at`، **ACL / tenant**، content hash |
-| Cosine | الاتجاه بس — default للـ text |
-| Euclidean (L2) | المسافة — بتتأثر بالطول |
-| Dot product | اتجاه × طول — recsys؛ على vectors متعملها normalize = cosine |
-| Exact kNN | دقيق، `O(n)`، ground truth |
-| ANN | سريع، recall ~95–99% |
-| IVF | clusters + `nlist` / `nprobe` |
-| HNSW | graph طبقات + `M` / `efConstruction` / `efSearch`؛ memory عالية |
-| SQ8 / PQ / Binary | 4× / 8–64× / 32× compression → oversample + rescore |
-| Filtering | **filtered ANN** + metadata index؛ tenant filter دايماً |
-| Hybrid | BM25 + vector، دمج بـ **RRF** (`1/(60+rank)`) |
-| Re-ranking | ANN top-50 → cross-encoder → top-5 |
-| Maintenance | buffer → compaction → rebuild (blue/green) |
-| تغيير الـ model | **re-embed كل حاجة** في collection جديدة + **alias switch** (blue/green) |
-| RAM sizing | `n × d × 4 bytes × 1.5`؛ int8 ÷4، binary ÷32 |
-| Retrieval eval | **recall@k** (الأهم للـ RAG)، MRR، nDCG على eval set ثابت |
-| Generation eval | faithfulness، answer relevance — LLM-as-judge (RAGAS) + human review |
-| Security | ACL filter في الـ backend، tenant isolation، PII، indirect prompt injection |
+| Vector DB | بتخزن **embeddings** وبتدوّر بالـ **similarity**، والـ **ANN index** هو اللي بيخليها سريعة |
+| RAG | `question → embed → top-k chunks → LLM` — والـ LLM بيجاوب من الـ context بس |
+| Embedding | vector بطول ثابت بيمثل المعنى. استخدم **نفس الـ model** للـ docs وللـ queries |
+| عربي | لازم **multilingual** embedding model |
+| Chunking | ابدأ بـ 200–500 token مع overlap. الـ docs المنظمة اقسمها بالـ headings، وزوّد contextual header |
+| Metadata | `chunk_id` ثابت، `doc_id`، citations، `lang`، `updated_at`، **ACL / tenant**، content hash |
+| Cosine | الاتجاه بس — الـ default للـ text |
+| Euclidean (L2) | المسافة بين النقطتين — بتتأثر بالطول |
+| Dot product | الاتجاه × الطول — للـ recsys. على vectors متعملها normalize بيساوي cosine |
+| Exact kNN | دقيق 100% وبطيء (`O(n)`) — بيتستخدم كـ ground truth |
+| ANN | سريع جداً، والـ recall حوالي 95–99% |
+| IVF | clusters، وبتتحكم فيه بـ `nlist` و `nprobe` |
+| HNSW | graph طبقات بـ `M` و `efConstruction` و `efSearch` — بياكل memory |
+| Quantization | SQ8 بيضغط 4×، PQ من 8× لـ 64×، Binary 32× — وبعدين oversample + rescore |
+| Filtering | استخدم **filtered ANN** مع metadata index، وفلتر الـ tenant في كل query |
+| Hybrid | BM25 + vector، والدمج بـ **RRF**: `1 / (60 + rank)` |
+| Re-ranking | هات top-50 بالـ ANN، وخلي cross-encoder يختار أحسن 5 |
+| Maintenance | buffer الأول، وبعدين compaction، وrebuild كل فترة (blue/green) |
+| تغيير الـ model | **re-embed كل حاجة** في collection جديدة، وبعدين **alias switch** |
+| RAM sizing | `n × d × 4 bytes × 1.5` — الـ int8 بيقسمها على 4، والـ binary على 32 |
+| Retrieval eval | **recall@k** (الأهم للـ RAG)، و MRR، و nDCG — على eval set ثابت |
+| Generation eval | faithfulness و answer relevance — بـ LLM-as-judge (RAGAS) + مراجعة بشرية |
+| Security | ACL filter في الـ backend، عزل الـ tenants، الـ PII، والـ indirect prompt injection |
 
 ## Parameters cheat sheet
 
