@@ -10,3 +10,4 @@ seaborn==0.13.2
 faiss-cpu==1.16.1
 chromadb==1.5.9
 qdrant-client==1.20.1
+jinja2==3.1.6
