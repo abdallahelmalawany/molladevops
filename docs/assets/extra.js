@@ -1,10 +1,10 @@
 // Tag the page with its top-level section (terraform, kubernetes, azure, numpy, pandas, ml-course, vector-db)
 // so CSS can apply a per-tool accent colour. Re-runs on instant navigation.
-var MLD_RTL_SECTIONS = ["vector-db"];          // sections written in Egyptian Arabic + English
+var MLD_RTL_SECTIONS = ["vector-db", "linux"];          // sections written in Egyptian Arabic + English
 var MLD_ARABIC = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
 
 function mldSetSection() {
-  var known = ["terraform", "kubernetes", "azure", "numpy", "pandas", "ml-course", "vector-db"];
+  var known = ["terraform", "kubernetes", "azure", "numpy", "pandas", "ml-course", "vector-db", "linux"];
   var parts = window.location.pathname.split("/").filter(Boolean);
   var section = "home";
   for (var i = 0; i < parts.length; i++) {
@@ -114,6 +114,16 @@ function mldInsert(pos, mark, after) {
   n.nodeValue = n.nodeValue.slice(0, i) + mark + n.nodeValue.slice(i);
 }
 
+function mldFixBlockDir(el, rtlSection) {
+  if (rtlSection === undefined) rtlSection = MLD_RTL_SECTIONS.indexOf(document.body.getAttribute("data-section")) !== -1;
+  if (el.closest("pre, .highlight, .mermaid, .mld-term")) return;
+  var text = mldOwnText(el);
+  if (!MLD_ARABIC.test(text)) { if (rtlSection && /[A-Za-z]/.test(text)) el.setAttribute("dir", "ltr"); return; }
+  if (mldArabicRatio(text) >= 0.3) { el.setAttribute("dir", "rtl"); mldIsolateRuns(el); }
+  else el.setAttribute("dir", "ltr");              // mostly English with a few Arabic words
+}
+window.mldFixBlock = function (el) { mldFixBlockDir(el); };
+
 function mldFixDirection(rtlSection) {
   var article = document.querySelector(".md-content__inner");
   if (!article || article.getAttribute("data-mld-bidi")) return;
@@ -121,17 +131,11 @@ function mldFixDirection(rtlSection) {
   if (rtlSection) {
     // set it on .md-content (the article's parent) so Material's "[dir=rtl] .md-typeset …" rules apply
     (article.closest(".md-content") || article).setAttribute("dir", "rtl");
-    document.querySelectorAll(".md-content pre, .md-content .highlight, .md-content .mermaid, .md-content .md-tags, .md-content .md-source-file, .md-content .md-path, .md-content .arithmatex")
+    document.querySelectorAll(".md-content pre, .md-content .highlight, .md-content .mermaid, .md-content .md-tags, .md-content .md-source-file, .md-content .md-path, .md-content .arithmatex, .md-content .mld-term")
       .forEach(function (el) { el.setAttribute("dir", "ltr"); });
   }
   article.querySelectorAll("p, li, h1, h2, h3, h4, h5, h6, td, th, summary, .admonition-title, figcaption, dt, dd")
-    .forEach(function (el) {
-      if (el.closest("pre, .highlight, .mermaid")) return;
-      var text = mldOwnText(el);
-      if (!MLD_ARABIC.test(text)) { if (rtlSection && /[A-Za-z]/.test(text)) el.setAttribute("dir", "ltr"); return; }
-      if (mldArabicRatio(text) >= 0.3) { el.setAttribute("dir", "rtl"); mldIsolateRuns(el); }
-      else el.setAttribute("dir", "ltr");          // mostly English with a few Arabic words
-    });
+    .forEach(function (el) { mldFixBlockDir(el, rtlSection); });
   // sidebar, table of contents, breadcrumbs: one line each, let the browser decide
   document.querySelectorAll(".md-nav__link, .md-path__link, .md-ellipsis")
     .forEach(function (el) { if (MLD_ARABIC.test(el.textContent)) el.setAttribute("dir", "auto"); });

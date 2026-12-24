@@ -1,0 +1,113 @@
+/* ===== OopsIT visual components (see mld-viz.js) ===== */
+:root {
+  --vz-bg: #f8fafc; --vz-panel: #ffffff; --vz-line: #cbd5e1; --vz-text: #0f172a; --vz-muted: #64748b;
+  --vz-hw: #e2e8f0; --vz-kernel: #fee2e2; --vz-kernel-s: #dc2626; --vz-shell: #dbeafe; --vz-shell-s: #2563eb;
+  --vz-app: #dcfce7; --vz-app-s: #16a34a; --vz-accent: #d97706; --vz-glow: rgba(217, 119, 6, .35);
+  --vz-term-bg: #0b1220; --vz-term-bar: #111a2e; --vz-term-fg: #e2e8f0; --vz-term-prompt: #2dd4bf; --vz-term-out: #a5b4c8;
+}
+[data-md-color-scheme="slate"] {
+  --vz-bg: #0f1729; --vz-panel: #131d33; --vz-line: #2a3a5a; --vz-text: #e2e8f0; --vz-muted: #94a3b8;
+  --vz-hw: #1e293b; --vz-kernel: #3b1218; --vz-kernel-s: #f87171; --vz-shell: #132a4d; --vz-shell-s: #60a5fa;
+  --vz-app: #0f2e22; --vz-app-s: #34d399; --vz-accent: #fbbf24; --vz-glow: rgba(251, 191, 36, .35);
+  --vz-term-bg: #050913; --vz-term-bar: #0b1220;
+}
+
+/* ---------- terminal ---------- */
+.md-typeset .mld-term {
+  margin: 1.2em 0; border-radius: 12px; overflow: hidden; direction: ltr; text-align: left;
+  background: var(--vz-term-bg); border: 1px solid var(--vz-line);
+  font-family: var(--md-code-font-family); font-size: .7rem; line-height: 1.6;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+}
+.mld-term > pre { display: none; }
+.mld-term__bar { display: flex; align-items: center; gap: .35rem; padding: .45rem .7rem; background: var(--vz-term-bar); }
+.mld-term__bar > span { width: .55rem; height: .55rem; border-radius: 50%; background: #ef4444; }
+.mld-term__bar > span:nth-child(2) { background: #f59e0b; }
+.mld-term__bar > span:nth-child(3) { background: #22c55e; }
+.mld-term__title { flex: 1; text-align: center; color: var(--vz-term-out); font-weight: 500; font-size: .62rem; }
+.mld-term__replay {
+  color: var(--vz-term-out); background: transparent; border: 1px solid #2a3a5a; border-radius: 6px;
+  font: inherit; font-size: .58rem; padding: .05rem .45rem; cursor: pointer;
+}
+.mld-term__replay:hover { color: #fff; border-color: var(--vz-term-prompt); }
+.mld-term__body { padding: .7rem .9rem 1rem; min-height: 4.5rem; max-height: 26rem; overflow-y: auto; color: var(--vz-term-fg); white-space: pre-wrap; }
+.mld-term__prompt { color: var(--vz-term-prompt); font-weight: 600; }
+.mld-term__cmd { color: #fff; }
+.mld-term__out { color: var(--vz-term-out); }
+.mld-term__note { color: #fbbf24; font-style: italic; }
+.mld-term__note::before { content: "# "; }
+.mld-term__cursor { display: inline-block; width: .5em; height: 1.05em; vertical-align: text-bottom; background: var(--vz-term-prompt); animation: mld-blink 1s steps(1) infinite; }
+@keyframes mld-blink { 50% { opacity: 0; } }
+
+/* ---------- stepper (animated diagram) ---------- */
+.md-typeset .mld-stepper {
+  margin: 1.4em 0; padding: 1rem 1rem .8rem; border-radius: 14px;
+  background: var(--vz-bg); border: 1px solid var(--vz-line);
+}
+.mld-stepper svg { display: block; width: 100%; height: auto; max-height: 26rem; direction: ltr; font-family: var(--md-text-font-family); }
+.mld-stepper [data-step], .mld-stepper [data-only] { opacity: 0; transition: opacity .55s ease, transform .55s ease; }
+.mld-stepper [data-step].on, .mld-stepper [data-only].on { opacity: 1; }
+.mld-stepper [data-step].on:not(.now) { opacity: .55; }
+.mld-stepper [data-step].keep.on { opacity: 1; }
+.mld-stepper .now .vz-box { stroke: var(--vz-accent); stroke-width: 3; filter: drop-shadow(0 0 6px var(--vz-glow)); }
+.mld-stepper__caption {
+  margin-top: .8rem; min-height: 3.2em; padding: .6rem .8rem; border-radius: 10px;
+  background: var(--vz-panel); border: 1px solid var(--vz-line); font-size: .75rem; line-height: 1.75;
+}
+.mld-stepper__num {
+  display: inline-block; font-family: var(--md-code-font-family); font-size: .62rem; font-weight: 700;
+  color: var(--vz-accent); border: 1px solid currentColor; border-radius: 999px; padding: 0 .45rem; margin-inline-end: .4rem;
+}
+.mld-stepper__ctrl { display: flex; align-items: center; gap: .4rem; margin-top: .6rem; direction: ltr; }
+.mld-stepper__ctrl > button {
+  font: inherit; font-size: .65rem; font-weight: 600; cursor: pointer; padding: .2rem .65rem; border-radius: 8px;
+  color: var(--vz-text); background: var(--vz-panel); border: 1px solid var(--vz-line);
+}
+.mld-stepper__ctrl > button:hover { border-color: var(--vz-accent); color: var(--vz-accent); }
+.mld-stepper__ctrl > button[data-a="prev"], .mld-stepper__ctrl > button[data-a="next"] { width: 2rem; padding: .2rem 0; }
+.mld-stepper__dots { display: flex; gap: .3rem; margin-left: auto; }
+.mld-dot { width: .6rem; height: .6rem; padding: 0; border-radius: 50%; border: 1px solid var(--vz-line); background: transparent; cursor: pointer; }
+.mld-dot.on { background: var(--vz-accent); border-color: var(--vz-accent); }
+
+/* SVG building blocks */
+.vz-box { fill: var(--vz-panel); stroke: var(--vz-line); stroke-width: 1.5; }
+.vz-hw { fill: var(--vz-hw); }
+.vz-kernel { fill: var(--vz-kernel); stroke: var(--vz-kernel-s); }
+.vz-shell { fill: var(--vz-shell); stroke: var(--vz-shell-s); }
+.vz-app { fill: var(--vz-app); stroke: var(--vz-app-s); }
+.vz-label { fill: var(--vz-text); font-size: 15px; font-weight: 700; }
+.vz-sub { fill: var(--vz-muted); font-size: 11.5px; }
+.vz-mono { font-family: var(--md-code-font-family); }
+.vz-arrow { stroke: var(--vz-muted); stroke-width: 2; fill: none; }
+.vz-arrow-accent { stroke: var(--vz-accent); stroke-width: 2.5; fill: none; }
+.vz-dash { stroke-dasharray: 6 5; animation: vz-flow 1s linear infinite; }
+@keyframes vz-flow { to { stroke-dashoffset: -22; } }
+.vz-packet { fill: var(--vz-accent); filter: drop-shadow(0 0 5px var(--vz-glow)); }
+.vz-chip { fill: var(--vz-accent); }
+.vz-chip-text { fill: #0b1220; font-size: 11px; font-weight: 700; }
+.vz-head { fill: var(--vz-muted); }
+
+/* ---------- quiz ---------- */
+.md-typeset .mld-quiz {
+  margin: 1.2em 0; padding: .9rem 1rem; border-radius: 12px; border: 1px solid var(--vz-line); background: var(--vz-bg);
+}
+.md-typeset .mld-quiz .q { margin: 0 0 .6rem; font-weight: 650; }
+.md-typeset .mld-quiz .q::before { content: "❓ "; }
+.md-typeset .mld-quiz button {
+  display: block; width: 100%; margin: .35rem 0; padding: .5rem .8rem; border-radius: 9px; cursor: pointer;
+  font: inherit; font-size: .74rem; text-align: start; color: var(--vz-text);
+  background: var(--vz-panel); border: 1px solid var(--vz-line); transition: border-color .15s, background .15s;
+}
+.md-typeset .mld-quiz button:hover:not(:disabled) { border-color: var(--vz-accent); }
+.md-typeset .mld-quiz button:disabled { cursor: default; }
+.md-typeset .mld-quiz button.right { border-color: #16a34a; background: rgba(22, 163, 74, .14); }
+.md-typeset .mld-quiz button.right::after { content: "  ✔"; color: #16a34a; font-weight: 700; }
+.md-typeset .mld-quiz button.wrong { border-color: #dc2626; background: rgba(220, 38, 38, .12); }
+.md-typeset .mld-quiz button.wrong::after { content: "  ✘"; color: #dc2626; font-weight: 700; }
+.md-typeset .mld-quiz .why { display: none; margin: .6rem 0 0; padding: .5rem .7rem; border-radius: 8px; background: var(--vz-panel); font-size: .72rem; }
+.md-typeset .mld-quiz .why.shown { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mld-term__cursor, .vz-dash { animation: none; }
+  .mld-stepper [data-step], .mld-stepper [data-only] { transition: none; }
+}

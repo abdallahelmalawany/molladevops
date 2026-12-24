@@ -104,9 +104,11 @@ markdown_extensions:
 
 extra_css:
   - assets/extra.css
+  - assets/mld-viz.css
 
 extra_javascript:
   - assets/extra.js
+  - assets/mld-viz.js
 
 nav:
   - Home: index.md
@@ -169,6 +171,9 @@ nav:
               - kubectl Cheat Sheet: kubernetes/21-cheatsheet.md
               - CKA / CKS Exam Guide: kubernetes/22-exams.md
               - What Changed vs. the Course: kubernetes/23-changes.md
+      - Linux SysAdmin I:
+          - linux/index.md
+          - "01 · Introduction to RHEL": linux/01-intro-rhel.md
       - Azure:
           - azure/index.md
           - Foundations:

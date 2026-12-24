@@ -30,6 +30,7 @@
   --tool-pandas: #c8037a;
   --tool-ml: #059669;
   --tool-vdb: #4f46e5;
+  --tool-linux: #dc2626;
   --tool: var(--mld-teal-700);
 }
 
@@ -82,6 +83,7 @@
   --tool-pandas: #f472b6;
   --tool-ml: #34d399;
   --tool-vdb: #818cf8;
+  --tool-linux: #f87171;
   --tool: var(--mld-teal-400);
 }
 
@@ -93,6 +95,7 @@ body[data-section="numpy"]      { --tool: var(--tool-numpy); }
 body[data-section="pandas"]     { --tool: var(--tool-pandas); }
 body[data-section="ml-course"]  { --tool: var(--tool-ml); }
 body[data-section="vector-db"]  { --tool: var(--tool-vdb); }
+body[data-section="linux"]      { --tool: var(--tool-linux); }
 
 /* ---------- Header & tabs ---------- */
 .md-header {
@@ -278,6 +281,7 @@ body[data-section="vector-db"]  { --tool: var(--tool-vdb); }
 .mld-card--pandas     { --card: var(--tool-pandas); }
 .mld-card--ml         { --card: var(--tool-ml); }
 .mld-card--vdb        { --card: var(--tool-vdb); }
+.mld-card--linux      { --card: var(--tool-linux); }
 .mld-card--soon       { --card: var(--mld-slate-400); opacity: .7; }
 
 .mld-card__head { display: flex; align-items: center; gap: .55rem; margin-bottom: .5rem; }

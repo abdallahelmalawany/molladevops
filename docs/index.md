@@ -18,7 +18,7 @@ hide:
 [:material-rocket-launch: Start with Kubernetes](kubernetes/index.md){ .md-button }
 
 <div class="mld-stats">
-<span><b>7</b> tracks</span>
+<span><b>8</b> tracks</span>
 <span><b>90+</b> pages</span>
 <span><b>4</b> exam guides · CKA · CKS · AZ-900 · Terraform</span>
 <span><b>100%</b> tested NumPy &amp; pandas examples</span>
@@ -59,6 +59,16 @@ Cloud concepts, compute, networking, storage, identity, governance and cost.
 <p><span class="mld-badge">AZ-900</span><span class="mld-badge">17 pages</span></p>
 
 <div class="mld-links" markdown>[Start](azure/index.md) [Cheat sheet](azure/15-cheatsheet.md) [Exam](azure/16-exam.md)</div>
+</div>
+
+<div class="mld-card mld-card--linux" markdown>
+<div class="mld-card__head" markdown>:simple-redhat: <span class="mld-card__name">Linux SysAdmin I</span><span class="mld-card__step">04</span></div>
+
+RHEL administration from zero — animated diagrams, live terminals and quizzes, in Egyptian Arabic + English.
+
+<p><span class="mld-badge">RH124 · RHCSA</span><span class="mld-badge">New</span></p>
+
+<div class="mld-links" markdown>[Start](linux/index.md) [Lesson 01](linux/01-intro-rhel.md)</div>
 </div>
 
 </div>
