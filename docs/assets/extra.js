@@ -1,6 +1,6 @@
 // Tag the page with its top-level section (terraform, kubernetes, azure, numpy, pandas, ml-course, vector-db)
 // so CSS can apply a per-tool accent colour. Re-runs on instant navigation.
-var MLD_RTL_SECTIONS = ["vector-db", "linux"];          // sections written in Egyptian Arabic + English
+var MLD_RTL_SECTIONS = ["vector-db", "linux", "terraform"];          // sections written in Egyptian Arabic + English
 var MLD_ARABIC = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
 
 function mldSetSection() {
@@ -146,3 +146,16 @@ if (typeof document$ !== "undefined") {
 } else {
   document.addEventListener("DOMContentLoaded", mldSetSection);
 }
+
+// Home-page map: name the station under the pointer
+document.addEventListener("mouseover", function (e) {
+  var stop = e.target.closest && e.target.closest(".oi-map a[data-stop]");
+  var map = e.target.closest && e.target.closest(".oi-map");
+  if (!map) return;
+  var now = map.querySelector(".oi-now");
+  now.textContent = "";
+  if (!stop) return;
+  var line = document.createElement("b");
+  line.textContent = stop.dataset.line;
+  now.append(line, " · " + stop.dataset.stop);
+});

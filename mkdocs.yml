@@ -12,24 +12,22 @@ theme:
   language: en
   logo: assets/logo.svg
   favicon: assets/logo.svg
-  font:
-    text: Inter
-    code: JetBrains Mono
+  font: false          # self-hosted in assets/extra.css
   icon:
     repo: fontawesome/brands/github
   palette:
-    - scheme: slate
-      primary: custom
-      accent: custom
-      toggle:
-        icon: material/weather-sunny
-        name: Switch to light mode
     - scheme: default
       primary: custom
       accent: custom
       toggle:
         icon: material/weather-night
-        name: Switch to dark mode
+        name: Dark mode
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
   features:
     - navigation.tabs
     - navigation.tabs.sticky
@@ -49,6 +47,9 @@ theme:
     - content.code.annotate
     - content.tabs.link
     - content.tooltips
+
+hooks:
+  - hooks/course_map.py    # draws the home-page map from the nav below
 
 plugins:
   - search:
