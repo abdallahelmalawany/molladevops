@@ -12,3 +12,12 @@ __pycache__/
 /*.jsonl
 /*.npy
 /*.npz
+
+# written by the pandas examples when scripts/check_docs.py runs
+/big.csv
+/dashboard.png
+/out.csv
+/out.csv.gz
+/revenue.png
+/events.jsonl
+/report.xlsx
