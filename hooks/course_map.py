@@ -22,6 +22,8 @@ COURSES = {
                [(340, 440), (620, 440)], (352, 478)),
     "ml-course": ("Machine learning", "الـ ML من الأول، ماشي مع ML Zoomcamp درس بدرس.",
                   [(620, 440), (800, 440)], (632, 478)),
+    "mlops": ("MLOps", "الـ model من laptop لـ production ويفضل صح: MLflow و pipelines و serving و monitoring و CI/CD. ومعاه lab كامل.",
+              [(490, 190), (490, 330), (520, 360), (1070, 360)], (532, 338)),
     "vector-db": ("Vector databases", "الـ embeddings والـ similarity search والـ indexing، وإزاي تبني RAG.",
                   [(800, 440), (1070, 440)], (812, 478)),
 }
@@ -96,11 +98,11 @@ def draw_map(data):
                             f'data-line="{escape(sign)}" data-stop="{label}" style="{colour};{at(x, y)}"></a>')
     hubs = "".join(f'<circle class="hub" cx="{x}" cy="{y}" r="11"/>' for x, y in HUBS)
     trains = "".join(f'<polyline class="train" pathLength="1" style="animation-delay:{delay}s" points="{pts}"/>' for delay, pts in TRAINS)
-    later = ('<polyline class="ln later" points="800,440 800,360 880,280"/>'
-             '<text class="later-t" x="862" y="350">MLOps, not open yet</text>')
+    # the change between the ML line and MLOps
+    later = '<polyline class="ln later" points="803,440 803,360"/>'
     return ('<div class="oi-map"><div class="oi-plan">'
             f'<svg viewBox="{" ".join(map(str, VIEW))}" role="img" aria-label="Map of the courses: Linux and Terraform '
-            'lead to Kubernetes and Azure; NumPy leads to pandas, machine learning and vector databases">'
+            'lead to Kubernetes, Azure and MLOps; NumPy leads to pandas, machine learning and vector databases">'
             f'{later}{"".join(lines)}{trains}{hubs}</svg>{"".join(stations)}{"".join(names)}</div>'
             '</div>')
 

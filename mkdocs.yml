@@ -271,6 +271,36 @@ nav:
           - "05 · Module 1 self-check": ml-course/05-module-1-summary.md
       - Module 2 · Regression:
           - "06 · Car-price project & EDA": ml-course/06-car-price-project-eda.md
+  - MLOps:
+      - mlops/index.md
+      - Foundations:
+          - "01 · What is MLOps": mlops/01-what-is-mlops.md
+          - "02 · Maturity model": mlops/02-maturity-model.md
+          - "03 · Baseline model": mlops/03-baseline-model.md
+      - Experiments:
+          - "04 · Experiment tracking": mlops/04-experiment-tracking.md
+          - "05 · Model registry": mlops/05-model-registry.md
+          - "06 · MLflow for teams": mlops/06-mlflow-for-teams.md
+      - Pipelines:
+          - "07 · Notebook to pipeline": mlops/07-notebook-to-pipeline.md
+          - "08 · Orchestration": mlops/08-orchestration.md
+      - Deployment:
+          - "09 · Batch, online, streaming": mlops/09-deployment-modes.md
+          - "10 · Model API": mlops/10-model-api.md
+          - "11 · Batch & streaming": mlops/11-batch-and-streaming.md
+          - "12 · Serving on Kubernetes": mlops/12-serving-on-kubernetes.md
+      - Monitoring:
+          - "13 · Monitoring & drift": mlops/13-monitoring-and-drift.md
+          - "14 · Evidently & Grafana": mlops/14-evidently-and-grafana.md
+          - "15 · Retraining": mlops/15-retraining.md
+      - Engineering:
+          - "16 · Testing": mlops/16-testing.md
+          - "17 · Code quality": mlops/17-code-quality.md
+          - "18 · CI/CD & IaC": mlops/18-cicd-and-iac.md
+      - Practice:
+          - "The lab": mlops/lab.md
+          - "19 · Capstone & interviews": mlops/19-capstone.md
+          - "20 · Cheat sheet": mlops/20-cheatsheet.md
   - Vector DBs:
       - vector-db/index.md
       - Foundations:

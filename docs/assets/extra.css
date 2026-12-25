@@ -22,7 +22,7 @@
   --oi-r: 14px;
 
   --tile-terraform: #6a3de0;  --tile-kubernetes: #2059e0;  --tile-linux: #d4263a;  --tile-azure: #03789a;
-  --tile-numpy: #0b7f6d;      --tile-pandas: #c01d76;      --tile-ml: #3d7a17;     --tile-vdb: #bd4f08;
+  --tile-numpy: #0b7f6d;      --tile-pandas: #c01d76;      --tile-ml: #3d7a17;     --tile-vdb: #bd4f08;     --tile-mlops: #a11bb5;
   --tile: #17191d;
 }
 [data-md-color-scheme="default"] {
@@ -44,7 +44,7 @@
   --oi-soft: #f4f5f7;
 
   --tool-terraform: #6a3de0;  --tool-kubernetes: #2059e0;  --tool-linux: #cb2035;  --tool-azure: #03789a;
-  --tool-numpy: #0b7f6d;      --tool-pandas: #c01d76;      --tool-ml: #3d7a17;     --tool-vdb: #bd4f08;
+  --tool-numpy: #0b7f6d;      --tool-pandas: #c01d76;      --tool-ml: #3d7a17;     --tool-vdb: #bd4f08;     --tool-mlops: #a11bb5;
   --tool: #17191d;
 }
 [data-md-color-scheme="slate"] {
@@ -69,7 +69,7 @@
   --oi-soft: #1c1f25;
 
   --tool-terraform: #b49cff;  --tool-kubernetes: #84aaff;  --tool-linux: #ff8088;  --tool-azure: #4fc3e4;
-  --tool-numpy: #4fcab4;      --tool-pandas: #f583bd;      --tool-ml: #9ed166;     --tool-vdb: #f9a25c;
+  --tool-numpy: #4fcab4;      --tool-pandas: #f583bd;      --tool-ml: #9ed166;     --tool-vdb: #f9a25c;     --tool-mlops: #e39af0;
   --tool: #f1f2f4;
 }
 /* section colour; data-section on <body> is set by extra.js */
@@ -79,6 +79,7 @@
 [data-section="numpy"]      { --tool: var(--tool-numpy);      --tile: var(--tile-numpy); }
 [data-section="pandas"]     { --tool: var(--tool-pandas);     --tile: var(--tile-pandas); }
 [data-section="ml-course"]  { --tool: var(--tool-ml);         --tile: var(--tile-ml); }
+[data-section="mlops"]      { --tool: var(--tool-mlops);      --tile: var(--tile-mlops); }
 [data-section="vector-db"]  { --tool: var(--tool-vdb);        --tile: var(--tile-vdb); }
 [data-section="linux"]      { --tool: var(--tool-linux);      --tile: var(--tile-linux); }
 body[data-md-color-scheme] { --md-typeset-a-color: var(--tool); }
@@ -205,7 +206,7 @@ body[data-md-color-scheme] { --md-typeset-a-color: var(--tool); }
 .oi-plan .st:is(:hover, :focus-visible)::after { opacity: 1; transform: translateX(-50%) scale(.667); transform-origin: bottom; }
 .md-typeset .oi-plan .nm { font: 700 1.7cqw/1 var(--oi-display); color: var(--c); transform: translateY(-78%); }
 
-.oi-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; }
+.oi-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
 .oi-tile {
   position: relative; display: flex; flex-direction: column; padding: 1.2rem 1.2rem 1rem; border-radius: 20px;
   background: var(--tile); color: #fff; transition: transform .2s;
