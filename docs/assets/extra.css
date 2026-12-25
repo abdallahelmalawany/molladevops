@@ -354,7 +354,8 @@ body[data-section="linux"]      { --tool: var(--tool-linux); }
    in Arabic-first sections (vector-db) the whole article is dir="rtl" so Material's own RTL
    rules (list indents, admonition borders, blockquotes) apply. Code, diagrams and breadcrumbs stay LTR; tables follow the page (RTL). */
 .md-typeset [dir="rtl"] { text-align: right; }
-.md-typeset [dir="rtl"] :is(code, kbd) { direction: ltr; unicode-bidi: isolate; }
+/* always LTR: in RTL text a bare `>` would otherwise be mirrored and read as `<` */
+.md-typeset :is(code, kbd) { direction: ltr; unicode-bidi: isolate; }
 .md-content[dir="rtl"] { line-height: 1.85; }
 .md-content[dir="rtl"] :is(p, h1, h2, h3, h4, h5, h6, summary, .admonition-title)[dir="ltr"] { text-align: right; }
 .md-content[dir="rtl"] h1 { margin-left: auto; }
@@ -364,3 +365,6 @@ body[data-section="linux"]      { --tool: var(--tool-linux); }
 .md-content[dir="rtl"] .md-typeset details.question { border: 1px solid var(--mld-card-border); border-right: 4px solid var(--md-accent-fg-color); }
 .md-content[dir="rtl"] .md-typeset :is(th, td)[dir="ltr"] { text-align: right; }
 .md-content[dir="rtl"] .md-path { direction: ltr; }
+/* the hidden "¶" link must not push right-aligned English headings away from the edge */
+.md-content[dir="rtl"] :is(h1, h2, h3, h4)[dir="ltr"] > .headerlink { position: absolute; }
+@media (max-width: 60em) { .md-content[dir="rtl"] :is(h1, h2, h3, h4)[dir="ltr"] > .headerlink { display: none; } }

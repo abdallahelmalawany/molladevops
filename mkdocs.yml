@@ -173,7 +173,26 @@ nav:
               - What Changed vs. the Course: kubernetes/23-changes.md
       - Linux SysAdmin I:
           - linux/index.md
-          - "01 · Introduction to RHEL": linux/01-intro-rhel.md
+          - Essentials:
+              - "01 · Introduction to RHEL": linux/01-intro-rhel.md
+              - "02 · Command line": linux/02-command-line.md
+              - "03 · Files & hierarchy": linux/03-files.md
+              - "04 · Getting help": linux/04-help.md
+              - "05 · Text, pipes & Vim": linux/05-text-redirection.md
+          - Access & Processes:
+              - "06 · Users & groups": linux/06-users-groups.md
+              - "07 · Permissions": linux/07-permissions.md
+              - "08 · Processes": linux/08-processes.md
+              - "09 · Services (systemd)": linux/09-services.md
+              - "10 · SSH": linux/10-ssh.md
+          - Operations:
+              - "11 · Logs & time": linux/11-logs.md
+              - "12 · Networking": linux/12-networking.md
+              - "13 · Software": linux/13-software.md
+              - "14 · File systems & archives": linux/14-filesystems.md
+          - Practice:
+              - "15 · Support & review labs": linux/15-review.md
+              - "16 · Cheat sheet": linux/16-cheatsheet.md
       - Azure:
           - azure/index.md
           - Foundations:

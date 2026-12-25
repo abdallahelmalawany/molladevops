@@ -107,6 +107,45 @@
 .md-typeset .mld-quiz .why { display: none; margin: .6rem 0 0; padding: .5rem .7rem; border-radius: 8px; background: var(--vz-panel); font-size: .72rem; }
 .md-typeset .mld-quiz .why.shown { display: block; }
 
+/* ---------- chmod / umask calculators ---------- */
+.md-typeset .mld-chmod, .md-typeset .mld-umask {
+  margin: 1.2em 0; padding: 1rem; border-radius: 12px; border: 1px solid var(--vz-line); background: var(--vz-bg);
+  direction: ltr; text-align: left; font-size: .74rem;
+}
+.mld-chmod__grid { display: grid; grid-template-columns: 8rem repeat(3, 1fr) 3rem; gap: .4rem; align-items: center; }
+.mld-chmod__grid > b { text-align: center; font-family: var(--md-code-font-family); font-size: .85rem; }
+.mld-chmod__grid > b small { display: block; font-family: var(--md-text-font-family); font-weight: 400; font-size: .58rem; color: var(--vz-muted); }
+.mld-chmod__who { font-weight: 650; }
+.mld-chmod__grid label { display: flex; justify-content: center; }
+.mld-chmod__grid input, .mld-chmod__special input { display: none; }
+.mld-chmod__grid label i {
+  width: 2.6rem; height: 2rem; display: grid; place-items: center; border-radius: 8px; cursor: pointer;
+  font-style: normal; font-family: var(--md-code-font-family); font-weight: 700; color: var(--vz-muted);
+  background: var(--vz-panel); border: 1px solid var(--vz-line); transition: all .15s;
+}
+.mld-chmod__grid input:checked + i { color: #0b1220; background: var(--vz-accent); border-color: var(--vz-accent); box-shadow: 0 0 10px var(--vz-glow); }
+.mld-chmod__digit { text-align: center; font-family: var(--md-code-font-family); font-size: 1.1rem; font-weight: 800; color: var(--vz-accent); }
+.mld-chmod__special { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-top: .7rem; color: var(--vz-muted); }
+.mld-chmod__special label { cursor: pointer; padding: .15rem .55rem; border-radius: 999px; border: 1px solid var(--vz-line); color: var(--vz-text); }
+.mld-chmod__special label:has(input:checked) { border-color: var(--vz-kernel-s); color: var(--vz-kernel-s); font-weight: 650; }
+.mld-chmod__out { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: .8rem; }
+.mld-chmod__out > div { flex: 1; min-width: 9rem; padding: .5rem .7rem; border-radius: 10px; background: var(--vz-panel); border: 1px solid var(--vz-line); }
+.mld-chmod__out small { display: block; color: var(--vz-muted); font-size: .58rem; text-transform: uppercase; letter-spacing: .05em; }
+.mld-chmod__oct, .mld-umask__in {
+  width: 5rem; font: 700 1rem var(--md-code-font-family); color: var(--vz-accent); background: transparent;
+  border: none; border-bottom: 2px dashed var(--vz-line); outline: none;
+}
+.mld-umask__in { font-size: .9rem; margin-left: .4rem; }
+.mld-umask__rows > div { display: grid; grid-template-columns: 8rem 3rem 3.5rem 1rem 3rem 1fr; gap: .4rem; align-items: center; margin-top: .6rem; font-family: var(--md-code-font-family); }
+.mld-umask__rows b { font-family: var(--md-text-font-family); }
+.mld-umask__rows code { color: var(--vz-accent); font-weight: 700; }
+
+@media (max-width: 30em) {
+  .mld-chmod__grid { grid-template-columns: 4.6rem repeat(3, 1fr) 1.4rem; gap: .3rem; }
+  .mld-chmod__grid label i { width: 2.1rem; }
+  .mld-umask__rows > div { grid-template-columns: 1fr 1fr 1fr; }
+  .mld-umask__rows b { grid-column: 1 / -1; }
+}
 @media (prefers-reduced-motion: reduce) {
   .mld-term__cursor, .vz-dash { animation: none; }
   .mld-stepper [data-step], .mld-stepper [data-only] { transition: none; }

@@ -187,10 +187,93 @@
     });
   }
 
+
+  // ---------------- chmod calculator ----------------
+  //   <div class="mld-chmod" data-file="script.sh" data-mode="754"></div>
+  function initChmod(box) {
+    if (box.dataset.ready) return;
+    box.dataset.ready = "1";
+    box.setAttribute("dir", "ltr");
+    var who = [["u", "Owner (u)"], ["g", "Group (g)"], ["o", "Others (o)"]];
+    var perms = [["r", "read", 4], ["w", "write", 2], ["x", "execute", 1]];
+    var specials = [["s", "setuid", 4], ["g", "setgid", 2], ["t", "sticky", 1]];
+    var html = '<div class="mld-chmod__grid"><span></span>';
+    perms.forEach(function (p) { html += '<b>' + p[0] + '<small>' + p[1] + ' = ' + p[2] + '</small></b>'; });
+    html += '<b>=</b>';
+    who.forEach(function (w, i) {
+      html += '<span class="mld-chmod__who">' + w[1] + '</span>';
+      perms.forEach(function (p, j) { html += '<label><input type="checkbox" data-w="' + i + '" data-v="' + p[2] + '"><i>' + p[0] + '</i></label>'; });
+      html += '<span class="mld-chmod__digit" data-d="' + i + '">0</span>';
+    });
+    html += '</div><div class="mld-chmod__special"><span>special:</span>';
+    specials.forEach(function (s) { html += '<label><input type="checkbox" data-s="' + s[2] + '"> ' + s[1] + '</label>'; });
+    html += '</div><div class="mld-chmod__out">' +
+      '<div><small>octal</small><input class="mld-chmod__oct" maxlength="4" spellcheck="false"></div>' +
+      '<div><small>ls -l</small><code class="mld-chmod__sym"></code></div>' +
+      '<div><small>command</small><code class="mld-chmod__cmd"></code></div></div>';
+    box.innerHTML = html;
+    var file = box.dataset.file || "file";
+    var boxes = box.querySelectorAll("input[data-w]"), sp = box.querySelectorAll("input[data-s]");
+    var oct = box.querySelector(".mld-chmod__oct");
+    function update(fromInput) {
+      var d = [0, 0, 0], s = 0;
+      boxes.forEach(function (c) { if (c.checked) d[+c.dataset.w] += +c.dataset.v; });
+      sp.forEach(function (c) { if (c.checked) s += +c.dataset.s; });
+      box.querySelectorAll(".mld-chmod__digit").forEach(function (el, i) { el.textContent = d[i]; });
+      var sym = "-";
+      for (var i = 0; i < 3; i++) {
+        var r = d[i] & 4 ? "r" : "-", w = d[i] & 2 ? "w" : "-", x = d[i] & 1;
+        var special = (i === 0 && s & 4) || (i === 1 && s & 2) || (i === 2 && s & 1);
+        var ch = special ? (i === 2 ? (x ? "t" : "T") : (x ? "s" : "S")) : (x ? "x" : "-");
+        sym += r + w + ch;
+      }
+      var octal = (s ? String(s) : "") + d.join("");
+      if (!fromInput) oct.value = octal;
+      box.querySelector(".mld-chmod__sym").textContent = sym + "  " + file;
+      box.querySelector(".mld-chmod__cmd").textContent = "chmod " + octal + " " + file;
+    }
+    function setFrom(value) {
+      if (!/^[0-7]{3,4}$/.test(value)) return;
+      var digits = value.split("").map(Number), s = digits.length === 4 ? digits.shift() : 0;
+      boxes.forEach(function (c) { c.checked = (digits[+c.dataset.w] & +c.dataset.v) !== 0; });
+      sp.forEach(function (c) { c.checked = (s & +c.dataset.s) !== 0; });
+      update(true);
+    }
+    box.addEventListener("change", function () { update(false); });
+    oct.addEventListener("input", function () { setFrom(oct.value.trim()); });
+    setFrom(box.dataset.mode || "644"); oct.value = box.dataset.mode || "644";
+  }
+
+  // ---------------- umask calculator ----------------
+  //   <div class="mld-umask" data-value="0022"></div>
+  function initUmask(box) {
+    if (box.dataset.ready) return;
+    box.dataset.ready = "1";
+    box.setAttribute("dir", "ltr");
+    box.innerHTML = '<label>umask <input class="mld-umask__in" value="' + (box.dataset.value || "0022") + '" maxlength="4" spellcheck="false"></label>' +
+      '<div class="mld-umask__rows"></div>';
+    var input = box.querySelector("input"), rows = box.querySelector(".mld-umask__rows");
+    function sym(n) { return n.split("").map(function (c) { c = +c; return (c & 4 ? "r" : "-") + (c & 2 ? "w" : "-") + (c & 1 ? "x" : "-"); }).join(""); }
+    function calc() {
+      var v = input.value.trim();
+      if (!/^0?[0-7]{3}$/.test(v)) { rows.innerHTML = "<p>umask = 3–4 octal digits (e.g. 0022)</p>"; return; }
+      var m = v.slice(-3).split("").map(Number), out = "";
+      [["new file", [6, 6, 6], "-"], ["new directory", [7, 7, 7], "d"]].forEach(function (k) {
+        var res = k[1].map(function (base, i) { return base & ~m[i]; }).join("");
+        out += '<div><b>' + k[0] + '</b><span>' + k[1].join("") + '</span><span>&minus; ' + m.join("") + '</span><span>=</span><code>' + res + '</code><code>' + k[2] + sym(res) + '</code></div>';
+      });
+      rows.innerHTML = out;
+    }
+    input.addEventListener("input", calc);
+    calc();
+  }
+
   function init() {
     document.querySelectorAll(".mld-term").forEach(initTerm);
     document.querySelectorAll(".mld-stepper").forEach(initStepper);
     document.querySelectorAll(".mld-quiz").forEach(initQuiz);
+    document.querySelectorAll(".mld-chmod").forEach(initChmod);
+    document.querySelectorAll(".mld-umask").forEach(initUmask);
   }
   if (typeof document$ !== "undefined") document$.subscribe(init);
   else document.addEventListener("DOMContentLoaded", init);

@@ -68,7 +68,7 @@ RHEL administration from zero — animated diagrams, live terminals and quizzes,
 
 <p><span class="mld-badge">RH124 · RHCSA</span><span class="mld-badge">New</span></p>
 
-<div class="mld-links" markdown>[Start](linux/index.md) [Lesson 01](linux/01-intro-rhel.md)</div>
+<div class="mld-links" markdown>[Start](linux/index.md) [Cheat sheet](linux/16-cheatsheet.md) [Labs](linux/15-review.md)</div>
 </div>
 
 </div>

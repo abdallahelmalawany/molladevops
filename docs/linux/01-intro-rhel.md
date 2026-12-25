@@ -357,7 +357,7 @@ Operating System: Red Hat Enterprise Linux 9.6 (Plow)
 <p class="why">الـ GPL <b>copyleft</b>: التوزيع المعدل لازم يفضل GPL. الـ permissive licenses (MIT، Apache) هي اللي بتسمح تقفله.</p>
 </div>
 
-**عملي:** سطّب RHEL (أو Rocky) على VM، وشغّل الـ 3 أوامر بتوع [الجزء 7](#7-rhel), وقارن الـ kernel version عندك بالجدول.
+**عملي:** سطّب RHEL (أو Rocky) على VM، وشغّل الـ 3 أوامر بتوع [الجزء 7](#7-rhel)، وقارن الـ kernel version عندك بالجدول.
 
 ## Quick recap
 
@@ -378,3 +378,5 @@ Operating System: Red Hat Enterprise Linux 9.6 (Plow)
 - [CentOS Stream](https://www.centos.org/centos-stream/) · [Fedora](https://fedoraproject.org/) · [Rocky Linux](https://rockylinux.org/) · [AlmaLinux](https://almalinux.org/)
 - Open Source Initiative — [The Open Source Definition](https://opensource.org/osd) · GNU — [What is Free Software?](https://www.gnu.org/philosophy/free-sw.html)
 - The Linux Foundation — [Linux kernel](https://www.kernel.org/)
+
+Next: [02 · Command line](02-command-line.md)

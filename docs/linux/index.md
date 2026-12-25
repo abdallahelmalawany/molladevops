@@ -18,12 +18,26 @@ tags:
 
 ## الدروس
 
-| # | Lesson | Status |
+| # | Lesson | فيه إيه |
 |---|---|---|
-| 01 | [Introduction to Linux & RHEL](01-intro-rhel.md) | :material-check-circle: Done |
-| 02 | Accessing the command line | Next |
+| 01 | [Introduction to Linux & RHEL](01-intro-rhel.md) | طبقات النظام، distributions، life cycle |
+| 02 | [Accessing the command line](02-command-line.md) | prompt، options، Tab، history، SSH |
+| 03 | [Files & file-system hierarchy](03-files.md) | الشجرة، paths، links و inodes، globbing |
+| 04 | [Getting help](04-help.md) | `man`، sections، `man -k` |
+| 05 | [Text, redirection, pipes & Vim](05-text-redirection.md) | stdin / stdout / stderr، Vim modes، variables |
+| 06 | [Users & groups](06-users-groups.md) | passwd / shadow، sudo، password aging |
+| 07 | [Permissions](07-permissions.md) | **chmod calculator تفاعلي**، setgid، umask |
+| 08 | [Processes](08-processes.md) | fork / exec، states، signals، load average |
+| 09 | [Services & systemd](09-services.md) | boot، start vs enable، unit files |
+| 10 | [SSH](10-ssh.md) | keys handshake، hardening بأمان |
+| 11 | [Logs & time](11-logs.md) | journald، rsyslog، chrony |
+| 12 | [Networking](12-networking.md) | رحلة الـ packet، `nmcli`، troubleshooting |
+| 13 | [Software packages](13-software.md) | `dnf`، `rpm`، repositories |
+| 14 | [File systems, search & archives](14-filesystems.md) | mount، disk full، `find`، `tar`، `rsync` |
+| 15 | [Support tools & review labs](15-review.md) | Cockpit، sos، **5 labs** بشكل الـ RHCSA |
+| 16 | [Cheat sheet](16-cheatsheet.md) | الكورس كله في صفحة + 10 أخطاء مشهورة |
 
-باقي الدروس هتتضاف واحد ورا التاني مع الفيديوهات.
+ترتيب الدروس ماشي على مواضيع RH124 الرسمية. عناوين فيديوهات الـ playlist ماكانتش متاحة وقت الكتابة، فممكن رقم الدرس هنا يختلف عن رقم الفيديو.
 
 ## الـ outline الرسمي (RH124)
 
