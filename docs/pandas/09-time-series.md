@@ -6,7 +6,14 @@ tags:
 
 # Time Series
 
-## Parsing dates
+!!! abstract "الدرس ده في 30 ثانية"
+    - أول حاجة: `pd.to_datetime(..., format=...)`. نص = مفيش أي حاجة هتشتغل.
+    - `.dt.month` و `.dt.day_name()` بيطلعوا الأجزاء.
+    - **`resample("ME")`** = groupby بالوقت. **`rolling(7)`** = شباك بيتحرك.
+    - خزّن **UTC**، وحوّل للعرض بس.
+    - `"H"` و `"M"` القدام بيطلعوا error ← `"h"` و `"ME"`.
+
+## 1. التحويل
 
 ```python
 import pandas as pd
@@ -22,12 +29,12 @@ pd.to_datetime([1_767_225_600], unit="s")[0]        # -> Timestamp('2026-01-01 0
 pd.Timestamp("2026-11-05 14:00")                    # -> Timestamp('2026-11-05 14:00:00')
 ```
 
-Pass an explicit `format=` for speed and to avoid ambiguous day/month parsing. In `read_csv` use `parse_dates=[...]` and `date_format=...`.
+!!! warning "01/02/2026 يناير ولا فبراير؟"
+    اكتب `format="%d/%m/%Y"` صراحةً. من غيرها ممكن يفهم اليوم شهر ومفيش error.
 
-!!! note "Resolution in pandas 3"
-    Datetimes default to **microsecond** resolution (`datetime64[us]`) instead of nanoseconds. To get integer timestamps use `.dt.as_unit("s")` / `.as_unit()` rather than `astype("int64")` (values would be 1000× smaller than in pandas 2).
+الدقة بقت **microseconds** في pandas 3. عايز epoch seconds؟ `.dt.as_unit("s").astype("int64")`.
 
-## The `.dt` accessor
+## 2. `.dt`
 
 ```python
 import pandas as pd
@@ -47,7 +54,7 @@ ts.dt.date.astype(str).tolist()     # -> ['2026-01-15', '2026-06-30']
 ts.dt.to_period("M").astype(str).tolist()   # -> ['2026-01', '2026-06']
 ```
 
-## Date ranges & frequency aliases
+## 3. نطاقات
 
 ```python
 import pandas as pd
@@ -68,10 +75,9 @@ pd.bdate_range("2026-01-01", "2026-01-07").size                               # 
 | `QS` / `QE` | Quarter start / end | `YS` / `YE` | Year start / end |
 | `BMS` / `BME` | Business month start/end | `SME` | Semi-month end |
 
-!!! warning "Removed aliases"
-    `H`, `T`, `S`, `L`, `U`, `N` → `h`, `min`, `s`, `ms`, `us`, `ns`. `M`, `Q`, `Y`/`A` (end) → **`ME`, `QE`, `YE`**. The old aliases now raise `ValueError` in pandas 3.
+`H T S L U N` و `M Q Y A` القدام اتشالوا: `ValueError`.
 
-## DatetimeIndex: selecting by date
+## 4. تختار بالتاريخ
 
 ```python
 import pandas as pd
@@ -87,7 +93,32 @@ s.first_valid_index()                       # -> Timestamp('2026-01-01 00:00:00'
 s.loc[s.index.month == 3].iloc[0]           # -> np.int64(59)
 ```
 
-## Resampling (change frequency)
+`s.loc["2026-02"]` = فبراير كله. ده بيشتغل لما التاريخ يبقى **index**.
+
+## 5. Resample
+
+<div class="mld-stepper" data-interval="3200">
+<svg viewBox="0 0 720 250" role="img" aria-label="resample groups by time">
+<marker id="m091" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="40" y="50" width="92" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="86" y="72" text-anchor="middle">Thu 00</text><rect class="vz-box vz-app" x="135" y="50" width="92" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="181" y="72" text-anchor="middle">Thu 12</text><rect class="vz-box vz-app" x="230" y="50" width="92" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="276" y="72" text-anchor="middle">Fri 00</text><rect class="vz-box vz-app" x="325" y="50" width="92" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="371" y="72" text-anchor="middle">Fri 12</text><rect class="vz-box vz-app" x="420" y="50" width="92" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="466" y="72" text-anchor="middle">Sat 00</text><rect class="vz-box vz-app" x="515" y="50" width="92" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="561" y="72" text-anchor="middle">Sat 12</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="40" y="88" width="92" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="86" y="110" text-anchor="middle">1</text><rect class="vz-box vz-app" x="135" y="88" width="92" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="181" y="110" text-anchor="middle">2</text><rect class="vz-box vz-app" x="230" y="88" width="92" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="276" y="110" text-anchor="middle">3</text><rect class="vz-box vz-app" x="325" y="88" width="92" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="371" y="110" text-anchor="middle">4</text><rect class="vz-box vz-app" x="420" y="88" width="92" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="466" y="110" text-anchor="middle">5</text><rect class="vz-box vz-app" x="515" y="88" width="92" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="561" y="110" text-anchor="middle">6</text></g>
+<g data-step="2" class="keep"><rect x="34" y="42" width="196" height="88" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="44" y="60"></text></g>
+<g data-step="2" class="keep"><rect x="224" y="42" width="196" height="88" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="234" y="60"></text></g>
+<g data-step="2" class="keep"><rect x="414" y="42" width="196" height="88" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="424" y="60"></text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="132,132 132,165" marker-end="url(#m091)"/></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="322,132 322,165" marker-end="url(#m091)"/></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="512,132 512,165" marker-end="url(#m091)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="86" y="170" width="92" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="132" y="192" text-anchor="middle">3</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="276" y="170" width="92" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="322" y="192" text-anchor="middle">7</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="466" y="170" width="92" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="512" y="192" text-anchor="middle">11</text></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="650" y="192" text-anchor="middle">sum</text></g>
+</svg>
+<ol class="mld-captions">
+<li>قراية كل 12 ساعة.</li>
+<li><code>resample("D")</code>: كل يوم group.</li>
+<li>واحسب. نفس فكرة groupby، بس المفتاح وقت.</li>
+</ol>
+</div>
 
 ```python
 import pandas as pd
@@ -106,9 +137,37 @@ daily.resample("ME").mean().round(1).tolist()   # -> [15.0, 44.5, 59.0]   Jan, F
 daily.resample("W-MON").sum().iloc[0]           # -> np.int64(10)   Thu 1 Jan … Mon 5 Jan
 ```
 
-`df.resample("ME", on="date_col")` resamples using a column instead of the index.
+<div class="mld-quiz" data-answer="1">
+<p class="q">عندك مبيعات بالدقيقة وعايز إجمالي كل ساعة.</p>
+<button><code>rolling("1h").sum()</code></button>
+<button><code>resample("h").sum()</code></button>
+<button><code>groupby("h")</code></button>
+<p class="why">rolling بيدي قيمة لكل **دقيقة** (آخر ساعة). resample بيدي قيمة لكل **ساعة**.</p>
+</div>
 
-## Rolling & expanding windows
+## 6. Rolling
+
+<div class="mld-stepper" data-interval="2400">
+<svg viewBox="0 0 720 230" role="img" aria-label="A rolling window of three">
+<marker id="m092" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><rect class="vz-box vz-app" x="60" y="50" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="100" y="72" text-anchor="middle">10</text><rect class="vz-box vz-app" x="143" y="50" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="183" y="72" text-anchor="middle">12</text><rect class="vz-box vz-app" x="226" y="50" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="266" y="72" text-anchor="middle">11</text><rect class="vz-box vz-app" x="309" y="50" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="349" y="72" text-anchor="middle">15</text><rect class="vz-box vz-app" x="392" y="50" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="432" y="72" text-anchor="middle">14</text><rect class="vz-box vz-app" x="475" y="50" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="515" y="72" text-anchor="middle">18</text></g>
+<g data-only="1"><rect x="54" y="42" width="257" height="50" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="64" y="60"></text></g>
+<g data-only="1"><rect class="vz-box vz-shell" x="226" y="130" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="266" y="152" text-anchor="middle">11</text></g>
+<g data-only="2"><rect x="137" y="42" width="257" height="50" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="147" y="60"></text></g>
+<g data-only="2"><rect class="vz-box vz-hw" x="226" y="130" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="266" y="152" text-anchor="middle">11</text><rect class="vz-box vz-hw" x="309" y="130" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="349" y="152" text-anchor="middle">12.7</text></g>
+<g data-only="3"><rect x="220" y="42" width="257" height="50" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="230" y="60"></text></g>
+<g data-only="3"><rect class="vz-box vz-hw" x="226" y="130" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="266" y="152" text-anchor="middle">11</text><rect class="vz-box vz-hw" x="309" y="130" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="349" y="152" text-anchor="middle">12.7</text><rect class="vz-box vz-hw" x="392" y="130" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="432" y="152" text-anchor="middle">13.3</text></g>
+<g data-only="4"><rect x="303" y="42" width="257" height="50" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="313" y="60"></text></g>
+<g data-only="4"><rect class="vz-box vz-hw" x="226" y="130" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="266" y="152" text-anchor="middle">11</text><rect class="vz-box vz-hw" x="309" y="130" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="349" y="152" text-anchor="middle">12.7</text><rect class="vz-box vz-hw" x="392" y="130" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="432" y="152" text-anchor="middle">13.3</text><rect class="vz-box vz-hw" x="475" y="130" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="515" y="152" text-anchor="middle">15.7</text></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="205" text-anchor="middle">smooth line, less noise</text></g>
+</svg>
+<ol class="mld-captions">
+<li>متوسط أول 3. (أول صفين NaN: لسه مفيش 3 قيم.)</li>
+<li>الشباك اتحرك خطوة.</li>
+<li>وكمان واحدة.</li>
+<li>النتيجة: خط ناعم يوريك الاتجاه.</li>
+</ol>
+</div>
 
 ```python
 import pandas as pd
@@ -125,7 +184,7 @@ ts = pd.Series([1, 2, 3, 4], index=pd.to_datetime(["2026-01-01", "2026-01-02", "
 ts.rolling("3D").sum().tolist()             # -> [1.0, 3.0, 3.0, 7.0]   time-based window
 ```
 
-## Shifting, lags and returns
+## 7. Lags
 
 ```python
 import pandas as pd
@@ -138,7 +197,10 @@ price.diff().tolist()                   # -> [nan, 2.0, -3.0, 6.0]
 price.shift(1, freq="D").index[0]       # -> Timestamp('2026-01-02 00:00:00')   shift the index instead
 ```
 
-## Time zones
+!!! danger "Leakage"
+    بتتوقع بكرة؟ الـ feature لازم تبقى من **قبل** كده: `s.shift(1).rolling(7).mean()`. من غير الـ shift إنت مدخل إجابة اليوم نفسه.
+
+## 8. Time zones
 
 ```python
 import pandas as pd
@@ -151,9 +213,18 @@ str(cairo.dtype)                                    # -> 'datetime64[us, Africa/
 pd.Timestamp("2026-11-05 09:00", tz="UTC").tz_convert("Asia/Dubai").hour   # -> 13
 ```
 
-pandas 3 uses the standard library **`zoneinfo`** (pytz is optional). Store times in UTC; convert for display.
+- `tz_localize` = "الوقت ده **أصلاً** UTC" (بيحط لزقة).
+- `tz_convert` = "وريهولي بتوقيت القاهرة" (بيغيّر العرض).
 
-## Timedeltas & periods
+<div class="mld-quiz" data-answer="1">
+<p class="q">وقت من غير timezone، وإنت عارف إنه القاهرة. عايزه UTC.</p>
+<button><code>tz_convert("UTC")</code></button>
+<button><code>tz_localize("Africa/Cairo").tz_convert("UTC")</code></button>
+<button><code>tz_localize("UTC")</code></button>
+<p class="why">الأول قول هو إيه، وبعدين حوّل. التالتة هتغلّط الوقت 2–3 ساعات.</p>
+</div>
+
+## 9. فرق وقت
 
 ```python
 import pandas as pd
@@ -170,11 +241,22 @@ p = pd.Period("2026-03", freq="M")
 p.start_time                                      # -> Timestamp('2026-03-01 00:00:00')
 ```
 
+## Exercises
+
+??? question "1. متوسط المبيعات لكل يوم من أيام الأسبوع."
+    `df.groupby(df["date"].dt.day_name())["sales"].mean()`
+
+??? question "2. كام دقيقة بين كل event واللي قبله لنفس الـ user؟"
+    `df.sort_values("ts").groupby("user")["ts"].diff().dt.total_seconds() / 60`
+
 ## Quick recap
 
-- [x] `pd.to_datetime(..., format=, errors="coerce")`; default resolution is `us` in pandas 3.
-- [x] `.dt` accessor for parts (`year`, `day_name`, `hour`), `strftime`, `floor`.
-- [x] New aliases: `h`, `min`, `s`, `ME`, `QE`, `YE`.
-- [x] DatetimeIndex supports partial-string slicing (`s.loc["2026-02"]`).
-- [x] `resample` (frequency change), `rolling`/`expanding`/`ewm` (windows), `shift`/`pct_change` (lags).
-- [x] `tz_localize` then `tz_convert`; store UTC.
+- [x] `to_datetime` بـ `format`.
+- [x] resample يغيّر التكرار، rolling يمشي.
+- [x] `shift` للـ lags ومنع الـ leakage.
+- [x] localize ثم convert.
+- [x] `h` `min` `ME` `QE` `YE`.
+
+## Resources
+
+- [Time series](https://pandas.pydata.org/docs/user_guide/timeseries.html) · [Windowing](https://pandas.pydata.org/docs/user_guide/window.html)

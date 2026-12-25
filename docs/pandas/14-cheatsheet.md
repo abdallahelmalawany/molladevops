@@ -7,12 +7,63 @@ tags:
 
 # pandas Cheat Sheet
 
+!!! abstract "أول 5 أسطر مع أي ملف جديد"
+    ```python
+    # no-run
+    df = pd.read_csv("data.csv")
+    df.shape; df.info()
+    df.head()
+    df.isna().sum()
+    df.describe(include="all")
+    ```
+
 ```python
 import pandas as pd
 import numpy as np
 ```
 
-## Create & load
+## "عايز أعمل كذا"
+
+| عايز | الكود |
+|---|---|
+| فلتر بشرطين | `df[(df["a"] > 1) & (df["b"] == "x")]` |
+| عدّل بشرط | `df.loc[df["a"] > 1, "b"] = 0` |
+| عمود if/else | `np.where(cond, "yes", "no")` |
+| متوسط لكل group | `df.groupby("k")["v"].mean()` |
+| متوسط الـ group جنب كل صف | `df.groupby("k")["v"].transform("mean")` |
+| أول 3 في كل group | `df.sort_values("v", ascending=False).groupby("k").head(3)` |
+| VLOOKUP | `df.merge(other, on="id", how="left")` |
+| الناقص بمتوسط الـ group | `s.fillna(df.groupby("k")["v"].transform("mean"))` |
+| إجمالي شهري | `df.resample("ME", on="date")["v"].sum()` |
+| متوسط متحرك | `s.rolling(7).mean()` |
+| أعمدة لصفوف | `df.melt(id_vars="id")` |
+| عمود list لصفوف | `df.explode("tags")` |
+
+## من SQL
+
+| SQL | pandas |
+|---|---|
+| `SELECT a, b` | `df[["a", "b"]]` |
+| `WHERE a > 1` | `df[df["a"] > 1]` |
+| `GROUP BY k` + `AVG(v)` | `df.groupby("k")["v"].mean()` |
+| `HAVING COUNT(*) > 5` | `.groupby("k").filter(lambda g: len(g) > 5)` |
+| `ORDER BY v DESC LIMIT 5` | `df.nlargest(5, "v")` |
+| `LEFT JOIN` | `df.merge(o, on="id", how="left")` |
+| `UNION ALL` | `pd.concat([a, b])` |
+| `LAG(v) OVER (PARTITION BY k)` | `df.groupby("k")["v"].shift(1)` |
+
+## 6 مشاكل هتقابلك
+
+| اللي بيحصل | السبب | الحل |
+|---|---|---|
+| `KeyError: 'price'` | مسافة في الاسم | `df.columns.str.strip()` |
+| `truth value of a Series is ambiguous` | `and` / `or` | `&` `\|` وأقواس |
+| التعديل مابيحصلش | chained assignment | `df.loc[mask, "c"] = x` |
+| صفوف زادت بعد merge | مفتاح مكرر | `validate="many_to_one"` |
+| الـ IDs بقت `101.0` | NaN في integers | `Int64` |
+| `Invalid frequency: H` | alias قديم | `"h"` |
+
+## Create و load
 
 | Code | Purpose |
 |---|---|
@@ -80,7 +131,7 @@ import numpy as np
 | `s.shift(1)`, `s.diff()`, `s.pct_change()`, `s.cumsum()` | Lags & running totals |
 | `df.pipe(func, arg)` | Custom step in a chain |
 
-## Group & aggregate
+## Group
 
 | Code | Effect |
 |---|---|
@@ -93,7 +144,7 @@ import numpy as np
 | `df.pivot_table(index=, columns=, values=, aggfunc="sum", margins=True)` | Pivot table |
 | `pd.crosstab(df["a"], df["b"], normalize="index")` | Frequency table |
 
-## Combine & reshape
+## Combine و reshape
 
 | Code | Effect |
 |---|---|
@@ -107,7 +158,7 @@ import numpy as np
 | `df.explode("list_col")` | List items → rows |
 | `pd.get_dummies(df, columns=["c"], dtype=int)` | One-hot |
 
-## Time series
+## Time
 
 | Code | Effect |
 |---|---|
@@ -119,7 +170,7 @@ import numpy as np
 | `s.dt.tz_localize("UTC").dt.tz_convert("Africa/Cairo")` | Time zones |
 | `h`, `min`, `s`, `D`, `W`, `MS`, `ME`, `QE`, `YE` | Frequency aliases |
 
-## Output & interop
+## Output
 
 | Code | Effect |
 |---|---|
@@ -128,7 +179,7 @@ import numpy as np
 | `df.style.format(...).highlight_max()` | Styled table |
 | `pd.set_option("display.max_columns", None)` | Display |
 
-## Removed / deprecated → use instead
+## قديم ← جديد
 
 | Old | New |
 |---|---|

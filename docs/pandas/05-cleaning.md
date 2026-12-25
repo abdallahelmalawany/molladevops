@@ -6,11 +6,37 @@ tags:
 
 # Cleaning Data
 
-A typical cleaning pass: **inspect → fix types → handle missing values → remove duplicates → normalise text → validate**.
+!!! abstract "الدرس ده في 30 ثانية"
+    - الترتيب: **شوف ← أنواع ← ناقص ← مكرر ← نصوص ← اتأكد**.
+    - ناقص؟ اسأل **ليه** ناقص قبل ما تملا أو تمسح.
+    - `fillna` بالـ median للأرقام، و `ffill` للوقت.
+    - `map` بيخلي اللي مش موجود NaN، و `replace` بيسيبه.
+    - لمّ التنضيف كله في **function واحدة**.
 
-## Missing values
+<div class="mld-stepper" data-interval="2600">
+<svg viewBox="0 0 720 220" role="img" aria-label="The cleaning pipeline">
+<marker id="m051" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-kernel" x="20" y="70" width="120" height="70" rx="3"/><text class="vz-label" x="80" y="101.5" text-anchor="middle">raw</text><text class="vz-sub" x="80" y="119.5" text-anchor="middle">messy</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="170" y="70" width="110" height="70" rx="3"/><text class="vz-label" x="225" y="101.5" text-anchor="middle">types</text><text class="vz-sub" x="225" y="119.5" text-anchor="middle">to_numeric</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="140,105 167,105" marker-end="url(#m051)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="310" y="70" width="110" height="70" rx="3"/><text class="vz-label" x="365" y="101.5" text-anchor="middle">missing</text><text class="vz-sub" x="365" y="119.5" text-anchor="middle">fillna</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="280,105 307,105" marker-end="url(#m051)"/></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-shell" x="450" y="70" width="110" height="70" rx="3"/><text class="vz-label" x="505" y="101.5" text-anchor="middle">duplicates</text><text class="vz-sub" x="505" y="119.5" text-anchor="middle">drop</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="420,105 447,105" marker-end="url(#m051)"/></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-app" x="590" y="70" width="110" height="70" rx="3"/><text class="vz-label" x="645" y="101.5" text-anchor="middle">clean</text><text class="vz-sub" x="645" y="119.5" text-anchor="middle">+ checks</text></g>
+<g data-step="5" class="keep"><polyline class="vz-arrow" points="560,105 587,105" marker-end="url(#m051)"/></g>
+<g data-only="5"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="185" text-anchor="middle">count the rows after every step</text></g>
+</svg>
+<ol class="mld-captions">
+<li>داتا خام.</li>
+<li>الأنواع الأول: "12" لازم تبقى 12.</li>
+<li>الناقص.</li>
+<li>المكرر.</li>
+<li>وفي الآخر اتأكد. وعدّ الصفوف بعد كل خطوة علشان ماتضيعش نص الداتا وإنت مش واخد بالك.</li>
+</ol>
+</div>
 
-pandas uses `NaN` (floats, `str` dtype), `pd.NA` (nullable dtypes) and `NaT` (datetimes) for missing data. `None` is converted to the right marker.
+## 1. الناقص
 
 ```python
 import pandas as pd
@@ -28,7 +54,7 @@ df.notna().all(axis=1).sum()       # -> np.int64(1)                complete rows
 round(df["temp"].isna().mean(), 2) # -> 0.5                        share missing
 ```
 
-### Dropping
+### تمسح
 
 ```python
 import pandas as pd
@@ -42,7 +68,7 @@ df.dropna(how="all", axis=1).shape          # -> (3, 3)     drop columns that ar
 df.dropna(thresh=2).index.tolist()          # -> [0, 2]     keep rows with >= 2 non-missing
 ```
 
-### Filling
+### تملا
 
 ```python
 import pandas as pd
@@ -64,10 +90,26 @@ df["score"].tolist()                 # -> [10.0, 10.0, 30.0, 30.0]   fill with g
 pd.DataFrame({"a": [np.nan], "b": [np.nan]}).fillna({"a": 0, "b": -1}).iloc[0].tolist()   # -> [0.0, -1.0]
 ```
 
-!!! warning "Removed: `fillna(method=...)`"
-    `df.fillna(method="ffill")` was removed in pandas 3 — use `df.ffill()` / `df.bfill()`.
+| الحالة | اعمل إيه |
+|---|---|
+| < 1–2% ناقص عشوائي | امسح الصفوف |
+| أرقام فيها outliers | **median** (مش mean) |
+| sensor / سعر عبر الوقت | `ffill` أو `interpolate` |
+| "ناقص" له معنى (مفيش كلب ← اسم الكلب فاضي) | قيمة `"none"` + عمود `is_missing` |
+| 60%+ ناقص | امسح العمود غالباً |
 
-## Duplicates
+!!! warning "اتشالت"
+    `fillna(method="ffill")` ← `df.ffill()`.
+
+<div class="mld-quiz" data-answer="1">
+<p class="q">مرتبات فيها كام مليونير. تملا الناقص بإيه؟</p>
+<button>mean</button>
+<button>median</button>
+<button>0</button>
+<p class="why">المليونير بيشد الـ mean لفوق. الـ median مش بيتأثر.</p>
+</div>
+
+## 2. المكرر
 
 ```python
 import pandas as pd
@@ -81,7 +123,9 @@ df.drop_duplicates(subset=["id"], keep="last")["val"].tolist()   # -> ['a', 'b',
 df["id"].is_unique                                # -> False
 ```
 
-## Renaming & dropping
+قبل ما تمسح: مكرر **بأنهي مفتاح**؟ نفس العميل بـ order مختلف مش مكرر.
+
+## 3. الأسماء
 
 ```python
 import pandas as pd
@@ -95,7 +139,7 @@ df.columns.tolist()                               # -> ['first_name', 'age']
 df.drop(index=[0]).shape                          # -> (0, 2)
 ```
 
-## Replacing values
+## 4. تبديل قيم
 
 ```python
 import pandas as pd
@@ -107,9 +151,14 @@ s.map({"yes": 1, "no": 0}).tolist()                       # -> [1.0, 0.0, nan, n
 pd.Series([-999, 5, -999]).replace(-999, pd.NA).isna().tolist()   # -> [True, False, True]
 ```
 
-`map` turns unmapped values into `NaN`; `replace` leaves them unchanged.
+<div class="mld-quiz" data-answer="1">
+<p class="q"><code>s.map({"m": "male"})</code> على عمود فيه "m" و "f"؟</p>
+<button><code>male</code> و <code>f</code></button>
+<button><code>male</code> و <code>NaN</code></button>
+<p class="why">عايز تسيب الباقي؟ <code>replace</code>.</p>
+</div>
 
-## Text cleaning with `.str`
+## 5. نصوص
 
 ```python
 import pandas as pd
@@ -130,9 +179,15 @@ pd.Series(["a,b", "c"]).str.split(",", expand=True).shape   # -> (2, 2)
 pd.Series(["red|blue", "blue"]).str.get_dummies("|").columns.tolist()   # -> ['blue', 'red']
 ```
 
-Common `.str` methods: `lower`, `upper`, `title`, `strip`, `replace`, `contains`, `startswith`, `endswith`, `match`, `extract`, `extractall`, `split`, `cat`, `pad`, `zfill`, `slice`, `len`, `isdigit`, `isascii`.
+عربي؟ وحّد الألف والتا مربوطة قبل أي مقارنة:
 
-## Categorical data
+```python
+import pandas as pd
+s = pd.Series(["أحمد", "احمد ", "إحمد"])
+s.str.strip().str.replace("[أإآ]", "ا", regex=True).nunique()   # -> 1
+```
+
+## 6. Categories
 
 ```python
 import pandas as pd
@@ -146,9 +201,9 @@ cat.sort_values().tolist()       # -> ['S', 'S', 'M', 'M', 'L']
 cat.value_counts(sort=False).to_dict()   # -> {'S': 2, 'M': 2, 'L': 1}
 ```
 
-Use `category` for low-cardinality text (country, status, size): less memory, faster group-bys, explicit ordering.
+مليون صف فيهم 5 مدن بس؟ `category` بيخزن أرقام بدل النص. توفير ضخم.
 
-## Outliers & validation
+## 7. Outliers والتأكد
 
 ```python
 import pandas as pd
@@ -165,9 +220,7 @@ problems = df[(~df["age"].between(0, 120)) | (~df["email"].str.contains("@"))]
 problems.index.tolist()                   # -> [1]
 ```
 
-For production pipelines, validate schemas with tools like **pandera** or **Great Expectations**.
-
-## A reusable cleaning function
+## 8. كله في function
 
 ```python
 import pandas as pd
@@ -190,11 +243,29 @@ raw = pd.DataFrame({" City ": [" cairo", "giza ", None, " cairo"], "Temp": ["31"
 clean(raw).to_dict("list")    # -> {'city': ['Cairo', 'Giza'], 'temp': [31.0, nan]}
 ```
 
+ليه function؟ الشهر الجاي هييجي ملف جديد بنفس المشاكل.
+
+## Exercises
+
+??? question "1. امسح الصفوف اللي ناقص فيها email، واملا city بـ 'unknown'."
+    ```python
+    import pandas as pd
+    df = pd.DataFrame({"email": ["a@x", None, "c@x"], "city": ["Cairo", "Giza", None]})
+    df = df.dropna(subset=["email"]).fillna({"city": "unknown"})
+    df["city"].tolist()        # -> ['Cairo', 'unknown']
+    ```
+
+??? question "2. عمود فيه 'Cairo', 'cairo ', 'CAIRO'. كام مدينة؟"
+    `s.str.strip().str.lower().nunique()` ← واحدة.
+
 ## Quick recap
 
-- [x] `isna().sum()` to measure; `dropna(subset=, thresh=)` or `fillna`, `ffill`, `bfill`, `interpolate`.
-- [x] `duplicated` / `drop_duplicates(subset=, keep=)`.
-- [x] `rename`, `drop(columns=)`, normalise column names with `.str`.
-- [x] `replace` (keeps unmatched) vs `map` (unmatched → NaN).
-- [x] `.str` accessor for text; `category` for low-cardinality columns.
-- [x] Wrap cleaning in a function using method chaining.
+- [x] `isna().sum()` · `dropna(subset=)` · `fillna` · `ffill`.
+- [x] `drop_duplicates(subset=, keep=)`.
+- [x] `replace` ضد `map`.
+- [x] `.str` · `category`.
+- [x] function واحدة + checks.
+
+## Resources
+
+- [Missing data](https://pandas.pydata.org/docs/user_guide/missing_data.html) · [Text data](https://pandas.pydata.org/docs/user_guide/text.html)

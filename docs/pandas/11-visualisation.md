@@ -6,9 +6,13 @@ tags:
 
 # Visualisation & Styling
 
-## Plotting with `.plot`
+!!! abstract "الدرس ده في 30 ثانية"
+    - `df.plot()` بيرسم Matplotlib على طول.
+    - اختار النوع بالسؤال: **وقت = line** · **مقارنة = bar** · **توزيع = hist/box** · **علاقة = scatter**.
+    - في script: `matplotlib.use("Agg")` و `savefig`، وبعدين `plt.close()`.
+    - جدول لمديرك؟ `df.style`.
 
-pandas wraps **Matplotlib**: `df.plot(...)` / `series.plot(...)` returns a Matplotlib `Axes`.
+## 1. أول رسمة
 
 ```python
 import pandas as pd
@@ -42,6 +46,16 @@ plt.close("all")
 | Area | `df.plot.area()` | Cumulative composition |
 | Pie | `s.plot.pie()` | Shares (use sparingly) |
 
+<div class="mld-quiz" data-answer="1">
+<p class="q">عايز توري توزيع مرتبات 5000 موظف.</p>
+<button>pie</button>
+<button>histogram أو box</button>
+<button>line</button>
+<p class="why">line للوقت. pie لنسب قليلة جداً (3–4).</p>
+</div>
+
+## 2. كذا رسمة جنب بعض
+
 ```python
 import pandas as pd
 import numpy as np
@@ -62,9 +76,18 @@ plt.close(fig)
 len(axes)                                   # -> 3
 ```
 
-Other options: `pd.plotting.scatter_matrix(df)`, `pd.plotting.autocorrelation_plot(s)`; the plotting backend can be switched to Plotly (`pd.options.plotting.backend = "plotly"`) if installed. For statistical plots, **seaborn** takes DataFrames directly.
+السر في `ax=axes[0]`: "ارسم **هنا**".
 
-## Display options
+4 نصايح:
+
+- رتّب الـ bars (`sort_values`).
+- اسم للمحور ووحدة القياس.
+- أسماء طويلة؟ `barh`.
+- محور الـ bar يبدأ من **صفر**.
+
+رسم إحصائي أحلى بسطر: **seaborn**. تفاعلي: `pd.options.plotting.backend = "plotly"`.
+
+## 3. شكل العرض
 
 ```python
 import pandas as pd
@@ -83,9 +106,7 @@ pd.reset_option("display.max_rows")
 pd.reset_option("display.max_columns")
 ```
 
-## Styling tables (`DataFrame.style`)
-
-The **Styler** formats tables for notebooks, HTML reports, Excel and LaTeX/Typst.
+## 4. جداول شكلها حلو
 
 ```python
 import pandas as pd
@@ -113,9 +134,23 @@ html = styled.to_html()
 | `hide` | Hide index or columns |
 | `to_html`, `to_excel`, `to_latex`, `to_typst` | Export |
 
+الـ Styler **للعرض بس**. الأرقام نفسها ما اتغيرتش.
+
+## Exercises
+
+??? question "1. أكتر 10 منتجات مبيعاً، bar بالعرض."
+    `df.groupby("product")["sales"].sum().nlargest(10).sort_values().plot.barh()`
+
+??? question "2. script بيرسم 500 صورة والـ memory بتخلص."
+    ناقص `plt.close(fig)` بعد كل `savefig`.
+
 ## Quick recap
 
-- [x] `df.plot(kind=...)` / `df.plot.bar()`, `.hist()`, `.box()`, `.scatter()` return Matplotlib Axes.
-- [x] Use `plt.subplots` + `ax=` for dashboards; `savefig` to export.
-- [x] `pd.set_option` / `option_context` for display settings.
-- [x] `df.style.format().highlight_max().map()` for report-ready tables.
+- [x] `df.plot.<kind>()` بيرجّع Axes.
+- [x] `subplots` + `ax=`.
+- [x] `savefig` ثم `close`.
+- [x] `df.style.format()`.
+
+## Resources
+
+- [Chart visualization](https://pandas.pydata.org/docs/user_guide/visualization.html) · [Table visualization](https://pandas.pydata.org/docs/user_guide/style.html) · [From Data to Viz](https://www.data-to-viz.com/)

@@ -7,13 +7,16 @@ tags:
 
 # Exercises with Solutions
 
-Each exercise uses small inline data so you can paste it into a notebook. All solutions run on pandas 3.1.
+!!! abstract "إزاي تستفيد"
+    - كل تمرين فيه الداتا بتاعته. انسخ سطر الـ DataFrame بس، واكتب الباقي بنفسك.
+    - وقفت 10 دقايق؟ افتح الحل، واقفله، واكتبه تاني من دماغك.
+    - كل الحلول شغّلناها على pandas 3.1.
 
-## Basics & selection
+## الأساس والاختيار
 
-**1.** Create a DataFrame of 4 employees (`name`, `dept`, `salary`) and print the average salary per department.
+**1.** جدول 4 موظفين (`name`, `dept`, `salary`)، ومتوسط المرتب لكل قسم.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -22,9 +25,9 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     df.groupby("dept")["salary"].mean().to_dict()   # -> {'ml': 4750.0, 'ops': 3500.0}
     ```
 
-**2.** Select employees in `ops` earning more than 3500, returning only `name`.
+**2.** الناس في `ops` ومرتبهم فوق 3500، الاسم بس.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -33,9 +36,9 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     # or: df.query("dept == 'ops' and salary > 3500")["name"]
     ```
 
-**3.** Get the 2nd and 3rd rows and the last column by position.
+**3.** الصف التاني والتالت، وآخر عمود، بالمكان.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -43,9 +46,9 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     df.iloc[1:3, -1].tolist()    # -> [6, 7]
     ```
 
-**4.** Give everyone in `ml` a 10% raise **without** chained assignment.
+**4.** زوّد `ml` بنسبة 10% **من غير** chained assignment. *(تلميح: `loc` واحدة.)*
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -54,11 +57,11 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     df["salary"].round(0).tolist()   # -> [3000.0, 5500.0, 4400.0]
     ```
 
-## Cleaning
+## التنضيف
 
-**5.** Count missing values per column and fill numeric NaNs with the column median.
+**5.** عدّ الناقص في كل عمود، واملا الأرقام بالـ median.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -70,9 +73,9 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     df[["a", "b"]].values.tolist()            # -> [[1.0, 5.0], [2.0, 4.0], [3.0, 6.0]]
     ```
 
-**6.** Normalise messy column names (`" First Name"`, `"AGE"`) to snake_case.
+**6.** وحّد أسماء الأعمدة (`" First Name"`, `"AGE"`) لـ snake_case.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -81,9 +84,9 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     df.columns.tolist()     # -> ['first_name', 'age', 'zip_code']
     ```
 
-**7.** Remove duplicate orders, keeping the latest per `order_id`.
+**7.** امسح الـ orders المكررة وسيب **آخر** واحد لكل `order_id`. *(تلميح: رتّب الأول.)*
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -93,9 +96,9 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     latest.sort_values("order_id")["status"].tolist()   # -> ['paid', 'new']
     ```
 
-**8.** Extract the domain from email addresses and count users per domain.
+**8.** طلّع الـ domain من الـ emails، وعدّ المستخدمين لكل domain.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -103,11 +106,11 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     s.str.split("@").str[1].value_counts().to_dict()   # -> {'x.com': 2, 'y.org': 1}
     ```
 
-## Transform & group
+## تحويل وتجميع
 
-**9.** Add a column with each employee's salary as a share of their department total.
+**9.** نصيب كل موظف من إجمالي مرتبات قسمه. *(تلميح: transform.)*
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -116,9 +119,9 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     df["share"].tolist()    # -> [0.75, 0.25, 1.0]
     ```
 
-**10.** For each department: headcount, mean salary, and max salary using named aggregation.
+**10.** لكل قسم: العدد والمتوسط وأعلى مرتب.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -127,9 +130,9 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     out.loc["ops"].tolist()   # -> [2.0, 3500.0, 4000.0]
     ```
 
-**11.** Find the best-selling product per region.
+**11.** أكتر منتج مبيعاً في كل region. *(تلميح: idxmax.)*
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -138,9 +141,9 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     best.values.tolist()      # -> [['N', 'b'], ['S', 'a']]
     ```
 
-**12.** Bin ages into `young` (<30), `mid` (30–49), `senior` (50+) and count each bin.
+**12.** قسّم الأعمار `young` (<30) و `mid` (30–49) و `senior` (50+)، وعدّهم.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -149,11 +152,11 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     bins.value_counts(sort=False).to_dict()   # -> {'young': 2, 'mid': 2, 'senior': 2}
     ```
 
-## Merge & reshape
+## Merge و reshape
 
-**13.** Join orders to customers and list customers with no orders.
+**13.** العملاء اللي مالهمش orders. *(تلميح: indicator.)*
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -163,9 +166,9 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     m.loc[m["_merge"] == "left_only", "name"].tolist()   # -> ['Ben']
     ```
 
-**14.** Convert a wide table of monthly sales to long format, then back.
+**14.** مبيعات شهرية: عريض ← طويل ← عريض.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -175,9 +178,9 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     long.pivot(index="store", columns="month", values="sales").loc["B", "feb"]   # -> np.int64(4)
     ```
 
-**15.** Build a pivot table of total revenue by region (rows) and quarter (columns) with totals.
+**15.** pivot table: revenue بالـ region والـ quarter، ومعاه الإجمالي.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -186,11 +189,11 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     int(pt.loc["All", "All"])   # -> 60
     ```
 
-## Time series
+## الوقت
 
-**16.** Resample daily sales to weekly totals (weeks ending Sunday).
+**16.** مبيعات يومية ← مجموع أسبوعي (الأسبوع بيخلص الأحد).
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -198,9 +201,9 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     s.resample("W-SUN").sum().tolist()   # -> [21, 70]
     ```
 
-**17.** Add a 7-day rolling average and a day-over-day % change.
+**17.** متوسط متحرك 7 أيام، ونسبة التغيير اليومي.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -209,9 +212,9 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     round(out["ma7"].iloc[-1], 2)        # -> 14.14
     ```
 
-**18.** Convert UTC timestamps to Cairo time and extract the local hour.
+**18.** من UTC لتوقيت القاهرة، وهات الساعة.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -219,11 +222,11 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     t.dt.tz_convert("Africa/Cairo").dt.hour.tolist()   # -> [12, 13]
     ```
 
-## ML prep
+## تجهيز للـ ML
 
-**19.** One-hot encode `plan` and `country` and return the feature column names.
+**19.** one-hot لـ `plan` و `country`، وهات أسماء الأعمدة.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -232,9 +235,9 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     # -> ['spend', 'plan_free', 'plan_pro', 'country_DE', 'country_EG']
     ```
 
-**20.** Create a lag feature (previous purchase amount) per customer.
+**20.** قيمة آخر عملية شراء قبل كل عملية، لكل عميل. *(تلميح: groupby + shift.)*
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -243,9 +246,9 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     df["prev"].tolist()     # -> [nan, 10.0, nan, 20.0]
     ```
 
-**21.** Split data by time: train before 2026-03-01, test from that date.
+**21.** split بالوقت: train قبل 2026-03-01.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -255,9 +258,9 @@ Each exercise uses small inline data so you can paste it into a notebook. All so
     len(train), len(test)   # -> (4, 2)
     ```
 
-**22.** Downcast a DataFrame to save memory and report the reduction in %.
+**22.** صغّر حجم الـ DataFrame، واحسب وفّرت كام %. *(تلميح: category + downcast.)*
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd

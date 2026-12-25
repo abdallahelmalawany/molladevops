@@ -7,18 +7,39 @@ tags:
 
 # pandas for Machine Learning
 
-pandas is where most ML projects spend their time: **loading, EDA, cleaning, feature engineering and splitting** before data goes to scikit-learn, XGBoost or a deep-learning framework.
+!!! abstract "الدرس ده في 30 ثانية"
+    - 80% من وقت الـ ML هنا: EDA ← تنضيف ← features ← split.
+    - أهم رقم في الـ EDA: `df.groupby("x")["target"].mean()`.
+    - أي حاجة بتتعلم من الداتا (median, categories, mean) = **من الـ train بس**.
+    - داتا فيها وقت؟ split **بالوقت**، مش عشوائي.
+    - حط كله في sklearn **`Pipeline`**.
 
-```mermaid
-flowchart LR
-    L[Load<br/>read_csv / read_parquet] --> E[EDA<br/>describe, value_counts, corr]
-    E --> C[Clean<br/>types, missing, duplicates]
-    C --> F[Feature engineering<br/>dates, groups, encoding]
-    F --> S[Split<br/>train / validation / test]
-    S --> M[Model<br/>scikit-learn / XGBoost / PyTorch]
-```
+<div class="mld-stepper" data-interval="2600">
+<svg viewBox="0 0 720 210" role="img" aria-label="From raw data to a model">
+<marker id="m121" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="20" y="60" width="110" height="70" rx="3"/><text class="vz-label" x="75" y="100" text-anchor="middle">load</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="160" y="60" width="110" height="70" rx="3"/><text class="vz-label" x="215" y="100" text-anchor="middle">EDA</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="130,95 157,95" marker-end="url(#m121)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="300" y="60" width="110" height="70" rx="3"/><text class="vz-label" x="355" y="100" text-anchor="middle">clean</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="270,95 297,95" marker-end="url(#m121)"/></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-shell" x="440" y="60" width="110" height="70" rx="3"/><text class="vz-label" x="495" y="100" text-anchor="middle">features</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="410,95 437,95" marker-end="url(#m121)"/></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-app" x="580" y="30" width="110" height="50" rx="3"/><text class="vz-label" x="635" y="60" text-anchor="middle">train</text></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-kernel" x="580" y="110" width="110" height="50" rx="3"/><text class="vz-label" x="635" y="140" text-anchor="middle">test</text></g>
+<g data-step="5" class="keep"><polyline class="vz-arrow" points="550,85 577,58" marker-end="url(#m121)"/></g>
+<g data-step="5" class="keep"><polyline class="vz-arrow" points="550,105 577,132" marker-end="url(#m121)"/></g>
+<g data-only="5"><text class="vz-label" style="fill:var(--vz-accent)" x="300" y="185" text-anchor="middle">test stays locked until the end</text></g>
+</svg>
+<ol class="mld-captions">
+<li>حمّل.</li>
+<li>اتفرج.</li>
+<li>نضّف.</li>
+<li>اعمل features.</li>
+<li>قسّم. والـ test ماتلمسهوش غير في الآخر.</li>
+</ol>
+</div>
 
-## A sample dataset
+## 1. داتا للتجربة
 
 ```python
 import pandas as pd
@@ -39,7 +60,7 @@ df["churned"] = ((df["support_tickets"] > 2) | (df["plan"] == "free") & (rng.ran
 df.shape                                  # -> (500, 7)
 ```
 
-## Exploratory data analysis (EDA)
+## 2. EDA
 
 ```python
 import pandas as pd
@@ -62,9 +83,17 @@ df.select_dtypes("number").corr()["churned"]       # linear correlation with tar
 df.isna().mean().sort_values(ascending=False)      # missing share per column
 ```
 
-EDA checklist: shape & dtypes · missing values · duplicates · target balance · distributions & outliers · relationships with the target · leakage suspects (columns that only exist *after* the outcome).
+7 حاجات تبص عليها: الحجم والأنواع · الناقص · المكرر · توازن الـ target · التوزيعات · العلاقة مع الـ target · **الـ leakage**.
 
-## Feature engineering
+<div class="mld-quiz" data-answer="1">
+<p class="q">بتتوقع مين هيلغي الاشتراك، وعندك عمود <code>cancellation_reason</code>. الـ accuracy طلعت 99%.</p>
+<button>model ممتاز</button>
+<button>leakage: العمود ده بيتملا **بعد** الإلغاء</button>
+<button>overfitting</button>
+<p class="why">اسأل على كل عمود: "كنت هعرف القيمة دي **وقت التوقع**؟"</p>
+</div>
+
+## 3. Features
 
 ```python
 import pandas as pd
@@ -104,7 +133,17 @@ per_customer = df.groupby("customer_id").agg(
 per_customer["n_tx"].tolist()                 # -> [2, 1, 3]
 ```
 
-## Encoding categorical variables
+| من | اعمل |
+|---|---|
+| تاريخ | شهر، يوم الأسبوع، weekend، أيام من آخر عملية |
+| أرقام ممطوطة (مرتبات، أسعار) | `np.log1p` |
+| عمليات كتير لكل عميل | عدد، مجموع، آخر تاريخ |
+| ترتيب زمني | `groupby().shift(1)` |
+
+!!! warning "خد بالك من `cust_mean`"
+    الـ `transform("mean")` فوق بيحسب من **كل** عمليات العميل، حتى اللي بعد الصف. تمام للوصف، بس لو بتتوقع المستقبل استخدم `shift(1)` مع `expanding()`.
+
+## 4. Encoding
 
 ```python
 import pandas as pd
@@ -124,10 +163,27 @@ df["plan_freq"] = df["plan"].map(df["plan"].value_counts(normalize=True))   # fr
 df["plan_freq"].tolist()                                       # -> [0.25, 0.5, 0.25, 0.5]
 ```
 
-!!! warning "Fit on training data only"
-    Category lists, medians, means and target encodings must be learned on the **training** split and reused on validation/test — otherwise you leak information. scikit-learn's `ColumnTransformer` / `OneHotEncoder(handle_unknown="ignore")` handle this inside a `Pipeline`.
+- فئات من غير ترتيب (بلد): **one-hot**.
+- ليها ترتيب (S < M < L): **map** بأرقام.
+- مئات القيم: frequency أو target encoding.
 
-## Train / validation / test splits
+## 5. Split
+
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 250" role="img" aria-label="Random split versus time split">
+<marker id="m122" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><polyline class="vz-arrow" points="40,210 690,210" marker-end="url(#m122)"/></g>
+<g><text class="vz-sub" x="690" y="230" text-anchor="end">time</text></g>
+<g data-only="1"><rect class="vz-box vz-app" x="40" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="65" y="102" text-anchor="middle">tr</text><rect class="vz-box vz-kernel" x="93" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="118" y="102" text-anchor="middle">te</text><rect class="vz-box vz-app" x="146" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="171" y="102" text-anchor="middle">tr</text><rect class="vz-box vz-app" x="199" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="224" y="102" text-anchor="middle">tr</text><rect class="vz-box vz-kernel" x="252" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="277" y="102" text-anchor="middle">te</text><rect class="vz-box vz-app" x="305" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="330" y="102" text-anchor="middle">tr</text><rect class="vz-box vz-kernel" x="358" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="383" y="102" text-anchor="middle">te</text><rect class="vz-box vz-app" x="411" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="436" y="102" text-anchor="middle">tr</text><rect class="vz-box vz-app" x="464" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="489" y="102" text-anchor="middle">tr</text><rect class="vz-box vz-kernel" x="517" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="542" y="102" text-anchor="middle">te</text><rect class="vz-box vz-app" x="570" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="595" y="102" text-anchor="middle">tr</text><rect class="vz-box vz-app" x="623" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="648" y="102" text-anchor="middle">tr</text></g>
+<g data-only="1"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="50" text-anchor="middle">random: the model saw the future</text></g>
+<g data-only="2"><rect class="vz-box vz-app" x="40" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="65" y="102" text-anchor="middle">tr</text><rect class="vz-box vz-app" x="93" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="118" y="102" text-anchor="middle">tr</text><rect class="vz-box vz-app" x="146" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="171" y="102" text-anchor="middle">tr</text><rect class="vz-box vz-app" x="199" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="224" y="102" text-anchor="middle">tr</text><rect class="vz-box vz-app" x="252" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="277" y="102" text-anchor="middle">tr</text><rect class="vz-box vz-app" x="305" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="330" y="102" text-anchor="middle">tr</text><rect class="vz-box vz-app" x="358" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="383" y="102" text-anchor="middle">tr</text><rect class="vz-box vz-app" x="411" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="436" y="102" text-anchor="middle">tr</text><rect class="vz-box vz-app" x="464" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="489" y="102" text-anchor="middle">tr</text><rect class="vz-box vz-kernel" x="517" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="542" y="102" text-anchor="middle">te</text><rect class="vz-box vz-kernel" x="570" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="595" y="102" text-anchor="middle">te</text><rect class="vz-box vz-kernel" x="623" y="80" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="648" y="102" text-anchor="middle">te</text></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="50" text-anchor="middle">by time: train on the past, test on what follows</text></g>
+</svg>
+<ol class="mld-captions">
+<li>عشوائي: اتدرب على يونيو واتوقع مارس. غش.</li>
+<li>بالوقت: زي ما هيحصل في الـ production بالظبط.</li>
+</ol>
+</div>
 
 ```python
 import pandas as pd
@@ -152,7 +208,7 @@ train_t, test_t = df[df["date"] < cutoff], df[df["date"] >= cutoff]
 train_t["date"].max() < test_t["date"].min()     # -> True
 ```
 
-## Handing data to scikit-learn
+## 6. scikit-learn
 
 ```python
 import pandas as pd
@@ -190,9 +246,18 @@ model.score(X_test, y_test) > 0.8              # -> True
 model[:-1].transform(X_test.head(2)).columns.tolist()[:3]   # -> ['num__spend', 'num__tickets', 'cat__plan_free']
 ```
 
-Convert explicitly when a library wants arrays: `X = df[features].to_numpy(dtype="float32")`, `y = df["target"].to_numpy()`.
+الـ `Pipeline` بيحل الـ leakage لوحده: `fit` على train بس، و `predict` بيطبّق نفس الأرقام.
 
-## Saving datasets & predictions
+لو المكتبة عايزة arrays: `df[features].to_numpy(dtype="float32")`.
+
+<div class="mld-quiz" data-answer="1">
+<p class="q">country جديدة ظهرت في الـ test. <code>get_dummies</code> على كل واحد لوحده؟</p>
+<button>عادي</button>
+<button>أعمدة مختلفة والـ model هيقع</button>
+<p class="why"><code>OneHotEncoder(handle_unknown="ignore")</code> بيفتكر أعمدة الـ train.</p>
+</div>
+
+## 7. الحفظ
 
 ```python
 import pandas as pd
@@ -202,12 +267,30 @@ preds.to_parquet("predictions.parquet", index=False)        # typed, compact —
 pd.read_parquet("predictions.parquet")["churn_proba"].tolist()   # -> [0.81, 0.07]
 ```
 
-In MLOps pipelines, version datasets (DVC, lakeFS, Delta Lake), log dataset hashes with experiments (MLflow), and validate schemas (pandera) before training.
+في الـ production: version للداتا (DVC)، و schema checks (**pandera**)، و MLflow للتجارب.
+
+## Exercises
+
+??? question "1. لكل عميل: عدد العمليات، المتوسط، وأيام من آخر عملية."
+    ```python
+    import pandas as pd
+    df = pd.DataFrame({"c": [1, 1, 2], "ts": pd.to_datetime(["2026-01-01", "2026-01-11", "2026-01-05"]), "amt": [10, 30, 5]})
+    f = df.groupby("c").agg(n=("amt", "size"), avg=("amt", "mean"), last=("ts", "max"))
+    f["days"] = (pd.Timestamp("2026-01-15") - f["last"]).dt.days
+    f["days"].tolist()       # -> [4, 10]
+    ```
+
+??? question "2. الـ target 3% بس. تعمل split إزاي؟"
+    `train_test_split(..., stratify=y)`، وماتستخدمش accuracy.
 
 ## Quick recap
 
-- [x] EDA: `describe`, `value_counts(normalize=True)`, `groupby(...)[target].mean()`, `corr`, `isna().mean()`.
-- [x] Features: date parts, lags (`groupby().shift`), group stats (`transform`), log transforms, per-entity `agg`.
-- [x] Encode with `get_dummies`, `map`, `cat.codes`; learn encodings on train only.
-- [x] Split randomly, stratified, or **by time**; avoid leakage.
-- [x] scikit-learn `Pipeline` + `ColumnTransformer` accept DataFrames; `set_output(transform="pandas")`.
+- [x] EDA، ونسبة الـ target في كل group.
+- [x] "كنت هعرفها وقت التوقع؟"
+- [x] اتعلم من train بس.
+- [x] split بالوقت.
+- [x] Pipeline + ColumnTransformer.
+
+## Resources
+
+- [scikit-learn: ColumnTransformer](https://scikit-learn.org/stable/modules/compose.html) · [Common pitfalls](https://scikit-learn.org/stable/common_pitfalls.html) · [كورس الـ ML هنا](../ml-course/index.md)

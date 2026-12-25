@@ -6,7 +6,13 @@ tags:
 
 # Merging, Joining & Reshaping
 
-## `concat` — stack DataFrames
+!!! abstract "الدرس ده في 30 ثانية"
+    - **`concat`** = تحت بعض. **`merge`** = JOIN بمفتاح.
+    - `how="left"` = كل اللي على الشمال، والناقص NaN. ده اللي هتستخدمه أغلب الوقت.
+    - الصفوف زادت بعد الـ merge؟ المفتاح **مكرر**. `validate="many_to_one"` بيمسكها.
+    - `melt` = عريض ← طويل. `pivot` = طويل ← عريض.
+
+## 1. `concat`
 
 ```python
 import pandas as pd
@@ -20,10 +26,35 @@ pd.concat([jan, pd.DataFrame({"note": ["x", "y"]})], axis=1).columns.tolist()   
 pd.concat([jan, pd.DataFrame({"id": [9], "extra": [1]})], ignore_index=True).columns.tolist()   # -> ['id', 'amount', 'extra']
 ```
 
-!!! warning "Removed: `DataFrame.append`"
-    `df.append(other)` was removed in pandas 2.0. Use `pd.concat([df, other])`. Don't concat inside a loop — collect DataFrames in a list and concat **once**.
+!!! warning "مش جوه loop"
+    `df.append` اتشالت. اجمع في list واعمل `pd.concat(list)` **مرة واحدة** في الآخر.
 
-## `merge` — SQL-style joins
+## 2. `merge`
+
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 300" role="img" aria-label="Inner, left and outer joins">
+<marker id="m081" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><text class="vz-sub" x="90" y="30" text-anchor="middle">customers</text></g>
+<g><rect class="vz-box vz-app" x="30" y="40" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="60" y="62" text-anchor="middle">1</text><rect class="vz-box vz-app" x="93" y="40" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="123" y="62" text-anchor="middle">Ana</text><rect class="vz-box vz-app" x="30" y="77" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="60" y="99" text-anchor="middle">2</text><rect class="vz-box vz-app" x="93" y="77" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="123" y="99" text-anchor="middle">Ben</text><rect class="vz-box vz-app" x="30" y="114" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="60" y="136" text-anchor="middle">3</text><rect class="vz-box vz-app" x="93" y="114" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="123" y="136" text-anchor="middle">Cy</text></g>
+<g><text class="vz-sub" x="270" y="30" text-anchor="middle">orders</text></g>
+<g><rect class="vz-box vz-shell" x="210" y="40" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="240" y="62" text-anchor="middle">1</text><rect class="vz-box vz-shell" x="273" y="40" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="303" y="62" text-anchor="middle">50</text><rect class="vz-box vz-shell" x="210" y="77" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="240" y="99" text-anchor="middle">1</text><rect class="vz-box vz-shell" x="273" y="77" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="303" y="99" text-anchor="middle">20</text><rect class="vz-box vz-shell" x="210" y="114" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="240" y="136" text-anchor="middle">2</text><rect class="vz-box vz-shell" x="273" y="114" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="303" y="136" text-anchor="middle">70</text><rect class="vz-box vz-shell" x="210" y="151" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="240" y="173" text-anchor="middle">4</text><rect class="vz-box vz-shell" x="273" y="151" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="303" y="173" text-anchor="middle">30</text></g>
+<g data-only="1"><rect class="vz-box vz-hw" x="440" y="60" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="472.5" y="82" text-anchor="middle">1</text><rect class="vz-box vz-hw" x="508" y="60" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="540.5" y="82" text-anchor="middle">Ana</text><rect class="vz-box vz-hw" x="576" y="60" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="608.5" y="82" text-anchor="middle">50</text><rect class="vz-box vz-hw" x="440" y="97" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="472.5" y="119" text-anchor="middle">1</text><rect class="vz-box vz-hw" x="508" y="97" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="540.5" y="119" text-anchor="middle">Ana</text><rect class="vz-box vz-hw" x="576" y="97" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="608.5" y="119" text-anchor="middle">20</text><rect class="vz-box vz-hw" x="440" y="134" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="472.5" y="156" text-anchor="middle">2</text><rect class="vz-box vz-hw" x="508" y="134" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="540.5" y="156" text-anchor="middle">Ben</text><rect class="vz-box vz-hw" x="576" y="134" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="608.5" y="156" text-anchor="middle">70</text></g>
+<g data-only="1"><text class="vz-label" style="fill:var(--vz-accent)" x="540" y="40" text-anchor="middle">inner: in both</text></g>
+<g data-only="2"><rect class="vz-box vz-hw" x="440" y="60" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="472.5" y="82" text-anchor="middle">1</text><rect class="vz-box vz-hw" x="508" y="60" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="540.5" y="82" text-anchor="middle">Ana</text><rect class="vz-box vz-hw" x="576" y="60" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="608.5" y="82" text-anchor="middle">50</text><rect class="vz-box vz-hw" x="440" y="97" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="472.5" y="119" text-anchor="middle">1</text><rect class="vz-box vz-hw" x="508" y="97" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="540.5" y="119" text-anchor="middle">Ana</text><rect class="vz-box vz-hw" x="576" y="97" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="608.5" y="119" text-anchor="middle">20</text><rect class="vz-box vz-hw" x="440" y="134" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="472.5" y="156" text-anchor="middle">2</text><rect class="vz-box vz-hw" x="508" y="134" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="540.5" y="156" text-anchor="middle">Ben</text><rect class="vz-box vz-hw" x="576" y="134" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="608.5" y="156" text-anchor="middle">70</text><rect class="vz-box vz-kernel" x="440" y="171" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="472.5" y="193" text-anchor="middle">3</text><rect class="vz-box vz-kernel" x="508" y="171" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="540.5" y="193" text-anchor="middle">Cy</text><rect class="vz-box vz-kernel" x="576" y="171" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="608.5" y="193" text-anchor="middle">NaN</text></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="540" y="40" text-anchor="middle">left: every customer</text></g>
+<g data-only="3"><rect class="vz-box vz-hw" x="440" y="60" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="472.5" y="82" text-anchor="middle">1</text><rect class="vz-box vz-hw" x="508" y="60" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="540.5" y="82" text-anchor="middle">Ana</text><rect class="vz-box vz-hw" x="576" y="60" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="608.5" y="82" text-anchor="middle">50</text><rect class="vz-box vz-hw" x="440" y="97" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="472.5" y="119" text-anchor="middle">1</text><rect class="vz-box vz-hw" x="508" y="97" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="540.5" y="119" text-anchor="middle">Ana</text><rect class="vz-box vz-hw" x="576" y="97" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="608.5" y="119" text-anchor="middle">20</text><rect class="vz-box vz-hw" x="440" y="134" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="472.5" y="156" text-anchor="middle">2</text><rect class="vz-box vz-hw" x="508" y="134" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="540.5" y="156" text-anchor="middle">Ben</text><rect class="vz-box vz-hw" x="576" y="134" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="608.5" y="156" text-anchor="middle">70</text><rect class="vz-box vz-kernel" x="440" y="171" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="472.5" y="193" text-anchor="middle">3</text><rect class="vz-box vz-kernel" x="508" y="171" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="540.5" y="193" text-anchor="middle">Cy</text><rect class="vz-box vz-kernel" x="576" y="171" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="608.5" y="193" text-anchor="middle">NaN</text><rect class="vz-box vz-kernel" x="440" y="208" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="472.5" y="230" text-anchor="middle">4</text><rect class="vz-box vz-kernel" x="508" y="208" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="540.5" y="230" text-anchor="middle">NaN</text><rect class="vz-box vz-kernel" x="576" y="208" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="608.5" y="230" text-anchor="middle">30</text></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="540" y="40" text-anchor="middle">outer: everything</text></g>
+<g data-only="4"><rect class="vz-box vz-kernel" x="440" y="60" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="472.5" y="82" text-anchor="middle">1</text><rect class="vz-box vz-kernel" x="508" y="60" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="540.5" y="82" text-anchor="middle">Ana</text><rect class="vz-box vz-kernel" x="576" y="60" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="608.5" y="82" text-anchor="middle">50</text><rect class="vz-box vz-kernel" x="440" y="97" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="472.5" y="119" text-anchor="middle">1</text><rect class="vz-box vz-kernel" x="508" y="97" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="540.5" y="119" text-anchor="middle">Ana</text><rect class="vz-box vz-kernel" x="576" y="97" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="608.5" y="119" text-anchor="middle">20</text><rect class="vz-box vz-hw" x="440" y="134" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="472.5" y="156" text-anchor="middle">2</text><rect class="vz-box vz-hw" x="508" y="134" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="540.5" y="156" text-anchor="middle">Ben</text><rect class="vz-box vz-hw" x="576" y="134" width="65" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="608.5" y="156" text-anchor="middle">70</text></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="540" y="40" text-anchor="middle">Ana appears twice</text></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="220" y="230" text-anchor="middle">2 orders = 2 rows</text></g>
+</svg>
+<ol class="mld-captions">
+<li><b>inner</b>: اللي موجود في الاتنين. Cy راح (مفيش orders)، والـ order بتاع 4 راح.</li>
+<li><b>left</b>: كل العملاء. Cy موجود بـ NaN.</li>
+<li><b>outer</b>: الكل.</li>
+<li>لاحظ: Ana ليها 2 orders ← صفين. ده طبيعي، بس لو جمعت عمود من جدول العملاء بعدها هيتحسب <b>مرتين</b>.</li>
+</ol>
+</div>
 
 ```python
 import pandas as pd
@@ -54,13 +85,7 @@ len(customers.merge(orders, how="cross"))    # -> 12   every combination
 | `outer` | All keys from both | `FULL OUTER JOIN` |
 | `cross` | Cartesian product | `CROSS JOIN` |
 
-```mermaid
-flowchart LR
-    L[left keys: 1,2,3] --- I((inner: 1,2))
-    R[right keys: 1,2,4] --- I
-```
-
-### Useful merge options
+### حماية
 
 ```python
 import pandas as pd
@@ -78,12 +103,19 @@ except pd.errors.MergeError as e:
     print("caught:", type(e).__name__)      # validate catches unexpected duplicate keys
 ```
 
-- `on` / `left_on` + `right_on` / `left_index=True` for keys.
-- `validate="one_to_one" | "one_to_many" | "many_to_one"` — guard against row explosion.
-- `indicator=True` adds `_merge` to see where each row came from.
-- Check row counts before and after a merge.
+- `validate="one_to_one"` / `"many_to_one"`: error لو المفتاح اتكرر.
+- `indicator=True`: كل صف جه منين.
+- **اطبع عدد الصفوف قبل وبعد.** دايماً.
 
-### `join` (on the index) and `merge_asof` (nearest key)
+<div class="mld-quiz" data-answer="1">
+<p class="q">orders فيها 1000 صف. بعد left merge مع customers بقوا 1040. السبب؟</p>
+<button>طبيعي في left</button>
+<button>customers فيها <code>cust_id</code> مكرر</button>
+<button>فيه NaN</button>
+<p class="why">كل order لقى أكتر من عميل. <code>drop_duplicates("cust_id")</code> أو <code>validate="many_to_one"</code>.</p>
+</div>
+
+### `join` و `merge_asof`
 
 ```python
 import pandas as pd
@@ -97,13 +129,28 @@ quotes = pd.DataFrame({"time": pd.to_datetime(["2026-01-05 10:00:00", "2026-01-0
 pd.merge_asof(trades, quotes, on="time")["bid"].tolist()   # -> [99.5, 99.7]   last quote at or before each trade
 ```
 
-## Reshaping: wide ↔ long
+`merge_asof`: لكل صفقة هات **آخر سعر قبلها**. مفيد جداً في الـ logs والأسعار.
 
-```mermaid
-flowchart LR
-    W["Wide<br/>id | jan | feb"] -- melt --> L["Long<br/>id | month | value"]
-    L -- pivot --> W
-```
+## 3. عريض ولا طويل؟
+
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 260" role="img" aria-label="melt and pivot">
+<marker id="m082" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><text class="vz-sub" x="130" y="40" text-anchor="middle">wide</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="30" y="55" width="66" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="63" y="77" text-anchor="middle">store</text><rect class="vz-box vz-app" x="99" y="55" width="66" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="132" y="77" text-anchor="middle">jan</text><rect class="vz-box vz-app" x="168" y="55" width="66" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="201" y="77" text-anchor="middle">feb</text><rect class="vz-box vz-app" x="30" y="92" width="66" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="63" y="114" text-anchor="middle">A</text><rect class="vz-box vz-app" x="99" y="92" width="66" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="132" y="114" text-anchor="middle">100</text><rect class="vz-box vz-app" x="168" y="92" width="66" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="201" y="114" text-anchor="middle">120</text><rect class="vz-box vz-app" x="30" y="129" width="66" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="63" y="151" text-anchor="middle">B</text><rect class="vz-box vz-app" x="99" y="129" width="66" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="132" y="151" text-anchor="middle">80</text><rect class="vz-box vz-app" x="168" y="129" width="66" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="201" y="151" text-anchor="middle">90</text></g>
+<g data-step="2" class="keep"><text class="vz-sub" x="540" y="30" text-anchor="middle">long</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="430" y="45" width="72" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="466" y="67" text-anchor="middle">store</text><rect class="vz-box vz-shell" x="505" y="45" width="72" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="541" y="67" text-anchor="middle">month</text><rect class="vz-box vz-shell" x="580" y="45" width="72" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="616" y="67" text-anchor="middle">sales</text><rect class="vz-box vz-shell" x="430" y="82" width="72" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="466" y="104" text-anchor="middle">A</text><rect class="vz-box vz-shell" x="505" y="82" width="72" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="541" y="104" text-anchor="middle">jan</text><rect class="vz-box vz-shell" x="580" y="82" width="72" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="616" y="104" text-anchor="middle">100</text><rect class="vz-box vz-shell" x="430" y="119" width="72" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="466" y="141" text-anchor="middle">B</text><rect class="vz-box vz-shell" x="505" y="119" width="72" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="541" y="141" text-anchor="middle">jan</text><rect class="vz-box vz-shell" x="580" y="119" width="72" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="616" y="141" text-anchor="middle">80</text><rect class="vz-box vz-shell" x="430" y="156" width="72" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="466" y="178" text-anchor="middle">A</text><rect class="vz-box vz-shell" x="505" y="156" width="72" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="541" y="178" text-anchor="middle">feb</text><rect class="vz-box vz-shell" x="580" y="156" width="72" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="616" y="178" text-anchor="middle">120</text><rect class="vz-box vz-shell" x="430" y="193" width="72" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="466" y="215" text-anchor="middle">B</text><rect class="vz-box vz-shell" x="505" y="193" width="72" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="541" y="215" text-anchor="middle">feb</text><rect class="vz-box vz-shell" x="580" y="193" width="72" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="616" y="215" text-anchor="middle">90</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="245,90 425,90" marker-end="url(#m082)"/></g>
+<g data-step="2" class="keep"><text class="vz-label vz-mono" x="335" y="80" text-anchor="middle">melt</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="425,150 245,150" marker-end="url(#m082)"/></g>
+<g data-step="3" class="keep"><text class="vz-label vz-mono" x="335" y="172" text-anchor="middle">pivot</text></g>
+</svg>
+<ol class="mld-captions">
+<li><b>عريض</b>: عمود لكل شهر. حلو للعين.</li>
+<li><b>طويل</b>: صف لكل رقم. حلو للـ groupby والرسم.</li>
+<li>وترجع بـ pivot.</li>
+</ol>
+</div>
 
 ```python
 import pandas as pd
@@ -118,7 +165,7 @@ back = long.pivot(index="store", columns="month", values="sales")
 back.loc["A"].to_dict()          # -> {'feb': 120, 'jan': 100}
 ```
 
-- `pivot` requires unique index/column pairs; use `pivot_table` (with `aggfunc`) when there are duplicates.
+`pivot` بتقع لو فيه تكرار ← `pivot_table`.
 
 ### `stack` / `unstack`
 
@@ -133,7 +180,7 @@ stacked.unstack().equals(df)             # -> True
 df.T.loc["feb"].tolist()                 # -> [3, 4]   transpose
 ```
 
-### `explode` and dummies
+### `explode` و dummies
 
 ```python
 import pandas as pd
@@ -146,7 +193,7 @@ pd.get_dummies(colors, dtype=int).values.tolist()    # -> [[0, 1], [1, 0], [0, 1
 pd.from_dummies(pd.get_dummies(colors)).iloc[:, 0].tolist()   # -> ['red', 'blue', 'red']
 ```
 
-## Comparing DataFrames
+## 4. إيه اللي اتغير؟
 
 ```python
 import pandas as pd
@@ -157,10 +204,36 @@ old.equals(new)                          # -> False
 old.compare(new).index.tolist()          # -> [1]   only differing rows
 ```
 
+<div class="mld-quiz" data-answer="0">
+<p class="q">عمود لكل سنة: 2020, 2021, 2022… وعايز ترسم خط عبر السنين.</p>
+<button><code>melt</code> الأول</button>
+<button><code>pivot</code></button>
+<button><code>concat</code></button>
+<p class="why">السنة لازم تبقى **قيمة** في عمود، مش اسم عمود.</p>
+</div>
+
+## Exercises
+
+??? question "1. العملاء اللي عمرهم ما طلبوا."
+    `m = customers.merge(orders, on="cust_id", how="left", indicator=True)` وبعدين `m[m["_merge"] == "left_only"]`. أو أسرع: `customers[~customers["cust_id"].isin(orders["cust_id"])]`.
+
+??? question "2. إجمالي كل عميل جنب اسمه، من غير ما الصفوف تتكرر."
+    جمّع الأول، وبعدين merge:
+    ```python
+    import pandas as pd
+    c = pd.DataFrame({"id": [1, 2], "name": ["Ana", "Ben"]})
+    o = pd.DataFrame({"id": [1, 1, 2], "total": [50, 20, 70]})
+    t = o.groupby("id", as_index=False)["total"].sum()
+    c.merge(t, on="id", how="left", validate="one_to_one")["total"].tolist()   # -> [70, 70]
+    ```
+
 ## Quick recap
 
-- [x] `pd.concat` stacks rows (or columns with `axis=1`); `append` is gone.
-- [x] `merge(on=, how=)` = SQL joins; use `validate=` and `indicator=True`; check row counts.
-- [x] `join` for index-based joins; `merge_asof` for nearest-time joins.
-- [x] `melt` (wide → long) and `pivot` / `pivot_table` (long → wide); `stack`/`unstack`.
-- [x] `explode` list columns; `get_dummies` for one-hot.
+- [x] concat مرة واحدة.
+- [x] merge مع `how` و `validate` و `indicator`.
+- [x] عدّ الصفوف.
+- [x] melt / pivot / explode.
+
+## Resources
+
+- [Merge, join, concatenate](https://pandas.pydata.org/docs/user_guide/merging.html)

@@ -6,7 +6,13 @@ tags:
 
 # Selecting & Filtering
 
-All examples use this DataFrame:
+!!! abstract "الدرس ده في 30 ثانية"
+    - **`loc`** = بالاسم، والنهاية **داخلة**. **`iloc`** = بالرقم، والنهاية **مش** داخلة.
+    - فلتر: `df[(df["a"] > 1) & (df["b"] == "x")]`. أقواس و `&`.
+    - تعديل: **`df.loc[mask, "col"] = value`** في خطوة واحدة.
+    - `df[mask]["col"] = value` **مابيعملش حاجة** في pandas 3.
+
+الداتا بتاعتنا:
 
 ```python
 import pandas as pd
@@ -22,7 +28,7 @@ df = pd.DataFrame(
 )
 ```
 
-## Columns
+## 1. أعمدة
 
 ```python
 import pandas as pd
@@ -38,7 +44,33 @@ df.filter(like="a").columns.tolist()            # -> ['name', 'team', 'age', 'sa
 df.filter(regex="^s").columns.tolist()          # -> ['salary']
 ```
 
-## `loc` (labels) and `iloc` (positions)
+## 2. `loc` و `iloc`
+
+<div class="mld-stepper" data-interval="3200">
+<svg viewBox="0 0 720 290" role="img" aria-label="loc selects by label, iloc by position">
+<marker id="m041" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><rect class="vz-box vz-hw" x="120" y="40" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="62" text-anchor="middle">name</text><rect class="vz-box vz-hw" x="203" y="40" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="62" text-anchor="middle">team</text><rect class="vz-box vz-hw" x="286" y="40" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="62" text-anchor="middle">age</text><rect class="vz-box vz-hw" x="369" y="40" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="62" text-anchor="middle">salary</text></g>
+<g><rect class="vz-box vz-shell" x="60" y="78" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="85" y="100" text-anchor="middle">e1</text><rect class="vz-box vz-shell" x="60" y="115" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="85" y="137" text-anchor="middle">e2</text><rect class="vz-box vz-shell" x="60" y="152" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="85" y="174" text-anchor="middle">e3</text><rect class="vz-box vz-shell" x="60" y="189" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="85" y="211" text-anchor="middle">e4</text><rect class="vz-box vz-shell" x="60" y="226" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="85" y="248" text-anchor="middle">e5</text></g>
+<g data-only="1"><rect class="vz-box vz-app" x="120" y="78" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="100" text-anchor="middle">Ana</text><rect class="vz-box vz-app" x="203" y="78" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="100" text-anchor="middle">ops</text><rect class="vz-box vz-app" x="286" y="78" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="100" text-anchor="middle">25</text><rect class="vz-box vz-app" x="369" y="78" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="100" text-anchor="middle">3200</text><rect class="vz-box vz-kernel" x="120" y="115" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="137" text-anchor="middle">Ben</text><rect class="vz-box vz-app" x="203" y="115" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="137" text-anchor="middle">ml</text><rect class="vz-box vz-app" x="286" y="115" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="137" text-anchor="middle">32</text><rect class="vz-box vz-app" x="369" y="115" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="137" text-anchor="middle">4100</text><rect class="vz-box vz-app" x="120" y="152" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="174" text-anchor="middle">Cy</text><rect class="vz-box vz-app" x="203" y="152" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="174" text-anchor="middle">ops</text><rect class="vz-box vz-app" x="286" y="152" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="174" text-anchor="middle">41</text><rect class="vz-box vz-app" x="369" y="152" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="174" text-anchor="middle">5000</text><rect class="vz-box vz-app" x="120" y="189" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="211" text-anchor="middle">Dee</text><rect class="vz-box vz-app" x="203" y="189" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="211" text-anchor="middle">ml</text><rect class="vz-box vz-app" x="286" y="189" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="211" text-anchor="middle">29</text><rect class="vz-box vz-app" x="369" y="189" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="211" text-anchor="middle">3900</text><rect class="vz-box vz-app" x="120" y="226" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="248" text-anchor="middle">Eli</text><rect class="vz-box vz-app" x="203" y="226" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="248" text-anchor="middle">data</text><rect class="vz-box vz-app" x="286" y="226" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="248" text-anchor="middle">35</text><rect class="vz-box vz-app" x="369" y="226" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="248" text-anchor="middle">4500</text></g>
+<g data-only="1"><text class="vz-label vz-mono" x="470" y="110" text-anchor="start">df.loc["e2", "name"]</text></g>
+<g data-only="1"><text class="vz-label" style="fill:var(--vz-accent)" x="470" y="140" text-anchor="start">row label, column label</text></g>
+<g data-only="2"><rect class="vz-box vz-app" x="120" y="78" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="100" text-anchor="middle">Ana</text><rect class="vz-box vz-app" x="203" y="78" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="100" text-anchor="middle">ops</text><rect class="vz-box vz-app" x="286" y="78" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="100" text-anchor="middle">25</text><rect class="vz-box vz-app" x="369" y="78" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="100" text-anchor="middle">3200</text><rect class="vz-box vz-app" x="120" y="115" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="137" text-anchor="middle">Ben</text><rect class="vz-box vz-app" x="203" y="115" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="137" text-anchor="middle">ml</text><rect class="vz-box vz-kernel" x="286" y="115" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="137" text-anchor="middle">32</text><rect class="vz-box vz-app" x="369" y="115" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="137" text-anchor="middle">4100</text><rect class="vz-box vz-app" x="120" y="152" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="174" text-anchor="middle">Cy</text><rect class="vz-box vz-app" x="203" y="152" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="174" text-anchor="middle">ops</text><rect class="vz-box vz-kernel" x="286" y="152" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="174" text-anchor="middle">41</text><rect class="vz-box vz-app" x="369" y="152" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="174" text-anchor="middle">5000</text><rect class="vz-box vz-app" x="120" y="189" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="211" text-anchor="middle">Dee</text><rect class="vz-box vz-app" x="203" y="189" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="211" text-anchor="middle">ml</text><rect class="vz-box vz-kernel" x="286" y="189" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="211" text-anchor="middle">29</text><rect class="vz-box vz-app" x="369" y="189" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="211" text-anchor="middle">3900</text><rect class="vz-box vz-app" x="120" y="226" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="248" text-anchor="middle">Eli</text><rect class="vz-box vz-app" x="203" y="226" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="248" text-anchor="middle">data</text><rect class="vz-box vz-app" x="286" y="226" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="248" text-anchor="middle">35</text><rect class="vz-box vz-app" x="369" y="226" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="248" text-anchor="middle">4500</text></g>
+<g data-only="2"><text class="vz-label vz-mono" x="470" y="110" text-anchor="start">df.loc["e2":"e4", "age"]</text></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="470" y="140" text-anchor="start">e4 is included</text></g>
+<g data-only="3"><rect class="vz-box vz-app" x="120" y="78" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="100" text-anchor="middle">Ana</text><rect class="vz-box vz-app" x="203" y="78" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="100" text-anchor="middle">ops</text><rect class="vz-box vz-app" x="286" y="78" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="100" text-anchor="middle">25</text><rect class="vz-box vz-app" x="369" y="78" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="100" text-anchor="middle">3200</text><rect class="vz-box vz-app" x="120" y="115" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="137" text-anchor="middle">Ben</text><rect class="vz-box vz-app" x="203" y="115" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="137" text-anchor="middle">ml</text><rect class="vz-box vz-kernel" x="286" y="115" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="137" text-anchor="middle">32</text><rect class="vz-box vz-app" x="369" y="115" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="137" text-anchor="middle">4100</text><rect class="vz-box vz-app" x="120" y="152" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="174" text-anchor="middle">Cy</text><rect class="vz-box vz-app" x="203" y="152" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="174" text-anchor="middle">ops</text><rect class="vz-box vz-kernel" x="286" y="152" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="174" text-anchor="middle">41</text><rect class="vz-box vz-app" x="369" y="152" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="174" text-anchor="middle">5000</text><rect class="vz-box vz-app" x="120" y="189" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="211" text-anchor="middle">Dee</text><rect class="vz-box vz-app" x="203" y="189" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="211" text-anchor="middle">ml</text><rect class="vz-box vz-app" x="286" y="189" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="211" text-anchor="middle">29</text><rect class="vz-box vz-app" x="369" y="189" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="211" text-anchor="middle">3900</text><rect class="vz-box vz-app" x="120" y="226" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="248" text-anchor="middle">Eli</text><rect class="vz-box vz-app" x="203" y="226" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="248" text-anchor="middle">data</text><rect class="vz-box vz-app" x="286" y="226" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="248" text-anchor="middle">35</text><rect class="vz-box vz-app" x="369" y="226" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="248" text-anchor="middle">4500</text></g>
+<g data-only="3"><text class="vz-label vz-mono" x="470" y="110" text-anchor="start">df.iloc[1:3, 2]</text></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="470" y="140" text-anchor="start">position 3 is NOT included</text></g>
+<g data-only="4"><rect class="vz-box vz-app" x="120" y="78" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="100" text-anchor="middle">Ana</text><rect class="vz-box vz-app" x="203" y="78" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="100" text-anchor="middle">ops</text><rect class="vz-box vz-app" x="286" y="78" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="100" text-anchor="middle">25</text><rect class="vz-box vz-app" x="369" y="78" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="100" text-anchor="middle">3200</text><rect class="vz-box vz-kernel" x="120" y="115" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="137" text-anchor="middle">Ben</text><rect class="vz-box vz-kernel" x="203" y="115" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="137" text-anchor="middle">ml</text><rect class="vz-box vz-kernel" x="286" y="115" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="137" text-anchor="middle">32</text><rect class="vz-box vz-kernel" x="369" y="115" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="137" text-anchor="middle">4100</text><rect class="vz-box vz-kernel" x="120" y="152" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="174" text-anchor="middle">Cy</text><rect class="vz-box vz-kernel" x="203" y="152" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="174" text-anchor="middle">ops</text><rect class="vz-box vz-kernel" x="286" y="152" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="174" text-anchor="middle">41</text><rect class="vz-box vz-kernel" x="369" y="152" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="174" text-anchor="middle">5000</text><rect class="vz-box vz-app" x="120" y="189" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="211" text-anchor="middle">Dee</text><rect class="vz-box vz-app" x="203" y="189" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="211" text-anchor="middle">ml</text><rect class="vz-box vz-app" x="286" y="189" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="211" text-anchor="middle">29</text><rect class="vz-box vz-app" x="369" y="189" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="211" text-anchor="middle">3900</text><rect class="vz-box vz-kernel" x="120" y="226" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="160" y="248" text-anchor="middle">Eli</text><rect class="vz-box vz-kernel" x="203" y="226" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="243" y="248" text-anchor="middle">data</text><rect class="vz-box vz-kernel" x="286" y="226" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="326" y="248" text-anchor="middle">35</text><rect class="vz-box vz-kernel" x="369" y="226" width="80" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="409" y="248" text-anchor="middle">4500</text></g>
+<g data-only="4"><text class="vz-label vz-mono" x="470" y="110" text-anchor="start">df[df["age"] &gt; 30]</text></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="470" y="140" text-anchor="start">a mask keeps whole rows</text></g>
+</svg>
+<ol class="mld-captions">
+<li><b>loc</b>: [الصف, العمود] بالأسماء.</li>
+<li>slice بالأسماء: <b>e4 داخلة</b>.</li>
+<li><b>iloc</b> بالأرقام: زي Python، النهاية مش داخلة.</li>
+<li>فلتر: الصفوف اللي الشرط فيها True.</li>
+</ol>
+</div>
 
 | | `loc` | `iloc` |
 |---|---|---|
@@ -70,10 +102,15 @@ df.at["e3", "salary"]                   # -> np.int64(5000)  fast scalar by labe
 df.iat[2, 3]                            # -> np.int64(5000)  fast scalar by position
 ```
 
-!!! warning "Don't chain indexers"
-    `df["age"]["e2"] = 33` or `df[df.age > 30]["salary"] = 0` is **chained assignment**. In pandas 3 (Copy-on-Write) it **never modifies `df`**. Always use one indexer: `df.loc["e2", "age"] = 33`.
+<div class="mld-quiz" data-answer="1">
+<p class="q">index من 0 لـ 9. <code>df.loc[0:3]</code> و <code>df.iloc[0:3]</code> كام صف؟</p>
+<button>3 و 3</button>
+<button>4 و 3</button>
+<button>4 و 4</button>
+<p class="why"><code>loc</code> بيشمل النهاية حتى لو الـ labels أرقام.</p>
+</div>
 
-## Boolean filtering
+## 3. الفلترة
 
 ```python
 import pandas as pd
@@ -93,9 +130,7 @@ df.loc[df["name"].str.startswith("D"), "age"].tolist()       # -> [29]
 df.loc[df["salary"] == df["salary"].max(), "name"].item()    # -> 'Cy'
 ```
 
-Use `&`, `|`, `~` with parentheses — not `and`/`or`/`not`.
-
-### `query` — readable string expressions
+### `query`
 
 ```python
 import pandas as pd
@@ -108,9 +143,7 @@ df.query("age >= @min_age")["name"].tolist()                 # -> ['Ben', 'Cy'] 
 df.query("team in ['ml', 'data']")["name"].tolist()          # -> ['Ben']
 ```
 
-### `pd.col()` expressions (pandas 3.0+)
-
-`pd.col("name")` refers to a column of the DataFrame being operated on — no lambdas, no repeating the DataFrame variable (great in method chains).
+### `pd.col` (جديدة في pandas 3)
 
 ```python
 import pandas as pd
@@ -125,7 +158,9 @@ df.select("name", age_months=pd.col("age") * 12).columns.tolist()   # -> ['name'
 df.filter(pd.col("salary") >= 4100)["name"].tolist()          # -> ['Ben', 'Cy']
 ```
 
-## `where`, `mask`, and conditional values
+حلوة في الـ chains: مابتكررش اسم الـ DataFrame ومش محتاج lambda.
+
+## 4. قيم بشروط
 
 ```python
 import pandas as pd
@@ -144,7 +179,30 @@ df["pass"] = np.where(df["score"] >= 60, "yes", "no")
 df["pass"].tolist()                # -> ['no', 'yes', 'yes']
 ```
 
-## Setting values
+## 5. التعديل
+
+<div class="mld-stepper" data-interval="3600">
+<svg viewBox="0 0 720 240" role="img" aria-label="Chained assignment writes to a copy">
+<marker id="m042" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="30" y="70" width="150" height="70" rx="3"/><text class="vz-label" x="105" y="110" text-anchor="middle">df</text></g>
+<g data-only="2"><rect class="vz-box vz-shell" x="290" y="70" width="170" height="70" rx="3"/><text class="vz-label" x="375" y="101.5" text-anchor="middle">df[mask]</text><text class="vz-sub" x="375" y="119.5" text-anchor="middle">a new object</text></g>
+<g data-only="2"><polyline class="vz-arrow" points="180,105 287,105" marker-end="url(#m042)"/></g>
+<g data-only="3"><rect class="vz-box vz-kernel" x="290" y="70" width="170" height="70" rx="3"/><text class="vz-label" x="375" y="101.5" text-anchor="middle">df[mask]</text><text class="vz-sub" x="375" y="119.5" text-anchor="middle">salary = 0</text></g>
+<g data-only="3"><rect class="vz-box vz-hw" x="540" y="70" width="150" height="70" rx="3"/><text class="vz-label" x="615" y="110" text-anchor="middle">thrown away</text></g>
+<g data-only="3"><polyline class="vz-arrow" points="180,105 287,105" marker-end="url(#m042)"/></g>
+<g data-only="3"><polyline class="vz-arrow" points="460,105 537,105" marker-end="url(#m042)"/></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="105" y="175" text-anchor="middle">unchanged!</text></g>
+<g data-only="4"><rect class="vz-box vz-app" x="290" y="70" width="330" height="70" rx="3"/><text class="vz-label" x="455" y="110" text-anchor="middle">df.loc[mask, "salary"] = 0</text></g>
+<g data-only="4"><polyline class="vz-arrow-accent vz-dash" points="287,105 183,105" marker-end="url(#m042)"/></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="105" y="175" text-anchor="middle">updated</text></g>
+</svg>
+<ol class="mld-captions">
+<li>عندك <code>df</code>.</li>
+<li><code>df[mask]</code> بيرجّع object جديد.</li>
+<li>غيّرت فيه؟ اتغير الجديد واترمى. <b>df زي ما هو</b>.</li>
+<li><code>loc</code> واحدة: الصفوف والعمود مع بعض، على df نفسه.</li>
+</ol>
+</div>
 
 ```python
 import pandas as pd
@@ -159,7 +217,15 @@ df.columns.tolist()                                   # -> ['name', 'id', 'age',
 df["salary"].tolist()                                 # -> [3200, 6000, 6000]
 ```
 
-## Sampling rows
+<div class="mld-quiz" data-answer="1">
+<p class="q">عايز تدي فريق ml زيادة 10%.</p>
+<button><code>df[df.team == "ml"]["salary"] *= 1.1</code></button>
+<button><code>df.loc[df["team"] == "ml", "salary"] *= 1.1</code></button>
+<button><code>df["salary"][df.team == "ml"] *= 1.1</code></button>
+<p class="why">الأولى والتالتة chained، ومفيش حاجة هتتغير.</p>
+</div>
+
+## 6. عينة وأكبر/أصغر
 
 ```python
 import pandas as pd
@@ -171,10 +237,21 @@ df.nlargest(3, "x")["x"].tolist()              # -> [99, 98, 97]
 df.nsmallest(2, "x")["x"].tolist()             # -> [0, 1]
 ```
 
+## Exercises
+
+??? question "1. الناس من Cairo أو Giza وسنهم بين 25 و 35: الاسم والمرتب بس."
+    `df.loc[df["city"].isin(["Cairo", "Giza"]) & df["age"].between(25, 35), ["name", "salary"]]`
+
+??? question "2. `df[df.a > 1 & df.b < 5]` بيطلع error."
+    ناقص أقواس: `(df.a > 1) & (df.b < 5)`.
+
 ## Quick recap
 
-- [x] `df["col"]` → Series, `df[["a", "b"]]` → DataFrame.
-- [x] `loc` = labels (end included), `iloc` = positions (end excluded), `at`/`iat` for scalars.
-- [x] Boolean masks with `& | ~`, `isin`, `between`, `.str` methods; `query("...")` with `@var`.
-- [x] `pd.col("x")` expressions in `loc`, `assign`, `select`, `filter` (pandas 3.x).
-- [x] Set values with a **single** `loc` call — chained assignment does nothing in pandas 3.
+- [x] loc شامل، iloc لأ.
+- [x] `& | ~` وأقواس، `isin`, `between`, `query`.
+- [x] `pd.col("x")`.
+- [x] تعديل = `loc` واحدة.
+
+## Resources
+
+- [Indexing and selecting](https://pandas.pydata.org/docs/user_guide/indexing.html)

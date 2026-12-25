@@ -6,7 +6,39 @@ tags:
 
 # Introduction & Setup
 
-## What is pandas?
+!!! abstract "الدرس ده في 30 ثانية"
+    - pandas = **Excel بالكود**. جدول فيه أعمدة بأسماء، وكل عمود نوعه مختلف.
+    - **`DataFrame`** = الجدول. **`Series`** = عمود واحد. **`Index`** = أسماء الصفوف.
+    - سطّب معاه `pyarrow` دايماً.
+    - الكورس على **pandas 3**. أغلب الشروحات على النت قديمة ([الدرس 15](15-pandas3-migration.md)).
+
+## 1. ليه مش NumPy وخلاص؟
+
+NumPy array نوع واحد ومن غير أسماء. الداتا الحقيقية فيها أسامي وتواريخ وأرقام وحاجات ناقصة.
+
+<div class="mld-stepper" data-interval="3200">
+<svg viewBox="0 0 720 260" role="img" aria-label="Anatomy of a DataFrame">
+<marker id="m011" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="160" y="60" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="215" y="82" text-anchor="middle">name</text><rect class="vz-box vz-hw" x="273" y="60" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="328" y="82" text-anchor="middle">age</text><rect class="vz-box vz-hw" x="386" y="60" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="441" y="82" text-anchor="middle">city</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="160" y="98" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="215" y="120" text-anchor="middle">Ana</text><rect class="vz-box vz-app" x="273" y="98" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="328" y="120" text-anchor="middle">25</text><rect class="vz-box vz-app" x="386" y="98" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="441" y="120" text-anchor="middle">Cairo</text><rect class="vz-box vz-app" x="160" y="135" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="215" y="157" text-anchor="middle">Ben</text><rect class="vz-box vz-app" x="273" y="135" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="328" y="157" text-anchor="middle">32</text><rect class="vz-box vz-app" x="386" y="135" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="441" y="157" text-anchor="middle">Berlin</text><rect class="vz-box vz-app" x="160" y="172" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="215" y="194" text-anchor="middle">Cy</text><rect class="vz-box vz-app" x="273" y="172" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="328" y="194" text-anchor="middle">41</text><rect class="vz-box vz-app" x="386" y="172" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="441" y="194" text-anchor="middle">Cairo</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="90" y="98" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="120" y="120" text-anchor="middle">0</text><rect class="vz-box vz-shell" x="90" y="135" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="120" y="157" text-anchor="middle">1</text><rect class="vz-box vz-shell" x="90" y="172" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="120" y="194" text-anchor="middle">2</text></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="120" y="240" text-anchor="middle">Index</text></g>
+<g data-only="3"><rect class="vz-box vz-kernel" x="273" y="60" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="328" y="82" text-anchor="middle">age</text></g>
+<g data-only="3"><rect class="vz-box vz-kernel" x="273" y="98" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="328" y="120" text-anchor="middle">25</text><rect class="vz-box vz-kernel" x="273" y="135" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="328" y="157" text-anchor="middle">32</text><rect class="vz-box vz-kernel" x="273" y="172" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="328" y="194" text-anchor="middle">41</text></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="328" y="240" text-anchor="middle">one column = Series</text></g>
+<g data-step="4" class="keep"><text class="vz-sub" x="215" y="45" text-anchor="middle">str</text></g>
+<g data-step="4" class="keep"><text class="vz-sub" x="328" y="45" text-anchor="middle">int64</text></g>
+<g data-step="4" class="keep"><text class="vz-sub" x="441" y="45" text-anchor="middle">str</text></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="600" y="125" text-anchor="middle">each column</text></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="600" y="147" text-anchor="middle">has its own dtype</text></g>
+</svg>
+<ol class="mld-captions">
+<li><b>DataFrame</b>: جدول.</li>
+<li><b>Index</b>: اسم لكل صف.</li>
+<li>عمود لوحده = <b>Series</b>.</li>
+<li>وكل عمود متخزن لوحده وبنوعه. علشان كده العملية على عمود كامل سريعة.</li>
+</ol>
+</div>
 
 | | |
 |---|---|
@@ -14,9 +46,7 @@ tags:
 | **Why** | Real data is tabular, messy and mixed-type (numbers, text, dates, missing values). NumPy arrays hold one dtype and have no labels; pandas adds **column names, row labels, per-column dtypes, missing-data handling, group-by, joins and time series**. |
 | **How** | Each column is stored as a typed array (NumPy or Apache Arrow). Operations are **vectorised** over whole columns and **aligned by labels**. |
 
-Typical uses: exploratory data analysis (EDA), ETL, reporting, feature engineering for ML, log/metrics analysis, finance and time-series work.
-
-## Installation
+## 2. التسطيب
 
 ```bash
 pip install pandas                 # core
@@ -25,7 +55,7 @@ pip install pyarrow                # recommended: fast strings, Parquet, Arrow i
 pip install openpyxl               # Excel files
 ```
 
-pandas 3.x requires **Python ≥ 3.11** and **NumPy ≥ 1.26**. With **PyArrow** installed, the default string dtype is Arrow-backed (faster, less memory).
+pandas 3 محتاج Python **3.11+** و NumPy **1.26+**.
 
 ```python
 import pandas as pd
@@ -35,19 +65,7 @@ pd.__version__              # e.g. '3.1.1'
 # pd.show_versions()        # full dependency report (useful in bug reports)
 ```
 
-The universal convention is `import pandas as pd`.
-
-## The two core objects
-
-```mermaid
-flowchart LR
-    subgraph DataFrame
-        direction TB
-        I[Index<br/>row labels] --- C1[Series: name]
-        I --- C2[Series: age]
-        I --- C3[Series: city]
-    end
-```
+## 3. أول DataFrame
 
 ```python
 import pandas as pd
@@ -75,7 +93,7 @@ df["age"].mean()            # -> np.float64(32.666666666666664)
 | **DataFrame** | 2-D table of columns (Series) sharing one index | A spreadsheet / SQL table |
 | **Index** | Immutable labels for rows (or columns) | Row names / primary key |
 
-## pandas vs. NumPy vs. SQL vs. Excel
+## 4. pandas ولا غيره؟
 
 | Task | pandas | NumPy | SQL | Excel |
 |---|---|---|---|---|
@@ -86,7 +104,15 @@ df["age"].mean()            # -> np.float64(32.666666666666664)
 | Fast numeric math | ✅ (via NumPy) | ✅✅ | — | slow |
 | Data size | Fits in memory | Fits in memory | Disk | ~1M rows |
 
-## A first analysis in a few lines
+<div class="mld-quiz" data-answer="1">
+<p class="q">عندك ملف 80 GB على laptop فيه 16 GB RAM، وعايز مجموع عمود.</p>
+<button><code>pd.read_csv</code> على طول</button>
+<button>DuckDB أو Polars، أو <code>chunksize</code></button>
+<button>Excel</button>
+<p class="why">pandas بيحمّل كله في الـ RAM. شوف [الدرس 10](10-performance.md).</p>
+</div>
+
+## 5. أول تحليل
 
 ```python
 import pandas as pd
@@ -102,7 +128,9 @@ by_region.index.tolist()     # -> ['North', 'South', 'East']
 by_region.tolist()           # -> [42.5, 21.0, 18.0]
 ```
 
-## Getting help
+اقراها كأنها جملة: زوّد عمود revenue ← جمّع بالـ region ← اجمع ← رتّب.
+
+## 6. مساعدة
 
 ```python
 import pandas as pd
@@ -113,11 +141,27 @@ pd.get_option("display.max_rows")   # -> 60
 pd.reset_option("display.max_columns")
 ```
 
-In Jupyter: `df.merge?` for the docstring, `Tab` for completion.
+في Jupyter: `df.merge?` و Tab.
+
+## Exercises
+
+??? question "1. اعمل جدول 3 منتجات (name, price, qty) وزوّد عمود total."
+    ```python
+    import pandas as pd
+    df = pd.DataFrame({"name": ["pen", "bag", "cup"], "price": [5, 200, 40], "qty": [10, 1, 3]})
+    df["total"] = df["price"] * df["qty"]
+    df["total"].tolist()       # -> [50, 200, 120]
+    ```
+
+??? question "2. `df['age']` و `df[['age']]` إيه الفرق؟"
+    الأول Series، والتاني DataFrame بعمود واحد.
 
 ## Quick recap
 
-- [x] `import pandas as pd`; install `pyarrow` alongside.
-- [x] `Series` = labelled 1-D column; `DataFrame` = table of Series sharing an `Index`.
-- [x] Operations are vectorised and **label-aligned**.
-- [x] pandas 3.x: Python ≥ 3.11, Copy-on-Write always on, `str` dtype by default.
+- [x] DataFrame = أعمدة Series + Index.
+- [x] سطّب `pyarrow`.
+- [x] شغل على العمود كله، من غير loops.
+
+## Resources
+
+- [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html) · [Getting started](https://pandas.pydata.org/docs/getting_started/index.html)

@@ -6,11 +6,36 @@ tags:
 
 # Performance & Copy-on-Write
 
-## Copy-on-Write (CoW) — the pandas 3 memory model
+!!! abstract "الدرس ده في 30 ثانية"
+    - **Copy-on-Write**: كل نتيجة كأنها نسخة. تعدّلها، الأصل زي ما هو.
+    - أسرع حاجة: عمليات أعمدة. أبطأ حاجة: `iterrows`.
+    - نص متكرر؟ **`category`**. أرقام صغيرة؟ `downcast`.
+    - اقرا اللي محتاجه بس: `usecols` / `columns`.
+    - أكبر من الـ RAM؟ **DuckDB** أو **Polars**.
 
-In pandas 3, **every indexing result and every method result behaves like a copy**. Internally pandas shares memory and only copies when one side is modified ("copy on write").
+## 1. Copy-on-Write
 
-What this means in practice:
+<div class="mld-stepper" data-interval="3600">
+<svg viewBox="0 0 720 270" role="img" aria-label="Copy-on-Write">
+<marker id="m101" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="40" y="50" width="130" height="60" rx="3"/><text class="vz-label" x="105" y="85" text-anchor="middle">df</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="290" y="110" width="160" height="60" rx="3"/><text class="vz-label" x="370" y="145" text-anchor="middle">data in memory</text></g>
+<g data-step="1" class="keep"><polyline class="vz-arrow" points="170,85 287,130" marker-end="url(#m101)"/></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="40" y="170" width="130" height="60" rx="3"/><text class="vz-label" x="105" y="205" text-anchor="middle">subset</text></g>
+<g data-only="2"><polyline class="vz-arrow" points="170,195 287,150" marker-end="url(#m101)"/></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="590" y="140" text-anchor="middle">shared, no copy yet</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-kernel" x="290" y="200" width="160" height="50" rx="3"/><text class="vz-label" x="370" y="230" text-anchor="middle">copied data</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="170,205 287,222" marker-end="url(#m101)"/></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="590" y="225" text-anchor="middle">subset changed: copy now</text></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="590" y="140" text-anchor="middle">df is untouched</text></g>
+</svg>
+<ol class="mld-captions">
+<li>df والداتا بتاعته.</li>
+<li><code>subset = df[...]</code>: بيشاركوا نفس الداتا. مفيش نسخ، سريع.</li>
+<li>غيّرت في subset؟ <b>دلوقتي بس</b> بيتنسخ.</li>
+<li>و df في أمان. عمرك ما هتشوف SettingWithCopyWarning تاني.</li>
+</ol>
+</div>
 
 ```python
 import pandas as pd
@@ -38,7 +63,7 @@ df["a"].tolist()                # -> [999, 2, 3]
 | Chained assignment sometimes worked | Never works (warns with `ChainedAssignmentError`) |
 | Many methods copied data | Methods like `rename`, `reset_index`, `set_index`, `drop` avoid copies until needed |
 
-## Vectorise
+## 2. Vectorise
 
 ```python
 import pandas as pd
@@ -53,11 +78,11 @@ bool(np.allclose(slow, fast))       # -> True
 t_apply > t_vec                     # -> True   typically 100x+ faster
 ```
 
-Speed ranking (fast → slow): **vectorised ops / built-in methods** → `.str` / `.dt` accessors → `map(dict)` → `map(func)` → `apply(axis=1)` → `iterrows()`.
+الترتيب من الأسرع: عمليات أعمدة ← `.str` / `.dt` ← `map(dict)` ← `map(func)` ← `apply(axis=1)` ← `iterrows`.
 
-Never loop with `iterrows()` for computation. If you must iterate, `itertuples()` is much faster.
+مضطر تلف؟ `itertuples()`.
 
-## Use efficient dtypes
+## 3. الأنواع
 
 ```python
 import pandas as pd
@@ -88,9 +113,33 @@ df.dtypes.astype(str).to_dict()   # -> {'country': 'category', 'clicks': 'uint8'
 | Floats for ML | `float32` |
 | Integers with missing | `Int64` (nullable) instead of float |
 
-Read only what you need: `pd.read_csv(..., usecols=[...], dtype={...})`, `pd.read_parquet(..., columns=[...])`.
+<div class="mld-stepper" data-interval="3200">
+<svg viewBox="0 0 720 230" role="img" aria-label="How category stores text">
+<marker id="m102" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><text class="vz-sub" x="100" y="40" text-anchor="middle">str</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="40" y="55" width="120" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="100" y="77" text-anchor="middle">Cairo</text><rect class="vz-box vz-hw" x="40" y="92" width="120" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="100" y="114" text-anchor="middle">Giza</text><rect class="vz-box vz-hw" x="40" y="129" width="120" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="100" y="151" text-anchor="middle">Cairo</text><rect class="vz-box vz-hw" x="40" y="166" width="120" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="100" y="188" text-anchor="middle">Cairo</text></g>
+<g data-step="2" class="keep"><text class="vz-sub" x="350" y="40" text-anchor="middle">codes</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-app" x="320" y="55" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="350" y="77" text-anchor="middle">0</text><rect class="vz-box vz-app" x="320" y="92" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="350" y="114" text-anchor="middle">1</text><rect class="vz-box vz-app" x="320" y="129" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="350" y="151" text-anchor="middle">0</text><rect class="vz-box vz-app" x="320" y="166" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="350" y="188" text-anchor="middle">0</text></g>
+<g data-step="3" class="keep"><text class="vz-sub" x="540" y="40" text-anchor="middle">categories</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="470" y="55" width="40" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="490" y="77" text-anchor="middle">0</text><rect class="vz-box vz-shell" x="470" y="92" width="40" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="490" y="114" text-anchor="middle">1</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="513" y="55" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="568" y="77" text-anchor="middle">Cairo</text><rect class="vz-box vz-shell" x="513" y="92" width="110" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="568" y="114" text-anchor="middle">Giza</text></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="500" y="185" text-anchor="middle">text stored once</text></g>
+</svg>
+<ol class="mld-captions">
+<li>النص متكرر في كل صف.</li>
+<li><b>category</b>: كل صف رقم صغير.</li>
+<li>والنصوص متخزنة <b>مرة</b> واحدة.</li>
+</ol>
+</div>
 
-## PyArrow-backed data
+<div class="mld-quiz" data-answer="1">
+<p class="q">عمود user_id فيه مليون قيمة كلهم مختلفين. <code>category</code>؟</p>
+<button>أيوه</button>
+<button>لأ</button>
+<p class="why">هيخزن المليون نص + الأرقام. بيفيد بس مع قيم قليلة متكررة.</p>
+</div>
+
+## 4. PyArrow
 
 ```python
 import pandas as pd
@@ -101,9 +150,9 @@ df = pd.read_csv(csv, engine="pyarrow", dtype_backend="pyarrow")
 df.dtypes.astype(str).to_dict()   # -> {'id': 'int64[pyarrow]', 'name': 'string[pyarrow]', 'score': 'double[pyarrow]'}
 ```
 
-Arrow types support missing values in every type, are memory-efficient for strings and allow zero-copy exchange with Polars, DuckDB and Spark (`DataFrame.from_arrow`, Arrow PyCapsule interface).
+كل نوع بيشيل NA عادي، والنصوص أصغر، والتبادل مع Polars و DuckDB من غير نسخ.
 
-## `eval` and `query` for big frames
+## 5. `eval` و `query`
 
 ```python
 import pandas as pd
@@ -116,14 +165,14 @@ bool(np.allclose(r1, r2))                  # -> True
 len(df.query("a > 0.5 and b < 0.5")) > 0   # -> True
 ```
 
-## Group-by tips
+## 6. groupby أسرع
 
-- Group on `category` columns with `observed=True` (only seen combinations).
-- Use built-in aggregations (`"sum"`, `"mean"`) instead of Python lambdas.
-- Use `transform("mean")` instead of `apply` for per-group features.
-- `sort=False` skips sorting group keys when order doesn't matter.
+- على `category` مع `observed=True`.
+- `"mean"` مش `lambda s: s.mean()`.
+- `transform` بدل `apply`.
+- `sort=False` لو الترتيب مش مهم.
 
-## Bigger-than-memory & faster engines
+## 7. لما pandas مايكفيش
 
 | Tool | When |
 |---|---|
@@ -135,7 +184,15 @@ len(df.query("a > 0.5 and b < 0.5")) > 0   # -> True
 | **Spark** (pandas API on Spark) | Cluster scale |
 | `engine="numba"` (rolling/groupby) | JIT-compiled custom functions |
 
-## Profiling
+```python
+# no-run
+import duckdb
+duckdb.sql("SELECT country, avg(spend) FROM 'data/*.parquet' GROUP BY 1").df()
+```
+
+سطر واحد، على ملفات أكبر من الـ RAM، ويرجعلك DataFrame.
+
+## 8. قيس
 
 ```python
 import pandas as pd
@@ -146,10 +203,30 @@ df.info(memory_usage="deep")      # memory per DataFrame
 # In Jupyter: %timeit df["x"].sum()   ·   %prun   ·   %memit (memory_profiler)
 ```
 
+<div class="mld-quiz" data-answer="1">
+<p class="q">السكريبت بياخد 10 دقايق. أول خطوة؟</p>
+<button>تكتبه Polars</button>
+<button>تعرف أنهي سطر بطيء (<code>%prun</code>)</button>
+<button>جهاز أكبر</button>
+<p class="why">غالباً سطر واحد فيه <code>apply</code> أو <code>iterrows</code> واخد 90% من الوقت.</p>
+</div>
+
+## Exercises
+
+??? question "1. سرّع: `for i, r in df.iterrows(): df.loc[i, 'c'] = r.a + r.b`."
+    `df["c"] = df["a"] + df["b"]`
+
+??? question "2. CSV حجمه 5 GB بيقع. محتاج 3 أعمدة، منهم city."
+    `pd.read_csv(f, usecols=["city", "x", "y"], dtype={"city": "category", "x": "float32"})`، وبعدين احفظه Parquet.
+
 ## Quick recap
 
-- [x] pandas 3 = Copy-on-Write: results act like copies, no `SettingWithCopyWarning`, chained assignment does nothing.
-- [x] Modify with a single `df.loc[...] = ...`.
-- [x] Vectorise; avoid `apply(axis=1)` and `iterrows`.
-- [x] Shrink memory with `category`, downcasting, `float32`, Arrow dtypes, `usecols`.
-- [x] `eval`/`query` for large expressions; DuckDB/Polars/Dask beyond memory.
+- [x] CoW: كل حاجة كأنها نسخة.
+- [x] مفيش `iterrows`.
+- [x] category و downcast.
+- [x] usecols / columns.
+- [x] DuckDB / Polars للكبير.
+
+## Resources
+
+- [Enhancing performance](https://pandas.pydata.org/docs/user_guide/enhancingperf.html) · [Copy-on-Write](https://pandas.pydata.org/docs/user_guide/copy_on_write.html)

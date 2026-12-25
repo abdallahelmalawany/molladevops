@@ -159,17 +159,17 @@ np.maximum(np.array([-2, 3]), 0)        # -> array([0, 3])   truly vectorised �
 <div class="mld-stepper" data-interval="3400">
 <svg viewBox="0 0 720 230" role="img" aria-label="Comparing shapes from the right">
 <marker id="m052" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
-<g data-only="1"><text class="vz-label vz-mono" x="60" y="60" text-anchor="start">A:   (3, 4)</text></g>
-<g data-only="1"><text class="vz-label vz-mono" x="60" y="90" text-anchor="start">B:   (   4)</text></g>
+<g data-only="1"><text class="vz-label vz-mono" x="60" y="60" text-anchor="start">A:   (3, 4)</text></g>
+<g data-only="1"><text class="vz-label vz-mono" x="60" y="90" text-anchor="start">B:   (   4)</text></g>
 <g data-only="1"><text class="vz-label" style="fill:var(--vz-accent)" x="330" y="60" text-anchor="start">4 = 4  ok</text></g>
 <g data-only="1"><text class="vz-label" style="fill:var(--vz-accent)" x="330" y="90" text-anchor="start">3 vs nothing = 1  ok</text></g>
 <g data-only="1"><text class="vz-label" x="60" y="150" text-anchor="start">result (3, 4)</text></g>
-<g data-only="2"><text class="vz-label vz-mono" x="60" y="60" text-anchor="start">A:   (3, 4)</text></g>
-<g data-only="2"><text class="vz-label vz-mono" x="60" y="90" text-anchor="start">B:   (   3)</text></g>
+<g data-only="2"><text class="vz-label vz-mono" x="60" y="60" text-anchor="start">A:   (3, 4)</text></g>
+<g data-only="2"><text class="vz-label vz-mono" x="60" y="90" text-anchor="start">B:   (   3)</text></g>
 <g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="330" y="75" text-anchor="start">4 vs 3: ERROR</text></g>
 <g data-only="2"><text class="vz-label" x="60" y="150" text-anchor="start">fix: B[:, None] makes it (3, 1)</text></g>
-<g data-only="3"><text class="vz-label vz-mono" x="60" y="60" text-anchor="start">A:   (3, 1)</text></g>
-<g data-only="3"><text class="vz-label vz-mono" x="60" y="90" text-anchor="start">B:   (1, 4)</text></g>
+<g data-only="3"><text class="vz-label vz-mono" x="60" y="60" text-anchor="start">A:   (3, 1)</text></g>
+<g data-only="3"><text class="vz-label vz-mono" x="60" y="90" text-anchor="start">B:   (1, 4)</text></g>
 <g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="330" y="60" text-anchor="start">1 vs 4: stretch</text></g>
 <g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="330" y="90" text-anchor="start">3 vs 1: stretch</text></g>
 <g data-only="3"><text class="vz-label" x="60" y="150" text-anchor="start">result (3, 4)</text></g>

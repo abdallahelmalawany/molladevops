@@ -6,55 +6,32 @@ tags:
 
 # pandas
 
-**pandas** is Python's library for **tabular data**: loading, cleaning, transforming, aggregating, joining and analysing data in labelled tables (`DataFrame`) and columns (`Series`). It sits on top of [NumPy](../numpy/index.md) (and optionally Apache Arrow) and feeds scikit-learn, plotting libraries and ML pipelines.
+الأداة اللي هتقضي فيها أغلب وقتك في أي شغل داتا أو ML. لو بتعرف Excel أو SQL، إنت عارف نصها أصلاً.
 
-!!! note "Version baseline"
-    Written for **pandas 3.1** (current line; pandas 3.0 was released Jan 2026). Every example on these pages was executed against pandas 3.1.1 with warnings treated as errors. Removed or deprecated APIs (`append`, `applymap`, `fillna(method=)`, `inplace=True`, frequency aliases like `"H"`/`"M"`…) appear only in :material-alert: *Removed / Deprecated* boxes — see [pandas 3 Migration](15-pandas3-migration.md).
+الشرح **مصري + English**، وفيه رسومات للجداول بتتحرك، و quizzes وتمارين. الكورس على **pandas 3.1**، و**كل مثال فيه `# ->` اتشغّل فعلاً واتأكدنا من نتيجته.** (أغلب اللي على النت لسه 1.x و 2.x.)
 
-Comments like `# -> 3` show the result of the line. Full tables are shown as comment blocks.
+## الدروس
 
-## Learning path
+| # | الدرس | فيه إيه |
+|---|---|---|
+| 01 | [Introduction](01-introduction.md) | DataFrame و Series و Index |
+| 02 | [Series & DataFrame](02-series-dataframe.md) | أول 4 أوامر مع أي داتا |
+| 03 | [Read & write](03-io.md) | CSV و Parquet و SQL |
+| 04 | [Select & filter](04-selection.md) | `loc` ضد `iloc` |
+| 05 | [Cleaning](05-cleaning.md) | ناقص ومكرر ونصوص |
+| 06 | [Transforming](06-transforming.md) | أعمدة جديدة و chains |
+| 07 | [GroupBy & pivot](07-groupby.md) | **أهم درس** |
+| 08 | [Merge & reshape](08-merge-reshape.md) | joins من غير مفاجآت |
+| 09 | [Time series](09-time-series.md) | resample و rolling |
+| 10 | [Performance](10-performance.md) | Copy-on-Write والسرعة |
+| 11 | [Visualisation](11-visualisation.md) | رسم وجداول |
+| 12 | [pandas for ML](12-pandas-for-ml.md) | features و leakage |
+| 13 | [Exercises](13-exercises.md) | 22 تمرين |
+| 14 | [Cheat sheet](14-cheatsheet.md) | "عايز أعمل كذا" + من SQL |
+| 15 | [pandas 3 migration](15-pandas3-migration.md) | كود قديم |
 
-```mermaid
-flowchart LR
-    A[Intro] --> B[Series & DataFrame]
-    B --> C[Reading & writing data]
-    C --> D[Selecting & filtering]
-    D --> E[Cleaning]
-    E --> F[Transforming]
-    F --> G[GroupBy & pivots]
-    G --> H[Merge & reshape]
-    H --> I[Time series]
-    I --> J[Performance & Copy-on-Write]
-    J --> K[Visualisation]
-    K --> L[pandas for ML]
-    L --> M[Exercises]
-```
+مستعجل؟ **02 ← 04 ← 05 ← 07 ← 08**. محتاج [NumPy](../numpy/index.md) الأول؟ الأساس بس (01 و 04 و 05).
 
-## Pages
+## Resources
 
-| # | Page | Level |
-|---|------|-------|
-| 1 | [Introduction & Setup](01-introduction.md) | Beginner |
-| 2 | [Series, DataFrame & dtypes](02-series-dataframe.md) | Beginner |
-| 3 | [Reading & Writing Data](03-io.md) | Beginner |
-| 4 | [Selecting & Filtering](04-selection.md) | Beginner → Intermediate |
-| 5 | [Cleaning Data](05-cleaning.md) | Intermediate |
-| 6 | [Transforming Data](06-transforming.md) | Intermediate |
-| 7 | [GroupBy, Aggregation & Pivot Tables](07-groupby.md) | Intermediate |
-| 8 | [Merging, Joining & Reshaping](08-merge-reshape.md) | Intermediate |
-| 9 | [Time Series](09-time-series.md) | Intermediate |
-| 10 | [Performance & Copy-on-Write](10-performance.md) | Advanced |
-| 11 | [Visualisation & Styling](11-visualisation.md) | Intermediate |
-| 12 | [pandas for Machine Learning](12-pandas-for-ml.md) | Applied |
-| 13 | [Exercises with Solutions](13-exercises.md) | Practice |
-| 14 | [Cheat Sheet](14-cheatsheet.md) | Quick review |
-| 15 | [pandas 3 Migration](15-pandas3-migration.md) | Reference |
-
-## Useful links
-
-- Official docs: <https://pandas.pydata.org/docs/>
-- 10 minutes to pandas: <https://pandas.pydata.org/docs/user_guide/10min.html>
-- User guide: <https://pandas.pydata.org/docs/user_guide/>
-- API reference: <https://pandas.pydata.org/docs/reference/>
-- Release notes: <https://pandas.pydata.org/docs/whatsnew/>
+- [pandas docs](https://pandas.pydata.org/docs/) · [User guide](https://pandas.pydata.org/docs/user_guide/) · [Kaggle: pandas](https://www.kaggle.com/learn/pandas)

@@ -243,24 +243,24 @@ nav:
   - pandas:
       - pandas/index.md
       - Basics:
-          - Introduction & Setup: pandas/01-introduction.md
-          - Series, DataFrame & dtypes: pandas/02-series-dataframe.md
-          - Reading & Writing Data: pandas/03-io.md
-          - Selecting & Filtering: pandas/04-selection.md
+          - "01 · Introduction": pandas/01-introduction.md
+          - "02 · Series & DataFrame": pandas/02-series-dataframe.md
+          - "03 · Reading & writing": pandas/03-io.md
+          - "04 · Selecting & filtering": pandas/04-selection.md
       - Wrangling:
-          - Cleaning Data: pandas/05-cleaning.md
-          - Transforming Data: pandas/06-transforming.md
-          - GroupBy & Pivot Tables: pandas/07-groupby.md
-          - Merging & Reshaping: pandas/08-merge-reshape.md
-          - Time Series: pandas/09-time-series.md
-      - Advanced & Applied:
-          - Performance & Copy-on-Write: pandas/10-performance.md
-          - Visualisation & Styling: pandas/11-visualisation.md
-          - pandas for Machine Learning: pandas/12-pandas-for-ml.md
-      - Practice & Reference:
-          - Exercises with Solutions: pandas/13-exercises.md
-          - Cheat Sheet: pandas/14-cheatsheet.md
-          - pandas 3 Migration: pandas/15-pandas3-migration.md
+          - "05 · Cleaning": pandas/05-cleaning.md
+          - "06 · Transforming": pandas/06-transforming.md
+          - "07 · GroupBy & pivot": pandas/07-groupby.md
+          - "08 · Merge & reshape": pandas/08-merge-reshape.md
+          - "09 · Time series": pandas/09-time-series.md
+      - Applied:
+          - "10 · Performance": pandas/10-performance.md
+          - "11 · Plots & styling": pandas/11-visualisation.md
+          - "12 · pandas for ML": pandas/12-pandas-for-ml.md
+      - Practice:
+          - "13 · Exercises": pandas/13-exercises.md
+          - "14 · Cheat sheet": pandas/14-cheatsheet.md
+          - "15 · pandas 3 migration": pandas/15-pandas3-migration.md
   - ML:
       - ml-course/index.md
       - Module 1 · Introduction:

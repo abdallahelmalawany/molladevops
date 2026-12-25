@@ -25,7 +25,7 @@ tags:
 <g data-step="2" class="keep"><rect class="vz-box vz-shell" x="420" y="75" width="90" height="36" rx="3"/><text class="vz-label" x="465" y="98" text-anchor="middle">int 3</text></g>
 <g data-step="2" class="keep"><rect class="vz-box vz-shell" x="300" y="100" width="90" height="36" rx="3"/><text class="vz-label" x="345" y="123" text-anchor="middle">int 4</text></g>
 <g data-step="2" class="keep"><polyline class="vz-arrow" points="60,79 60,110 285,110 297,45" marker-end="url(#m011)"/></g>
-<g data-step="2" class="keep"><polyline class="vz-arrow" points="200,62 417,92" marker-end="url(#m011)"/></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="226,66 417,92" marker-end="url(#m011)"/></g>
 <g data-step="3" class="keep"><rect class="vz-box vz-app" x="30" y="190" width="46" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="53" y="212" text-anchor="middle">1</text><rect class="vz-box vz-app" x="79" y="190" width="46" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="102" y="212" text-anchor="middle">2</text><rect class="vz-box vz-app" x="128" y="190" width="46" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="151" y="212" text-anchor="middle">3</text><rect class="vz-box vz-app" x="177" y="190" width="46" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="200" y="212" text-anchor="middle">4</text></g>
 <g data-step="3" class="keep"><text class="vz-label" style="fill:var(--vz-accent)" x="260" y="212" text-anchor="start">values side by side, one type</text></g>
 <g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="262" text-anchor="middle">one CPU instruction handles several values at once</text></g>

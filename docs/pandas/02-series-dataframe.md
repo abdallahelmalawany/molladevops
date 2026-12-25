@@ -6,9 +6,13 @@ tags:
 
 # Series, DataFrame & dtypes
 
-## Series
+!!! abstract "الدرس ده في 30 ثانية"
+    - أول 4 أوامر مع أي داتا: **`shape` · `info()` · `describe()` · `isna().sum()`**.
+    - الحساب بين حاجتين بيمشي على **الـ label مش الترتيب**. مفيش مقابل = NaN.
+    - عمود أرقام طلع `str`؟ فيه نص مستخبي. `pd.to_numeric(..., errors="coerce")`.
+    - اكتب `df["col"]` مش `df.col`.
 
-A **Series** is a 1-D labelled array: values + an **index** + a dtype + an optional name.
+## 1. Series
 
 ```python
 import pandas as pd
@@ -26,9 +30,27 @@ pd.Series(5, index=["a", "b"]).tolist()           # -> [5, 5]   scalar broadcast
 pd.Series(np.arange(3), index=list("xyz")).to_dict()   # -> {'x': 0, 'y': 1, 'z': 2}
 ```
 
-### Label alignment
+### المحاذاة بالأسماء
 
-Arithmetic aligns on **index labels**, not positions — missing matches become `NaN`.
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 250" role="img" aria-label="Series align on labels, not positions">
+<marker id="m021" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><text class="vz-sub" x="90" y="40" text-anchor="middle">a</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="40" y="55" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="65" y="77" text-anchor="middle">x</text><rect class="vz-box vz-app" x="93" y="55" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="118" y="77" text-anchor="middle">1</text><rect class="vz-box vz-app" x="40" y="92" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="65" y="114" text-anchor="middle">y</text><rect class="vz-box vz-app" x="93" y="92" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="118" y="114" text-anchor="middle">2</text><rect class="vz-box vz-app" x="40" y="129" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="65" y="151" text-anchor="middle">z</text><rect class="vz-box vz-app" x="93" y="129" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="118" y="151" text-anchor="middle">3</text></g>
+<g data-step="1" class="keep"><text class="vz-sub" x="260" y="40" text-anchor="middle">b</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="210" y="55" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="235" y="77" text-anchor="middle">y</text><rect class="vz-box vz-shell" x="263" y="55" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="288" y="77" text-anchor="middle">10</text><rect class="vz-box vz-shell" x="210" y="92" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="235" y="114" text-anchor="middle">z</text><rect class="vz-box vz-shell" x="263" y="92" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="288" y="114" text-anchor="middle">20</text><rect class="vz-box vz-shell" x="210" y="129" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="235" y="151" text-anchor="middle">w</text><rect class="vz-box vz-shell" x="263" y="129" width="50" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="288" y="151" text-anchor="middle">30</text></g>
+<g data-step="2" class="keep"><text class="vz-sub" x="520" y="40" text-anchor="middle">a + b</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-kernel" x="450" y="55" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="485" y="77" text-anchor="middle">w</text><rect class="vz-box vz-kernel" x="523" y="55" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="558" y="77" text-anchor="middle">NaN</text><rect class="vz-box vz-kernel" x="450" y="92" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="485" y="114" text-anchor="middle">x</text><rect class="vz-box vz-kernel" x="523" y="92" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="558" y="114" text-anchor="middle">NaN</text></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="250" y="215" text-anchor="middle">w and x exist on one side only</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="450" y="129" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="485" y="151" text-anchor="middle">y</text><rect class="vz-box vz-app" x="523" y="129" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="558" y="151" text-anchor="middle">12</text><rect class="vz-box vz-app" x="450" y="166" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="485" y="188" text-anchor="middle">z</text><rect class="vz-box vz-app" x="523" y="166" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="558" y="188" text-anchor="middle">23</text></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="250" y="215" text-anchor="middle">y: 2 + 10,  z: 3 + 20</text></g>
+</svg>
+<ol class="mld-captions">
+<li><code>a</code> فيها x y z، و <code>b</code> فيها y z w.</li>
+<li>w و x موجودين في ناحية واحدة ← <b>NaN</b>.</li>
+<li>y مع y، و z مع z. الترتيب مالوش علاقة.</li>
+</ol>
+</div>
 
 ```python
 import pandas as pd
@@ -39,9 +61,9 @@ b = pd.Series([10, 20, 30], index=["y", "z", "w"])
 a.add(b, fill_value=0).to_dict()   # -> {'w': 30.0, 'x': 1.0, 'y': 12.0, 'z': 23.0}
 ```
 
-## DataFrame
+ده بيحميك (مابتجمعش مرتب أحمد على منى)، بس بيفاجئك بـ NaN لو الـ index مختلف.
 
-A **DataFrame** is a 2-D table: an ordered collection of columns (Series) sharing one row index.
+## 2. DataFrame
 
 ```python
 import pandas as pd
@@ -67,7 +89,7 @@ pd.DataFrame(arr, columns=["a", "b"], index=["r1", "r2", "r3"]).loc["r2", "b"]  
 pd.DataFrame([[1, "x"], [2, "y"]], columns=["n", "c"]).columns.tolist()   # -> ['n', 'c']
 ```
 
-## Inspecting a DataFrame
+## 3. اتعرف على الداتا
 
 ```python
 import pandas as pd
@@ -97,7 +119,15 @@ df.isna().sum().to_dict()   # -> {'name': 0, 'age': 0, 'salary': 1, 'team': 0}
 df.memory_usage(deep=True).sum() > 0   # -> np.True_
 ```
 
-## dtypes
+<div class="mld-quiz" data-answer="1">
+<p class="q"><code>df.info()</code> بتقول: 1000 entries، و <code>age 812 non-null</code>. يعني؟</p>
+<button>812 صف في الجدول</button>
+<button>188 قيمة age ناقصة</button>
+<button>age فيه 812 قيمة مختلفة</button>
+<p class="why">1000 − 812. ده أسرع طريق تشوف الناقص.</p>
+</div>
+
+## 4. الـ dtypes
 
 | Kind | dtype | Notes |
 |---|---|---|
@@ -125,7 +155,10 @@ pd.Series(["low", "high", "low"], dtype="category").cat.categories.tolist()   # 
 pd.to_datetime(pd.Series(["2026-01-01"])).dtype # -> dtype('<M8[us]')
 ```
 
-### Converting types
+!!! warning "integers بقت كسور فجأة؟"
+    `int64` مابيشيلش NaN. قيمة واحدة ناقصة ← العمود كله `float64`. الـ IDs بقت `101.0`؟ استخدم **`Int64`** (I كبيرة).
+
+### التحويل
 
 ```python
 import pandas as pd
@@ -143,9 +176,9 @@ str(df2["qty"].dtype)             # -> 'Int64'
 df.astype({"price": "float32"}).dtypes["price"]   # -> dtype('float32')
 ```
 
-Helpers: `pd.to_numeric`, `pd.to_datetime`, `pd.to_timedelta`, `Series.astype`, `DataFrame.convert_dtypes`, `pd.api.types.is_numeric_dtype`.
+`errors="coerce"`: اللي مش رقم يبقى NaN بدل ما الكود يقع. وبعدها **عدّ** كام واحد بقى NaN.
 
-## Index basics
+## 5. الـ index
 
 ```python
 import pandas as pd
@@ -160,9 +193,9 @@ df_i.index.is_unique                  # -> True
 df.set_index("id").sort_index(ascending=False).index.tolist()   # -> [103, 102, 101]
 ```
 
-Indexes can be: `RangeIndex` (default), integer/labels, `DatetimeIndex`, `CategoricalIndex`, or a `MultiIndex` (several levels — see [GroupBy](07-groupby.md#multiindex-results)).
+الـ index زي الـ primary key. وممكن يبقى كذا مستوى ([MultiIndex](07-groupby.md#multiindex-results)).
 
-## Columns as attributes
+## 6. `df["col"]` ولا `df.col`؟
 
 ```python
 import pandas as pd
@@ -172,12 +205,34 @@ df.age.tolist()                 # -> [25, 32]   attribute access works for simpl
 df["first name"].tolist()       # -> ['Ana', 'Ben']   ...but brackets always work
 ```
 
-Prefer `df["col"]`: attribute access fails for names with spaces, names that clash with methods (`count`, `index`, `size`) and when creating new columns.
+`df.count` أو `df.size`؟ هتجيب الـ method مش العمود. الأقواس دايماً آمنة.
+
+<div class="mld-quiz" data-answer="1">
+<p class="q"><code>df.new = 5</code> زوّدت عمود اسمه new؟</p>
+<button>أيوه</button>
+<button>لأ، ده attribute على الـ object</button>
+<p class="why">أعمدة جديدة لازم <code>df["new"] = 5</code>.</p>
+</div>
+
+## Exercises
+
+??? question "1. عمود price فيه '1,200' و 'free'. خليه أرقام."
+    ```python
+    import pandas as pd
+    s = pd.Series(["1,200", "free", "50"])
+    pd.to_numeric(s.str.replace(",", ""), errors="coerce").tolist()   # -> [1200.0, nan, 50.0]
+    ```
+
+??? question "2. إيه أكتر 3 مدن متكررة ونسبتهم؟"
+    `df["city"].value_counts(normalize=True).head(3)`
 
 ## Quick recap
 
-- [x] `Series` = values + index + dtype; arithmetic **aligns on labels**.
-- [x] Build DataFrames from dicts of columns, lists of records, or arrays.
-- [x] Inspect with `shape`, `info()`, `describe()`, `head()`, `dtypes`, `value_counts()`, `isna().sum()`.
-- [x] Default text dtype is `str`; use nullable `Int64`/`boolean`, `category`, `datetime64[us]`.
-- [x] `set_index` / `reset_index`; prefer `df["col"]` over `df.col`.
+- [x] الحساب بالـ labels.
+- [x] shape, info, describe, isna().sum(), value_counts.
+- [x] `str` · `Int64` · `category` · `datetime64[us]`.
+- [x] `df["col"]` دايماً.
+
+## Resources
+
+- [Intro to data structures](https://pandas.pydata.org/docs/user_guide/dsintro.html) · [dtypes](https://pandas.pydata.org/docs/user_guide/basics.html#dtypes)
