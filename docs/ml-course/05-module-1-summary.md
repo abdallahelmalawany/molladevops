@@ -9,85 +9,130 @@ tags:
 
 <span class="exam-tag">Lesson 1.10</span>
 
-Video: lesson 1.10 in the [ML Zoomcamp playlist](https://www.youtube.com/playlist?list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR).
+!!! abstract "الموديول كله في 5 أسطر"
+    - Model = patterns من داتا: features ← توقع.
+    - `g(X) ≈ y`، ونوع الـ target بيحدد المشكلة.
+    - CRISP-DM لفة، وأولها هدف بيتقاس.
+    - train يتعلم، validation تختار، test مرة.
+    - التوقع = `w0 + X @ w`.
 
-Module 1 gave you the **vocabulary, the process and the tools**. Module 2 starts using all of them on a real project (car price prediction). Use this page as a one-screen revision sheet before moving on.
+## صفحة واحدة للمراجعة
 
-## Module 1 on one page
-
-| Lesson | Key idea | One-liner to remember | Page |
+| الدرس | الفكرة | افتكر | |
 |---|---|---|---|
-| 1.1 | What ML is | A model is **patterns learned from data**: features → prediction | [link](01-ml-vs-rules-supervised.md#1-what-is-machine-learning) |
-| 1.2 | ML vs rules | Rules break when the world changes; ML **retrains on new data** | [link](01-ml-vs-rules-supervised.md#2-rule-based-systems) |
-| 1.3 | Supervised learning | **`g(X) ≈ y`**; target type → regression / classification / ranking | [link](01-ml-vs-rules-supervised.md#4-supervised-learning) |
-| 1.4 | CRISP-DM | Business → data understanding → preparation → modeling → evaluation → deployment, **iterate** | [link](02-crisp-dm-model-selection.md#2-crisp-dm-the-six-steps) |
-| 1.5 | Model selection | **Train / validation / test**; choose on validation, confirm once on test | [link](02-crisp-dm-model-selection.md#3-the-model-selection-process) |
-| 1.6 | Environment | One isolated env per project, **pinned versions** | [link](03-environment-numpy-linear-algebra.md#1-setting-up-the-environment-16) |
-| 1.7 | NumPy | `X.shape == (n, d)`; vectorised maths, boolean filters, `axis=0` | [link](03-environment-numpy-linear-algebra.md#2-numpy-for-ml-17) |
-| 1.8 | Linear algebra | Prediction = **dot product**; all predictions = **`X @ w`** | [link](03-environment-numpy-linear-algebra.md#3-linear-algebra-refresher-18) |
-| 1.9 | pandas | Load → normalise → inspect → `X`, `y` as NumPy arrays | [link](04-pandas-car-price.md) |
+| 1.1 | ML إيه | أمثلة بدل قواعد | [راجع](01-ml-vs-rules-supervised.md#what-is-ml) |
+| 1.2 | ML ضد rules | الدنيا بتتغير ← retrain | [راجع](01-ml-vs-rules-supervised.md#rules) |
+| 1.3 | Supervised | regression / classification / ranking | [راجع](01-ml-vs-rules-supervised.md#supervised) |
+| 1.4 | CRISP-DM | 6 خطوات ولفة | [راجع](02-crisp-dm-model-selection.md#crisp-dm) |
+| 1.5 | Model selection | train / val / test | [راجع](02-crisp-dm-model-selection.md#model-selection) |
+| 1.6 | Environment | versions مثبتة | [راجع](03-environment-numpy-linear-algebra.md#environment) |
+| 1.7 | NumPy | `X.shape == (n, d)` | [راجع](03-environment-numpy-linear-algebra.md#numpy) |
+| 1.8 | Linear algebra | `X @ w` | [راجع](03-environment-numpy-linear-algebra.md#3-linear-algebra-refresher-18) |
+| 1.9 | pandas | نضّف ← افهم ← X, y | [راجع](04-pandas-car-price.md) |
 
-## The ML workflow you now know
+<div class="mld-stepper" data-interval="2600">
+<svg viewBox="0 0 720 250" role="img" aria-label="The whole workflow">
+<marker id="m051" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-kernel" x="20" y="60" width="100" height="70" rx="3"/><text class="vz-label" x="70" y="91.5" text-anchor="middle">goal</text><text class="vz-sub" x="70" y="109.5" text-anchor="middle">measurable</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="145" y="60" width="100" height="70" rx="3"/><text class="vz-label" x="195" y="91.5" text-anchor="middle">data</text><text class="vz-sub" x="195" y="109.5" text-anchor="middle">pandas</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="120,95 142,95" marker-end="url(#m051)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="270" y="60" width="100" height="70" rx="3"/><text class="vz-label" x="320" y="91.5" text-anchor="middle">X, y</text><text class="vz-sub" x="320" y="109.5" text-anchor="middle">NumPy</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="245,95 267,95" marker-end="url(#m051)"/></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-hw" x="395" y="60" width="100" height="70" rx="3"/><text class="vz-label" x="445" y="91.5" text-anchor="middle">split</text><text class="vz-sub" x="445" y="109.5" text-anchor="middle">60/20/20</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="370,95 392,95" marker-end="url(#m051)"/></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-app" x="520" y="60" width="80" height="70" rx="3"/><text class="vz-label" x="560" y="100" text-anchor="middle">train</text></g>
+<g data-step="5" class="keep"><polyline class="vz-arrow" points="495,95 517,95" marker-end="url(#m051)"/></g>
+<g data-step="6" class="keep"><rect class="vz-box vz-app" x="625" y="60" width="80" height="70" rx="3"/><text class="vz-label" x="665" y="100" text-anchor="middle">deploy</text></g>
+<g data-step="6" class="keep"><polyline class="vz-arrow" points="600,95 622,95" marker-end="url(#m051)"/></g>
+<g data-only="7"><polyline class="vz-arrow-accent vz-dash" points="665,130 665,190 195,190 195,133" marker-end="url(#m051)"/></g>
+<g data-only="7"><text class="vz-label" style="fill:var(--vz-accent)" x="430" y="220" text-anchor="middle">new data: go again</text></g>
+</svg>
+<ol class="mld-captions">
+<li>هدف بيتقاس.</li>
+<li>داتا نضيفة.</li>
+<li>X و y.</li>
+<li>قسّم.</li>
+<li>درّب، اختار على validation، اتأكد على test.</li>
+<li>انشر وراقب.</li>
+<li>داتا جديدة ← لفة جديدة. ده الـ MLOps.</li>
+</ol>
+</div>
 
-```mermaid
-flowchart LR
-    P["Business problem<br/>+ measurable goal"] --> D["Data<br/>pandas: load, clean"]
-    D --> F["Features X, target y<br/>NumPy arrays"]
-    F --> S["Split<br/>train / val / test"]
-    S --> M["Train models<br/>g(X) ≈ y"]
-    M --> V["Select on validation<br/>check on test"]
-    V --> R["Deploy & monitor<br/>(MLOps)"]
-    R -. new data .-> D
-```
+## اختبر نفسك
 
-## Self-check
+<div class="mld-quiz" data-answer="1">
+<p class="q">بنك عايز يعرف العملية نصب ولا لأ، وعنده عمليات قديمة معروف نتيجتها.</p>
+<button>Unsupervised</button>
+<button>Supervised، binary classification</button>
+<button>Regression</button>
+<p class="why"></p>
+</div>
 
-Answer without looking back. If you miss more than two, revisit the linked page.
+<div class="mld-quiz" data-answer="0">
+<p class="q">عدد الـ pods الساعة الجاية؟</p>
+<button>Regression</button>
+<button>Multiclass</button>
+<button>Ranking</button>
+<p class="why"></p>
+</div>
 
-??? question "1. A bank wants to predict whether a transaction is fraud. Supervised or not? Which type?"
-    Supervised (past transactions are labelled fraud / legit) → **binary classification**.
+<div class="mld-quiz" data-answer="1">
+<p class="q">أنهي خطوة في CRISP-DM بتقرر المشروع نجح، وعلى أساس إيه؟</p>
+<button>Modeling، على الـ accuracy</button>
+<button>Evaluation، على هدف الـ business</button>
+<button>Deployment، على الـ uptime</button>
+<p class="why"></p>
+</div>
 
-??? question "2. Predicting the number of pods needed next hour — which type?"
-    **Regression** — the target is a number.
+<div class="mld-quiz" data-answer="1">
+<p class="q">ليه محتاج test مع وجود validation؟</p>
+<button>علشان داتا أكتر</button>
+<button>لأنك اخترت الكسبان بالـ validation، وممكن يكون محظوظ</button>
+<button>علشان الـ training أسرع</button>
+<p class="why"></p>
+</div>
 
-??? question "3. What are features and target in the car-price problem?"
-    Features: make, model, year, engine HP, cylinders, transmission, size, style, MPG, popularity… Target: **MSRP** (price).
+<div class="mld-quiz" data-answer="1">
+<p class="q"><code>X</code> شكلها (500, 3) و <code>w</code> شكلها (3,). <code>X @ w</code>؟</p>
+<button>(3,)</button>
+<button>(500,)</button>
+<button>error</button>
+<p class="why"></p>
+</div>
 
-??? question "4. Give two signs a problem should stay rule-based."
-    The logic is simple and stable; no labelled data exists yet; behaviour must be fully explainable or guaranteed (compliance).
+<div class="mld-quiz" data-answer="1">
+<p class="q">[1, 0, 2] · [3, 5, 4]؟</p>
+<button>12</button>
+<button>11</button>
+<button>60</button>
+<p class="why">3 + 0 + 8.</p>
+</div>
 
-??? question "5. Which CRISP-DM step decides whether the project worked, and against what?"
-    **Evaluation** — against the measurable **business goal** from step 1, not just model accuracy.
+<div class="mld-quiz" data-answer="1">
+<p class="q">الأعمدة النصية في pandas 3؟</p>
+<button><code>df.dtypes == "object"</code></button>
+<button><code>df.select_dtypes("str")</code></button>
+<button><code>df.text</code></button>
+<p class="why"></p>
+</div>
 
-??? question "6. Why keep a test set if you already have a validation set?"
-    Comparing many models on validation can pick a lucky winner (**multiple comparisons**); the untouched test set gives an honest final estimate.
+<div class="mld-quiz" data-answer="0">
+<p class="q">امتى تفضل على <code>if</code>؟</p>
+<button>المنطق بسيط وثابت، أو لازم يتفسر 100%</button>
+<button>الداتا كتير</button>
+<button>المشكلة بتتغير كل أسبوع</button>
+<p class="why"></p>
+</div>
 
-??? question "7. `X` is (500, 3) and `w` is (3,). What is `X @ w`?"
-    A vector of shape **(500,)** — one prediction per row.
+8 من 8؟ كمّل. أقل من 6؟ ارجع للصفحة من الجدول فوق.
 
-??? question "8. Compute [1, 0, 2] · [3, 5, 4]."
-    1·3 + 0·5 + 2·4 = **11**.
+## Homework الكورس
 
-??? question "9. How do you find text columns in a pandas 3 DataFrame?"
-    `df.select_dtypes("str")` (not `dtype == object`).
-
-??? question "10. Why should library versions be pinned in an ML project?"
-    So notebooks, CI, training jobs and the serving container produce the same results and can load the same saved model.
-
-## Course homework
-
-Each cohort of ML Zoomcamp has its own **homework** for module 1 (a short NumPy/pandas quiz on a dataset). Do it — it is the best test of this module:
-
-- Homework and the cohort folder: [ML Zoomcamp repository → cohorts](https://github.com/DataTalksClub/machine-learning-zoomcamp/tree/master/cohorts)
-- Course page and FAQ: [datatalks.club/courses/ml-zoomcamp](https://datatalks.club/courses/ml-zoomcamp/) · [FAQ](https://datatalks.club/faq/machine-learning-zoomcamp.html)
+كل دفعة ليها homework (أسئلة NumPy و pandas). اعمله، أحسن اختبار: [cohorts](https://github.com/DataTalksClub/machine-learning-zoomcamp/tree/master/cohorts) · [صفحة الكورس](https://datatalks.club/courses/ml-zoomcamp/) · [FAQ](https://datatalks.club/faq/machine-learning-zoomcamp.html).
 
 !!! tip "Learning in public"
-    The course encourages posting what you learned (LinkedIn, a blog). This site counts — sharing a lesson page with a short takeaway is a good habit, and it builds an MLOps portfolio.
+    اكتب post صغير عن اللي اتعلمته. الموقع ده نفسه portfolio.
 
 ## Resources
 
-- ML Zoomcamp — [Module 1 notes](https://github.com/DataTalksClub/machine-learning-zoomcamp/tree/master/01-intro)
-- Alexey Grigorev, [*Machine Learning Bookcamp*](https://www.manning.com/books/machine-learning-bookcamp), chapter 1 summary
-- Google — [Machine Learning Glossary: ML Fundamentals](https://developers.google.com/machine-learning/glossary/fundamentals) — check you know every term in it
-
-Previous: [1.9 pandas & Car-Price Practice](04-pandas-car-price.md) · Next: [2.1 – 2.3 Car-Price Project, Data Preparation & EDA](06-car-price-project-eda.md)
+- [Module 1 notes](https://github.com/DataTalksClub/machine-learning-zoomcamp/tree/master/01-intro) · [Google ML Glossary](https://developers.google.com/machine-learning/glossary/fundamentals) (تعرف كل كلمة فيه؟)

@@ -6,25 +6,22 @@ tags:
   - Hands-on labs
 ---
 
-# pandas for ML: Practice on the Car-Price Dataset
+# pandas: Car-Price Practice
 
 <span class="exam-tag">Lesson 1.9</span>
 
-| Lesson | Topic | What you should get from it |
-|---|---|---|
-| 1.9 | Introduction to pandas | DataFrames, Series, filtering, string operations, missing values, grouping, getting NumPy arrays out |
-| Practice | Car-price CSV | Load, clean and explore the real dataset used in the next module (car price prediction) |
+!!! abstract "الدرس ده في 30 ثانية"
+    - الجزء 1: أساس pandas على جدول 5 صفوف.
+    - الجزء 2: داتا حقيقية، **11,914 عربية**. نفس داتا الموديول الجاي.
+    - نضّف الأسماء والنصوص ← دوّر على الناقص ← بص على الـ target.
+    - الأسعار ليها **ذيل طويل** ← استخدم `log1p`.
+    - الجزء 3: 8 تمارين.
 
-Video: lesson 1.9 in the [ML Zoomcamp playlist](https://www.youtube.com/playlist?list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR).
+## الجزء 1: الأساس
 
-!!! tip "How to study this page"
-    Part 1 is the pandas you need, on a tiny table. Part 2 runs the same ideas on the **real car-price CSV** (≈ 12,000 cars) — this is exactly the data-preparation step of [CRISP-DM](02-crisp-dm-model-selection.md#step-3-data-preparation) for the next module. Part 3 is exercises with hidden solutions: try them before you peek. Full reference: this site's [pandas section](../pandas/index.md).
+لو خلصت [كورس pandas](../pandas/index.md)، عدّي على [الجزء 2](#part-2).
 
-## Part 1 — pandas essentials (1.9)
-
-**pandas** is the tool for **tabular** data: rows and named columns of different types (text, numbers, dates). NumPy is great for numeric matrices; pandas adds column names, mixed types, missing values and SQL-like operations. In ML you load and clean with pandas, then hand NumPy arrays to scikit-learn.
-
-### DataFrame and Series
+### DataFrame و Series
 
 ```python
 import pandas as pd
@@ -46,9 +43,7 @@ type(df["Make"]).__name__   # -> 'Series'  one column = a Series
 df[["Make", "MSRP"]].shape  # -> (5, 2)    list of columns → DataFrame
 ```
 
-A **DataFrame** is a table; each column is a **Series** (a 1-D array with a name and an index). The **index** is the row label — `0…4` by default.
-
-### Adding, changing and deleting columns
+### أعمدة
 
 ```python
 import pandas as pd
@@ -60,7 +55,7 @@ df = df.drop(columns=["price_k"])              # remove it (returns a new DataFr
 df.columns.tolist()                            # -> ['Make', 'MSRP']
 ```
 
-### Selecting rows
+### صفوف
 
 ```python
 import pandas as pd
@@ -72,9 +67,9 @@ df.iloc[0]["Year"]            # -> np.int64(1991)   by position
 df.reset_index(drop=True).index.tolist()   # -> [0, 1, 2]   back to a 0..n-1 index
 ```
 
-`loc` uses **labels**, `iloc` uses **positions**. After filtering or shuffling, the index has gaps — `reset_index(drop=True)` renumbers it (you will do this when splitting data in the next module).
+بعد الفلترة أو اللخبطة الـ index بيبقى فيه فراغات. `reset_index(drop=True)`.
 
-### Element-wise operations and filtering
+### فلترة
 
 ```python
 import pandas as pd
@@ -89,11 +84,7 @@ df[df["Year"] >= 2015]["Make"].tolist()                        # -> ['Hyundai', 
 df[(df["Make"] == "Nissan") & (df["Year"] >= 2015)].shape[0]   # -> 1    & = and, | = or
 ```
 
-Same idea as NumPy boolean filtering — wrap each condition in parentheses.
-
-### String operations
-
-Real data has inconsistent text (`"Sedan"` vs `"sedan"`, spaces in names). The `.str` accessor applies string methods to a whole column:
+### نصوص
 
 ```python
 import pandas as pd
@@ -104,7 +95,7 @@ s.str.lower().str.replace(" ", "_").tolist()    # -> ['sedan', 'sedan', '4dr_suv
 s.str.lower().nunique()                         # -> 2    "Sedan" and "sedan" are now the same
 ```
 
-### Summarising
+### ملخص و ناقص و groupby
 
 ```python
 import pandas as pd
@@ -118,8 +109,6 @@ df["Make"].value_counts().to_dict()    # -> {'Nissan': 2, 'Hyundai': 1, 'Lotus':
 df.describe().loc["max", "MSRP"]       # -> np.float64(54990.0)
 ```
 
-### Missing values
-
 ```python
 import pandas as pd
 
@@ -128,10 +117,6 @@ df.isna().sum().to_dict()                       # -> {'Engine HP': 1, 'Doors': 1
 df["Engine HP"].fillna(0).tolist()              # -> [138.0, 0.0, 218.0]
 df.dropna().shape[0]                            # -> 1    only one row has no missing values
 ```
-
-### Grouping
-
-SQL `GROUP BY` in pandas:
 
 ```python
 import pandas as pd
@@ -144,9 +129,7 @@ df.groupby("Transmission")["MSRP"].mean().to_dict()   # -> {'AUTOMATIC': 30800.0
 df.groupby("Transmission")["MSRP"].agg(["min", "max"]).loc["MANUAL"].tolist()   # -> [2000, 54990]
 ```
 
-### Getting NumPy arrays out
-
-scikit-learn wants NumPy arrays (it also accepts DataFrames, but you should know the conversion):
+### لـ NumPy
 
 ```python
 import pandas as pd
@@ -158,13 +141,45 @@ X.shape, y.shape                 # -> ((2, 2), (2,))   2-D features, 1-D target
 df.to_dict(orient="records")[0]  # -> {'Year': 1991, 'Engine HP': 138, 'MSRP': 2000}
 ```
 
-`to_dict(orient="records")` (a list of dicts, one per row) is the format you will feed to `DictVectorizer` and to a model-serving API later in the course.
+`to_dict(orient="records")` هتقابلك تاني مع `DictVectorizer` ومع الـ API.
 
-## Part 2 — Practice on the car-price CSV
+<div class="mld-quiz" data-answer="1">
+<p class="q"><code>Sedan</code> و <code>sedan</code> و <code>sedan </code> في عمود واحد. <code>nunique()</code>؟</p>
+<button>1</button>
+<button>3</button>
+<button>2</button>
+<p class="why">pandas شايفهم 3 حاجات. <code>.str.lower().str.strip()</code> الأول.</p>
+</div>
 
-The dataset (originally from Kaggle, *Car Features and MSRP*) has **11,914 cars** with make, model, year, engine, transmission, size, style, fuel economy, popularity and the target: **MSRP** (manufacturer's suggested retail price, in USD).
+## الجزء 2: الداتا الحقيقية {#part-2}
 
-### Load
+الهدف نتوقع **MSRP** (السعر).
+
+<div class="mld-stepper" data-interval="2600">
+<svg viewBox="0 0 720 220" role="img" aria-label="From the CSV to X and y">
+<marker id="m041" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="20" y="70" width="110" height="70" rx="3"/><text class="vz-label" x="75" y="101.5" text-anchor="middle">data.csv</text><text class="vz-sub" x="75" y="119.5" text-anchor="middle">11,914 cars</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="165" y="70" width="110" height="70" rx="3"/><text class="vz-label" x="220" y="101.5" text-anchor="middle">names</text><text class="vz-sub" x="220" y="119.5" text-anchor="middle">engine_hp</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="130,105 162,105" marker-end="url(#m041)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="310" y="70" width="110" height="70" rx="3"/><text class="vz-label" x="365" y="101.5" text-anchor="middle">missing</text><text class="vz-sub" x="365" y="119.5" text-anchor="middle">find them</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="275,105 307,105" marker-end="url(#m041)"/></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-kernel" x="455" y="70" width="110" height="70" rx="3"/><text class="vz-label" x="510" y="101.5" text-anchor="middle">target</text><text class="vz-sub" x="510" y="119.5" text-anchor="middle">log1p</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="420,105 452,105" marker-end="url(#m041)"/></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-app" x="600" y="45" width="100" height="50" rx="3"/><text class="vz-label" x="650" y="75" text-anchor="middle">X</text></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-app" x="600" y="120" width="100" height="50" rx="3"/><text class="vz-label" x="650" y="150" text-anchor="middle">y</text></g>
+<g data-step="5" class="keep"><polyline class="vz-arrow" points="565,95 597,75" marker-end="url(#m041)"/></g>
+<g data-step="5" class="keep"><polyline class="vz-arrow" points="565,115 597,140" marker-end="url(#m041)"/></g>
+</svg>
+<ol class="mld-captions">
+<li>حمّل.</li>
+<li>وحّد الأسماء والنصوص.</li>
+<li>شوف الناقص فين.</li>
+<li>افهم الـ target.</li>
+<li>وسلّم X و y.</li>
+</ol>
+</div>
+
+### حمّل
 
 ```python
 import pandas as pd
@@ -176,12 +191,11 @@ df.shape                # -> (11914, 16)
 df.columns[:5].tolist() # -> ['Make', 'Model', 'Year', 'Engine Fuel Type', 'Engine HP']
 ```
 
-!!! note "Download once, then read locally"
-    `read_csv` can read straight from a URL, but in a real project download the file once (`wget <URL>` or `curl -O <URL>`) and keep it next to your notebook — faster, works offline, and the input data is fixed for reproducibility.
+في الشغل حمّل الملف **مرة** (`wget`) واقراه محلي. لو الأصل اتغير، نتايجك هتتغير وإنت مش عارف.
 
-### Step 1 — Normalise column names and text
+### 1. الأسماء والنصوص
 
-Column names have spaces and mixed case (`"Engine HP"`, `"city mpg"`), and text values are inconsistent. The course cleans both the same way: **lowercase, spaces → underscores**.
+كله lowercase، والمسافات `_`:
 
 ```python
 import pandas as pd
@@ -201,10 +215,10 @@ for col in strings:
 df.loc[0, ["make", "model", "transmission_type"]].tolist()   # -> ['bmw', '1_series_m', 'manual']
 ```
 
-!!! info "pandas 3 vs the course videos"
-    The videos (recorded on pandas 1.x / 2.x) find text columns with `df.dtypes == 'object'`. In **pandas 3**, text columns have the new **`str`** dtype, so use `df.select_dtypes("str")` (or `pd.api.types.is_string_dtype`). See [pandas 3 migration](../pandas/15-pandas3-migration.md#2-default-string-dtype-str).
+!!! info "الفيديو قديم"
+    الفيديو بيكتب `df.dtypes == 'object'`. في pandas 3 النص نوعه [`str`](../pandas/15-pandas3-migration.md#2-default-string-dtype-str).
 
-### Step 2 — Look at the data
+### 2. بص
 
 ```python
 import pandas as pd
@@ -222,9 +236,9 @@ df["transmission_type"].value_counts().to_dict()
 # -> {'AUTOMATIC': 8266, 'MANUAL': 2935, 'AUTOMATED_MANUAL': 626, 'DIRECT_DRIVE': 68, 'UNKNOWN': 19}
 ```
 
-Useful first checks on any new dataset: `df.head().T` (transposed — easier to read with many columns), `df.dtypes`, `df.nunique()`, `df.describe()`.
+`df.head().T` (مقلوب): أسهل في القراية مع أعمدة كتير.
 
-### Step 3 — Missing values
+### 3. الناقص
 
 ```python
 import pandas as pd
@@ -238,9 +252,7 @@ missing[missing > 0].sort_values(ascending=False).to_dict()
 # -> {'market_category': 3742, 'engine_hp': 69, 'engine_cylinders': 30, 'number_of_doors': 6, 'engine_fuel_type': 3}
 ```
 
-`market_category` is missing for almost a third of the cars; `engine_hp` for 69. Models can't use `NaN`, so the next module fills them (the simplest choice: `0`; more careful: the median). For now, just **know where they are**.
-
-### Step 4 — The target: MSRP has a long tail
+### 4. الـ target
 
 ```python
 import pandas as pd
@@ -259,19 +271,20 @@ price_logs = np.log1p(df["msrp"])                       # log(1 + price)
 round(float(price_logs.skew()), 2)                      # -> -0.92   much closer to symmetric
 ```
 
-Most cars cost $20–40k, but a few super-cars cost millions. This **long tail** confuses regression models — the few extreme prices dominate the error. The course's fix (next module): predict **`log1p(msrp)`** instead of the price, then convert back with `np.expm1`. Plot it to see it yourself:
+أغلب العربيات 20–40 ألف دولار، وكام واحدة بالملايين. القليل ده هيشد الـ model كله ناحيته. الحل: توقع **`log1p(price)`**، ورجّعه بـ `expm1`. (الرسم في [الدرس الجاي](06-car-price-project-eda.md#long-tail).)
 
-```python
-# no-run  (needs a plotting backend)
-import seaborn as sns
-sns.histplot(df["msrp"][df["msrp"] < 100_000], bins=50)   # raw prices: long right tail
-sns.histplot(np.log1p(df["msrp"]), bins=50)               # log prices: bell-shaped
-```
+!!! warning "2000 بالظبط؟"
+    1,036 عربية سعرهم **2000** بالظبط، وكلهم 1990–2000. شكلها قيمة وهمية. لاحظ واكتبها.
 
-!!! warning "A suspicious value"
-    `df["msrp"].min()` is exactly **2000**, and 1,036 cars have that price — every one of them a 1990–2000 model. It looks like a **placeholder**, not a real price. Spotting things like this is what *data understanding* is for; decide (and document) whether to keep, drop or flag them.
+<div class="mld-quiz" data-answer="1">
+<p class="q">العمود اللي أقوى علاقة بالسعر؟</p>
+<button>year</button>
+<button>engine_hp</button>
+<button>highway_mpg</button>
+<p class="why">0.66 (شوف الكود الجاي). بس الـ correlation بيقيس علاقة خطية بس.</p>
+</div>
 
-### Step 5 — Questions with `groupby`
+### 5. أسئلة
 
 ```python
 import pandas as pd
@@ -288,9 +301,7 @@ df[["engine_hp", "year", "highway_mpg"]].corrwith(df["msrp"]).round(2).to_dict()
 # -> {'engine_hp': 0.66, 'year': 0.23, 'highway_mpg': -0.16}
 ```
 
-Engine power is the numeric column most related to price — a strong hint for which features will matter in the model.
-
-### Step 6 — Hand it to ML
+### 6. سلّم للـ ML
 
 ```python
 import pandas as pd
@@ -308,13 +319,11 @@ X.shape, y.shape      # -> ((11914, 5), (11914,))
 int(np.isnan(X).sum())  # -> 0
 ```
 
-That is the starting point of **module 2 (linear regression)**: these exact features, `fillna(0)`, a `log1p` target — then `X @ w` from [the linear algebra lesson](03-environment-numpy-linear-algebra.md#matrixvector-multiplication).
+دي **بالظبط** بداية الموديول الجاي. وبعدها `X @ w` من [الدرس اللي فات](03-environment-numpy-linear-algebra.md#3-linear-algebra-refresher-18).
 
-## Part 3 — Exercises
+## الجزء 3: Exercises
 
-Load and clean the data first (Step 1 above), then answer each question with pandas. Solutions assume `df` with normalised column names **and** text values.
-
-??? example "Setup code for all exercises"
+??? example "شغّل ده الأول"
 
     ```python
     import pandas as pd
@@ -328,9 +337,9 @@ Load and clean the data first (Step 1 above), then answer each question with pan
     df.shape   # -> (11914, 16)
     ```
 
-**1.** Which 3 makes have the most cars in the dataset?
+**1.** أكتر 3 ماركات عدداً؟
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -343,9 +352,9 @@ Load and clean the data first (Step 1 above), then answer each question with pan
     df["make"].value_counts().head(3).to_dict()   # -> {'chevrolet': 1123, 'ford': 881, 'volkswagen': 809}
     ```
 
-**2.** How many unique Toyota models are there, and what is their average MSRP (rounded)?
+**2.** كام model مختلف لـ Toyota؟ ومتوسط سعرهم؟
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -360,9 +369,9 @@ Load and clean the data first (Step 1 above), then answer each question with pan
     round(float(toyota["msrp"].mean())) # -> 29030
     ```
 
-**3.** How many rows are exact duplicates?
+**3.** كام صف مكرر بالظبط؟
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -374,11 +383,11 @@ Load and clean the data first (Step 1 above), then answer each question with pan
     df.drop_duplicates().shape   # -> (11199, 16)
     ```
 
-    Duplicates can leak between train and test splits and inflate scores — worth removing before splitting.
+    المكرر ممكن يبقى في الـ train **والـ** test. النتيجة تطلع أحسن من الحقيقة.
 
-**4.** Fill missing `engine_hp` with the median. What is the median, and how many NaNs remain?
+**4.** املا `engine_hp` بالـ median. كام؟
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -392,11 +401,11 @@ Load and clean the data first (Step 1 above), then answer each question with pan
     int(df["engine_hp"].fillna(median_hp).isna().sum())  # -> 0
     ```
 
-    In a real pipeline compute the median on the **training split only** and reuse it for validation, test and production (avoid leakage).
+    في الشغل: الـ median من الـ **train بس**.
 
-**5.** Median MSRP by transmission type — which is cheapest?
+**5.** متوسط (median) السعر لكل transmission. أرخص واحد؟
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -412,9 +421,9 @@ Load and clean the data first (Step 1 above), then answer each question with pan
     float(med["automatic"])         # -> 32565.0
     ```
 
-**6.** How many electric cars are from 2015 or later?
+**6.** كام عربية كهربا من 2015 وطالع؟
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -428,9 +437,9 @@ Load and clean the data first (Step 1 above), then answer each question with pan
     df.query("year >= 2015 and engine_fuel_type == 'electric'").shape[0]     # -> 51
     ```
 
-**7.** Which 3 makes have the highest **median** price?
+**7.** أغلى 3 ماركات بالـ median؟
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -444,9 +453,9 @@ Load and clean the data first (Step 1 above), then answer each question with pan
     # -> {'bugatti': 1705769.0, 'maybach': 426975.0, 'rolls-royce': 319400.0}
     ```
 
-**8.** Average city vs highway fuel economy (MPG), rounded to 2 decimals.
+**8.** متوسط استهلاك المدينة والطريق؟
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import pandas as pd
@@ -458,14 +467,14 @@ Load and clean the data first (Step 1 above), then answer each question with pan
     round(float(df["city_mpg"].mean()), 2), round(float(df["highway_mpg"].mean()), 2)   # -> (19.73, 26.64)
     ```
 
-## The DevOps/MLOps angle
+## عين الـ MLOps
 
-- **Cleaning code is production code.** The exact column renaming and `str.lower()` you do here must run again on every new car the API receives — put it in a function, not scattered notebook cells.
-- **Pin the input data.** Keep a fixed copy (or a hash / version) of `data.csv`. If the upstream file changes, your results change silently.
-- **Validate data like you validate config.** Expected columns, dtypes, value ranges (no negative prices, year between 1990 and next year). Tools like *Great Expectations* or *pandera* automate this in pipelines.
-- **Fill values learned from data are artifacts.** The median used to fill `engine_hp` must be saved with the model and reused at serving time.
+- كود التنضيف **production code**: هيشتغل تاني على كل عربية تيجي للـ API. حطه في function.
+- ثبّت الداتا (hash أو version).
+- الـ median اللي مليت بيه = جزء من الـ model. احفظه معاه.
+- schema checks: `pandera` أو Great Expectations.
 
-## Common mistakes juniors make
+## أخطاء شائعة
 
 | Mistake | Better |
 |---|---|
@@ -477,51 +486,14 @@ Load and clean the data first (Step 1 above), then answer each question with pan
 | Chained assignment `df[mask]["col"] = x` | `df.loc[mask, "col"] = x` |
 | Forgetting `reset_index(drop=True)` after filtering / shuffling | Renumber before `iloc` or joining arrays |
 
-## Practice questions
-
-??? question "What is the difference between a DataFrame and a Series?"
-    A DataFrame is a 2-D table with named columns; each column is a Series — a 1-D array with an index and a name.
-
-??? question "`loc` vs `iloc`?"
-    `loc` selects by **label** (index values, column names); `iloc` by integer **position**.
-
-??? question "Why normalise column names and string values?"
-    To get consistent, code-friendly names (`engine_hp` instead of `"Engine HP"`) and to make equal categories identical (`"Sedan"` = `"sedan"`), so counting, grouping and encoding work.
-
-??? question "Why look at the distribution of the target before modelling?"
-    A long-tailed target (a few very expensive cars) dominates the error of regression models; transforming it with `log1p` makes it closer to normal and the model learns better.
-
-??? question "Which columns of the car dataset have missing values?"
-    `market_category` (3,742), `engine_hp` (69), `engine_cylinders` (30), `number_of_doors` (6), `engine_fuel_type` (3).
-
-??? question "How do you get the feature matrix and target vector for scikit-learn from a DataFrame?"
-    `X = df[feature_cols].to_numpy()` (2-D, after filling NaNs) and `y = df[target].to_numpy()` (1-D).
-
 ## Quick recap
 
-- [x] **DataFrame** = table, **Series** = column; `df["col"]`, `df[["a", "b"]]`, `loc` (labels) / `iloc` (positions).
-- [x] Filter with boolean masks and `&` / `|`; text with `.str`; summaries with `mean`, `median`, `nunique`, `value_counts`, `describe`.
-- [x] Missing values: `isna().sum()`, `fillna`, `dropna`; grouping with `groupby(...).agg(...)`.
-- [x] Car data: **normalise names + text**, find missing values, notice the **long-tailed MSRP → `log1p`**.
-- [x] Out to ML: `X = df[cols].fillna(0).to_numpy()`, `y = np.log1p(df["msrp"])`.
+- [x] أسماء ونصوص موحدة.
+- [x] `isna().sum()` و `nunique()`.
+- [x] ذيل طويل ← `log1p`.
+- [x] `X = df[cols].fillna(0).to_numpy()`.
 
 ## Resources
 
-**Course material (primary)**
-
-- ML Zoomcamp video 1.9: [playlist](https://www.youtube.com/playlist?list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR)
-- Course notes: [Module 1 – Introduction](https://github.com/DataTalksClub/machine-learning-zoomcamp/tree/master/01-intro) · next module: [02 – Regression](https://github.com/DataTalksClub/machine-learning-zoomcamp/tree/master/02-regression)
-- Dataset: [`data.csv`](https://raw.githubusercontent.com/alexeygrigorev/mlbookcamp-code/master/chapter-02-car-price/data.csv) from the [Machine Learning Bookcamp code repo](https://github.com/alexeygrigorev/mlbookcamp-code) (originally Kaggle *Car Features and MSRP*)
-- Alexey Grigorev, [*Machine Learning Bookcamp*](https://www.manning.com/books/machine-learning-bookcamp), chapter 2 and appendix D (pandas)
-
-**Trusted references to go deeper**
-
-- pandas — [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html) and the [user guide](https://pandas.pydata.org/docs/user_guide/)
-- pandas — [Working with missing data](https://pandas.pydata.org/docs/user_guide/missing_data.html) and [Group by: split-apply-combine](https://pandas.pydata.org/docs/user_guide/groupby.html)
-- Kaggle Learn — [pandas micro-course](https://www.kaggle.com/learn/pandas) (free, interactive exercises)
-- Wes McKinney (creator of pandas) — [*Python for Data Analysis*, 3rd ed.](https://wesmckinney.com/book/) (free online)
-- Google — [Numerical data: how a model ingests data](https://developers.google.com/machine-learning/crash-course/numerical-data) (distributions, transformations, outliers)
-
-On this site: [pandas section](../pandas/index.md) · [Cleaning data](../pandas/05-cleaning.md) · [GroupBy](../pandas/07-groupby.md) · [pandas for ML](../pandas/12-pandas-for-ml.md)
-
-Previous: [1.6 – 1.8 Environment, NumPy & Linear Algebra](03-environment-numpy-linear-algebra.md) · Next: [1.10 Module 1 Summary](05-module-1-summary.md)
+- [Playlist](https://www.youtube.com/playlist?list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR) 1.9 · [data.csv](https://raw.githubusercontent.com/alexeygrigorev/mlbookcamp-code/master/chapter-02-car-price/data.csv) · [Bookcamp code](https://github.com/alexeygrigorev/mlbookcamp-code)
+- [Python for Data Analysis](https://wesmckinney.com/book/) (مجاني) · [Kaggle: pandas](https://www.kaggle.com/learn/pandas)

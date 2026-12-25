@@ -6,26 +6,17 @@ tags:
   - Linear algebra
 ---
 
-# Environment, NumPy & Linear Algebra Refresher
+# Environment, NumPy & Linear Algebra
 
 <span class="exam-tag">Lessons 1.6 – 1.8</span>
 
-| Lesson | Topic | What you should get from it |
-|---|---|---|
-| 1.6 | Setting up the environment | A working Python + Jupyter setup with the course libraries |
-| 1.7 | Introduction to NumPy | Creating arrays, element-wise operations, filtering, summaries |
-| 1.8 | Linear algebra refresher | Dot product, matrix–vector and matrix–matrix multiplication, identity, inverse |
+!!! abstract "الدرس ده في 30 ثانية"
+    - environment لكل مشروع، و versions **مثبتة**. الأسهل: **uv**.
+    - `X.shape == (n, d)`: صفوف = أمثلة، أعمدة = features.
+    - **Dot product** = اضرب كل واحد في اللي قصاده واجمع. وده **هو** توقّع الـ linear model.
+    - **`X @ w`** = توقعات كل الصفوف مرة واحدة. أهم سطر في الموديول الجاي.
 
-Videos: lessons 1.6 – 1.8 in the [ML Zoomcamp playlist](https://www.youtube.com/playlist?list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR).
-
-!!! tip "How to study this page"
-    Set up the environment first (section 1), then run every code block in a notebook. The linear algebra part is short but **important**: the next module (linear regression) is built directly on `X @ w`. For a deeper NumPy reference, this site has a full [NumPy section](../numpy/index.md).
-
-## 1. Setting up the environment (1.6)
-
-You need: **Python**, **Jupyter** (notebooks) and the data/ML libraries **NumPy, pandas, scikit-learn, Matplotlib, Seaborn**. Later modules add Docker, FastAPI and a cloud account, but not yet.
-
-### Pick one option
+## 1. الـ environment (1.6) {#environment}
 
 | Option | Good for | Notes |
 |---|---|---|
@@ -34,46 +25,41 @@ You need: **Python**, **Jupyter** (notebooks) and the data/ML libraries **NumPy,
 | **GitHub Codespaces** | Zero local install | VS Code in the browser with Python preinstalled; free monthly hours |
 | **Google Colab** | Quick experiments | NumPy, pandas, scikit-learn already installed; not for later Docker modules |
 
-!!! note "Windows"
-    Most students use **WSL2 + Ubuntu**. You will need it anyway for the Docker modules later in the course.
+على Windows؟ **WSL2 + Ubuntu**. هتحتاجه للـ Docker بعدين.
 
-### Option A – uv (local)
+=== "uv (المفضل)"
 
-```bash
-# install uv (Linux / macOS / WSL)
-curl -LsSf https://astral.sh/uv/install.sh | sh
+    ```bash
+    # install uv (Linux / macOS / WSL)
+    curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# create a project for the course
-uv init ml-zoomcamp && cd ml-zoomcamp
-uv add numpy pandas scikit-learn matplotlib seaborn jupyter
+    # create a project for the course
+    uv init ml-zoomcamp && cd ml-zoomcamp
+    uv add numpy pandas scikit-learn matplotlib seaborn jupyter
 
-# start Jupyter inside the project environment
-uv run jupyter notebook
-```
+    # start Jupyter inside the project environment
+    uv run jupyter notebook
+    ```
 
-`uv add` writes the dependencies to `pyproject.toml` and pins exact versions in `uv.lock`. Anyone (or any CI job) can recreate the same environment with `uv sync`.
+=== "conda"
 
-### Option B – conda
+    ```bash
+    conda create -n ml-zoomcamp python=3.12
+    conda activate ml-zoomcamp
+    conda install numpy pandas scikit-learn matplotlib seaborn jupyter
+    jupyter notebook
+    ```
 
-```bash
-conda create -n ml-zoomcamp python=3.12
-conda activate ml-zoomcamp
-conda install numpy pandas scikit-learn matplotlib seaborn jupyter
-jupyter notebook
-```
+=== "pip + venv"
 
-### Option C – plain pip + venv
+    ```bash
+    python -m venv .venv
+    source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
+    pip install numpy pandas scikit-learn matplotlib seaborn jupyter
+    jupyter notebook
+    ```
 
-```bash
-python -m venv .venv
-source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install numpy pandas scikit-learn matplotlib seaborn jupyter
-jupyter notebook
-```
-
-### Check it works
-
-Run this in the first notebook cell:
+اتأكد:
 
 ```python
 import numpy as np
@@ -83,16 +69,20 @@ import sklearn
 all(v for v in [np.__version__, pd.__version__, sklearn.__version__])   # -> True
 ```
 
-!!! info "DevOps angle: treat the environment like infrastructure"
-    - **One environment per project** — never `pip install` into the system Python.
-    - **Pin versions** (`uv.lock`, `requirements.txt` with `==`). A model trained with scikit-learn 1.5 may not load in 1.7.
-    - The same lock file later becomes the base of your **Docker image** for model serving — what runs in the notebook must run in the container.
+!!! info "زي الـ infrastructure"
+    الـ `uv.lock` = تثبيت الـ versions. نفس الملف هيبقى أساس الـ **Docker image**. وmodel اتدرب على scikit-learn 1.5 ممكن مايفتحش على 1.7.
 
-## 2. NumPy for ML (1.7)
+<div class="mld-quiz" data-answer="1">
+<p class="q">الـ model شغال عندك، وفي الـ container بيقع وهو بيتحمّل. أول شك؟</p>
+<button>الـ GPU</button>
+<button>version مختلفة من scikit-learn</button>
+<button>الـ port</button>
+<p class="why">الـ pickle مرتبط بالـ version. ثبّتها بـ lock file.</p>
+</div>
 
-**Why NumPy?** Every ML library speaks NumPy. Your feature matrix `X` is a 2-D NumPy array, your target `y` is a 1-D array, and model weights are arrays too. NumPy operations run in compiled C code, so they are **much** faster than Python loops.
+## 2. NumPy للـ ML (1.7) {#numpy}
 
-### Creating arrays
+اللي محتاجه بس. الكامل في [كورس NumPy](../numpy/index.md).
 
 ```python
 import numpy as np
@@ -104,8 +94,6 @@ np.array([1, 2, 3]).tolist()        # -> [1, 2, 3]
 np.arange(3, 7).tolist()            # -> [3, 4, 5, 6]      end excluded
 np.linspace(0, 1, 5).tolist()       # -> [0.0, 0.25, 0.5, 0.75, 1.0]
 ```
-
-### 2-D arrays (matrices) — the shape of `X`
 
 ```python
 import numpy as np
@@ -120,10 +108,9 @@ X[1].tolist()      # -> [4, 5, 6]    one row = one object
 X[:, 2].tolist()   # -> [3, 6]       one column = one feature for all objects
 ```
 
-!!! tip "Read shapes like an ML engineer"
-    `X.shape == (n, d)` → `n` examples, `d` features. Most bugs in ML code are **shape bugs** — print `.shape` often.
+أغلب الـ bugs في الـ ML **shape bugs**. اطبع `.shape` بعد كل خطوة.
 
-### Random arrays (and why we fix the seed)
+**Seed**: نفس الأرقام كل مرة:
 
 ```python
 import numpy as np
@@ -137,11 +124,9 @@ rng.integers(0, 100, size=(2, 3)).shape  # -> (2, 3)  random ints in [0, 100)
 rng.standard_normal(1000).shape          # -> (1000,) normal distribution
 ```
 
-The course videos use the older `np.random.seed(2)` + `np.random.rand(...)` style; it still works, but new code should use `np.random.default_rng`. Fixing the seed is what makes data splits and experiments **reproducible** (remember [lesson 1.5](02-crisp-dm-model-selection.md#4-the-devopsmlops-angle)).
+الفيديوهات بتستخدم `np.random.seed(2)` القديمة. شغالة، بس الجديد `default_rng`.
 
-### Element-wise operations
-
-Arithmetic on arrays applies to **every element** at once — no loops:
+**عنصر بعنصر**:
 
 ```python
 import numpy as np
@@ -156,7 +141,7 @@ b = np.array([10, 10, 10, 10, 10])
 ((a * 2 + 10) / 2).tolist()      # -> [5.0, 6.0, 7.0, 8.0, 9.0]
 ```
 
-### Comparisons and boolean filtering
+**فلترة** (زي `WHERE`):
 
 ```python
 import numpy as np
@@ -167,9 +152,7 @@ prices[prices > 10_000].tolist()         # -> [18000, 22000]   keep only expensi
 int((prices > 10_000).sum())             # -> 2                count: True counts as 1
 ```
 
-This is the NumPy version of SQL's `WHERE` — you'll use it constantly to filter rows.
-
-### Summarising
+**ملخصات**: `axis=0` = لكل feature، و `axis=1` = لكل صف.
 
 ```python
 import numpy as np
@@ -184,21 +167,15 @@ X.mean(axis=0).tolist()                    # -> [3.0, 4.0]   per column (per fea
 X.mean(axis=1).tolist()                    # -> [1.5, 3.5, 5.5]   per row (per object)
 ```
 
-`axis=0` collapses **rows** → one value per feature (what you want for feature statistics); `axis=1` collapses **columns** → one value per example.
+## 3. Linear algebra (1.8) {#3-linear-algebra-refresher-18}
 
-Deeper dives on this site: [creating arrays](../numpy/02-creating-arrays.md) · [indexing & slicing](../numpy/04-indexing-slicing.md) · [ufuncs & broadcasting](../numpy/05-ufuncs-broadcasting.md) · [statistics](../numpy/07-math-statistics.md) · [random](../numpy/09-random.md).
-
-## 3. Linear algebra refresher (1.8)
-
-You only need **a few operations** for the course — and they all show up in the next module. Think of them as the instruction set of ML.
+ماتخافش. 3 عمليات بس.
 
 | Object | NumPy | Shape | ML meaning |
 |---|---|---|---|
 | Scalar | `3.0` | `()` | bias `w0`, a single prediction |
 | Vector | `np.array([…])` | `(d,)` | one example's features `xi`, weights `w`, target `y` |
 | Matrix | 2-D array | `(n, d)` | feature matrix `X` |
-
-### Vector operations
 
 ```python
 import numpy as np
@@ -211,9 +188,33 @@ v = np.array([1, 0, 0, 2])
 (u * v).tolist()     # -> [2, 0, 0, 12]    element-wise — NOT the dot product
 ```
 
-### Vector–vector multiplication: the dot product
+### Dot product
 
-The **dot product** multiplies matching elements and **sums** them into one number. The course first writes it as a loop to show what it does, then uses NumPy:
+<div class="mld-stepper" data-interval="3200">
+<svg viewBox="0 0 720 290" role="img" aria-label="A prediction is a dot product">
+<marker id="m031" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><text class="vz-sub" x="110" y="40" text-anchor="middle">features x</text></g>
+<g><text class="vz-sub" x="320" y="40" text-anchor="middle">weights w</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="60" y="55" width="100" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="110" y="77" text-anchor="middle">age</text><rect class="vz-box vz-app" x="163" y="55" width="100" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="213" y="77" text-anchor="middle">3</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="285" y="55" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="320" y="77" text-anchor="middle">-1000</text></g>
+<g data-step="1" class="keep"><text class="vz-label vz-mono" x="480" y="78" text-anchor="start">3 x -1000 = -3000</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-app" x="60" y="100" width="100" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="110" y="122" text-anchor="middle">km</text><rect class="vz-box vz-app" x="163" y="100" width="100" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="213" y="122" text-anchor="middle">60</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="285" y="100" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="320" y="122" text-anchor="middle">-20</text></g>
+<g data-step="2" class="keep"><text class="vz-label vz-mono" x="480" y="123" text-anchor="start">60 x -20 = -1200</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="60" y="145" width="100" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="110" y="167" text-anchor="middle">engine</text><rect class="vz-box vz-app" x="163" y="145" width="100" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="213" y="167" text-anchor="middle">1.6</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="285" y="145" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="320" y="167" text-anchor="middle">1500</text></g>
+<g data-step="3" class="keep"><text class="vz-label vz-mono" x="480" y="168" text-anchor="start">1.6 x 1500 = 2400</text></g>
+<g data-step="4" class="keep"><text class="vz-label vz-mono" x="480" y="213" text-anchor="start">+ base price 15000</text></g>
+<g data-only="5"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="262" text-anchor="middle">price = 13,200</text></g>
+</svg>
+<ol class="mld-captions">
+<li>السن: كل سنة <b>بتنقص</b> 1000.</li>
+<li>الكيلومترات: كل ألف كيلو بينقص 20.</li>
+<li>الموتور: كل لتر <b>بيزوّد</b> 1500.</li>
+<li>وسعر أساسي (<b>bias</b>).</li>
+<li>اجمعهم. ده كل اللي الـ linear model بيعمله!</li>
+</ol>
+</div>
 
 ```python
 import numpy as np
@@ -233,22 +234,18 @@ int(u.dot(v))                               # -> 14
 int(u @ v)                                  # -> 14      @ is the matrix-multiply operator
 ```
 
-!!! info "Why ML engineers care"
-    A **linear model's prediction is a dot product**: features × weights, summed, plus a bias.
-    For a car with features `[age, mileage_k, engine]` and learned weights `w`:
+```python
+import numpy as np
 
-    ```python
-    import numpy as np
+x = np.array([3, 60, 1.6])          # one car
+w = np.array([-1000, -20, 1500])    # learned weights
+w0 = 15_000                         # bias
+float(w0 + x @ w)                   # -> 13200.0   predicted price
+```
 
-    x = np.array([3, 60, 1.6])          # one car
-    w = np.array([-1000, -20, 1500])    # learned weights
-    w0 = 15_000                         # bias
-    float(w0 + x @ w)                   # -> 13200.0   predicted price
-    ```
+### Matrix × vector
 
-### Matrix–vector multiplication
-
-Multiplying a matrix by a vector = **one dot product per row**. In ML: **predictions for every example at once**.
+نفس الكلام، لكل العربيات مرة واحدة: dot product لكل **صف**.
 
 ```python
 import numpy as np
@@ -285,11 +282,34 @@ w0 = 15_000
 (w0 + X @ w).tolist()    # -> [13200.0, 16600.0, 6100.0]   one prediction per car
 ```
 
-**`X @ w` is the heart of linear regression** — you will see this exact line in the next module.
+<div class="mld-quiz" data-answer="1">
+<p class="q"><code>X</code> شكلها (500, 8). الـ <code>w</code> لازم يبقى طوله؟</p>
+<button>500</button>
+<button>8</button>
+<button>4000</button>
+<p class="why">وزن لكل feature. والناتج (500,): توقع لكل صف.</p>
+</div>
 
-### Matrix–matrix multiplication
+### Matrix × matrix
 
-Matrix × matrix = matrix × **each column** of the second matrix:
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 210" role="img" aria-label="The shape rule">
+<marker id="m032" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><text class="vz-label vz-mono" x="130" y="80" text-anchor="middle">(n, k)</text></g>
+<g data-step="1" class="keep"><text class="vz-label" x="220" y="80" text-anchor="middle">@</text></g>
+<g data-step="1" class="keep"><text class="vz-label vz-mono" x="310" y="80" text-anchor="middle">(k, m)</text></g>
+<g data-only="2"><polyline class="vz-arrow-accent vz-dash" points="145,95 145,130 290,130 290,95" marker-end="url(#m032)"/></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="220" y="160" text-anchor="middle">inner sizes must match</text></g>
+<g data-step="3" class="keep"><text class="vz-label" x="400" y="80" text-anchor="middle">=</text></g>
+<g data-step="3" class="keep"><text class="vz-label vz-mono" x="490" y="80" text-anchor="middle">(n, m)</text></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="400" y="160" text-anchor="middle">the outer sizes remain</text></g>
+</svg>
+<ol class="mld-captions">
+<li>عايز تضرب اتنين؟</li>
+<li>الرقمين اللي <b>جوه</b> لازم زي بعض.</li>
+<li>واللي <b>بره</b> هما شكل الناتج.</li>
+</ol>
+</div>
 
 ```python
 import numpy as np
@@ -309,8 +329,6 @@ V = np.array([
 (U @ V)[:, 1].tolist()  # -> [20.0, 6.0, 8.5]   = U @ (column 1 of V)
 ```
 
-**Shape rule:** `(n, k) @ (k, m) → (n, m)`. The **inner** dimensions must match; the outer ones give the result shape.
-
 | Operation | Shapes | Result |
 |---|---|---|
 | vector · vector | `(d,) @ (d,)` | scalar |
@@ -318,12 +336,12 @@ V = np.array([
 | matrix · matrix | `(n, k) @ (k, m)` | `(n, m)` |
 | mismatch | `(n, d) @ (k,)` with `d ≠ k` | `ValueError` |
 
-!!! warning "`*` vs `@`"
-    `A * B` is **element-wise** (shapes must match or broadcast). `A @ B` (or `A.dot(B)`) is **matrix multiplication**. Mixing them up gives wrong numbers *without an error* when shapes happen to be compatible.
+!!! warning "`*` مش `@`"
+    `*` عنصر بعنصر. لو الأشكال ركبت بالصدفة هتاخد رقم غلط **من غير error**.
 
-### Identity matrix
+### Identity و inverse
 
-The identity `I` has 1s on the diagonal and 0s elsewhere. Multiplying by it changes nothing — it is the "1" of matrices:
+الـ identity = الـ "1" بتاع المصفوفات:
 
 ```python
 import numpy as np
@@ -335,9 +353,7 @@ U = np.array([[2, 4, 5], [1, 2, 1], [3, 1, 2]])
 bool(((U @ I) == U).all())   # -> True
 ```
 
-### Matrix inverse
-
-The inverse `A⁻¹` undoes `A`: `A⁻¹ @ A = I`. Only **square** matrices can have one (and not all of them do):
+الـ inverse بيلغي الـ matrix (زي 5 × ⅕ = 1). للمربعة بس، ومش كلها:
 
 ```python
 import numpy as np
@@ -351,10 +367,18 @@ A_inv.round(2).tolist()                    # -> [[0.6, -0.2], [-0.2, 0.4]]
 bool(np.allclose(A_inv @ A, np.eye(2)))    # -> True    use allclose: floats are not exact
 ```
 
-!!! note "Preview of the next module"
-    Linear regression finds the weights `w` with the **normal equation** `w = (XᵀX)⁻¹ Xᵀ y` — a transpose, two matrix multiplications and one inverse. Everything on this page, combined. If `XᵀX` has no inverse (e.g. two duplicate feature columns) you'll get an error or huge unstable weights — the fix, **regularisation**, comes in that module too.
+!!! note "الموديول الجاي في سطر"
+    `w = (XᵀX)⁻¹ Xᵀ y` ← ده اللي بيجيب أحسن أوزان. transpose وضرب و inverse. كل اللي هنا، مع بعض.
 
-## 4. Common mistakes juniors make
+<div class="mld-quiz" data-answer="1">
+<p class="q">عندك عمودين نفس القيم بالظبط في <code>X</code>. إيه اللي هيحصل في <code>(XᵀX)⁻¹</code>؟</p>
+<button>أسرع</button>
+<button>مفيش inverse، أو أوزان ضخمة مش ثابتة</button>
+<button>عادي</button>
+<p class="why">مش هيعرف يوزّع التأثير على أنهي واحد. الحل: امسح واحد، أو **regularization**.</p>
+</div>
+
+## 4. أخطاء شائعة
 
 | Mistake | Better |
 |---|---|
@@ -366,56 +390,32 @@ bool(np.allclose(A_inv @ A, np.eye(2)))    # -> True    use allclose: floats are
 | Comparing floats with `==` | `np.allclose` / `np.isclose` |
 | No random seed | `np.random.default_rng(seed)` for reproducible experiments |
 
-## Practice questions
+## Exercises
 
-??? question "What is the shape of a feature matrix for 1,000 cars with 5 features, and of its target vector?"
-    `X.shape == (1000, 5)`, `y.shape == (1000,)`.
+??? question "1. [1, 2, 3] · [4, 5, 6] من دماغك."
+    4 + 10 + 18 = **32**.
 
-??? question "What does `X.mean(axis=0)` return for a `(1000, 5)` matrix?"
-    A vector of shape `(5,)`: the mean of each feature (column) across all cars.
+??? question "2. 1000 عربية و 5 features. شكل X و y و w والتوقعات؟"
+    `(1000, 5)` و `(1000,)` و `(5,)` و `(1000,)`.
 
-??? question "Compute the dot product of [1, 2, 3] and [4, 5, 6]."
-    1·4 + 2·5 + 3·6 = 32.
+??? question "3. (3, 2) @ (3, 2)؟"
+    Error: 2 ≠ 3. `A @ B.T` ← (3, 3).
 
-??? question "Why is a linear model's prediction a dot product?"
-    The prediction is `w0 + x1·w1 + x2·w2 + … + xd·wd` — multiply each feature by its weight and sum, which is `w0 + x @ w`.
-
-??? question "`X` has shape (100, 4). What shape must `w` have for `X @ w`, and what is the result's shape?"
-    `w` must be `(4,)`; the result is `(100,)` — one prediction per row.
-
-??? question "Can you multiply a (3, 2) matrix by a (3, 2) matrix with `@`?"
-    No — inner dimensions 2 and 3 don't match. `(3, 2) @ (2, 3)` works and gives `(3, 3)`.
-
-??? question "What is special about the identity matrix and the inverse?"
-    `A @ I = A` (identity changes nothing); `A⁻¹ @ A = I` (the inverse undoes `A`). Only square, non-singular matrices have an inverse.
-
-??? question "Why pin library versions for an ML project?"
-    Results and saved models depend on library versions; pinning (lock file) makes notebooks, CI and the serving Docker image behave the same.
+??? question "4. من غير NumPy: اكتب predict لعربية واحدة."
+    ```python
+    def predict(x, w, w0):
+        return w0 + sum(a * b for a, b in zip(x, w))
+    predict([3, 60, 1.6], [-1000, -20, 1500], 15_000)   # -> 13200.0
+    ```
 
 ## Quick recap
 
-- [x] One isolated environment per project — **uv** (recommended), conda, venv, Codespaces or Colab — with **pinned versions**.
-- [x] NumPy: `zeros` / `ones` / `full` / `arange` / `linspace`; `X.shape == (n, d)`; element-wise math; boolean filtering; `mean(axis=0)` per feature.
-- [x] Fix the seed with `np.random.default_rng(seed)` for reproducibility.
-- [x] **Dot product** = multiply and sum → a linear model's prediction.
-- [x] **`X @ w`** = predictions for all examples; shape rule `(n, k) @ (k, m) → (n, m)`.
-- [x] **Identity** `np.eye(n)`, **inverse** `np.linalg.inv(A)`; next module: `w = (XᵀX)⁻¹ Xᵀ y`.
+- [x] env لكل مشروع، و lock file.
+- [x] (n, d)، و `axis=0` لكل feature.
+- [x] `w0 + x @ w` توقع واحد. `w0 + X @ w` كلهم.
+- [x] (n, k) @ (k, m) ← (n, m).
 
 ## Resources
 
-**Course material (primary)**
-
-- ML Zoomcamp videos 1.6 – 1.8: [playlist](https://www.youtube.com/playlist?list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR)
-- Course notes on GitHub: [Module 1 – Introduction](https://github.com/DataTalksClub/machine-learning-zoomcamp/tree/master/01-intro) and the [environment setup guide](https://datatalks.club/docs/courses/ml-zoomcamp/environment-setup/)
-- Alexey Grigorev, [*Machine Learning Bookcamp*](https://www.manning.com/books/machine-learning-bookcamp) (Manning), chapter 1 and appendix C (NumPy)
-
-**Trusted references to go deeper**
-
-- uv — [official documentation](https://docs.astral.sh/uv/) (projects, `uv add`, `uv.lock`)
-- NumPy — [NumPy: the absolute basics for beginners](https://numpy.org/doc/stable/user/absolute_beginners.html)
-- NumPy — [Linear algebra (`numpy.linalg`) reference](https://numpy.org/doc/stable/reference/routines.linalg.html)
-- 3Blue1Brown — [Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra) (the best visual intuition for vectors, matrix multiplication and inverses)
-- MIT OCW — [18.06 Linear Algebra (Gilbert Strang)](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/) for the full course
-- Deisenroth, Faisal & Ong — [*Mathematics for Machine Learning*](https://mml-book.github.io/) (free PDF), chapter 2
-
-Previous: [1.4 – 1.5 CRISP-DM & Model Selection](02-crisp-dm-model-selection.md) · Next: [1.9 pandas & Car-Price Practice](04-pandas-car-price.md)
+- [Playlist](https://www.youtube.com/playlist?list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR) 1.6 – 1.8 · [Environment setup](https://datatalks.club/docs/courses/ml-zoomcamp/environment-setup/) · [uv docs](https://docs.astral.sh/uv/)
+- [3Blue1Brown: Essence of linear algebra](https://www.3blue1brown.com/topics/linear-algebra) (اتفرج على أول 4) · [Mathematics for ML](https://mml-book.github.io/) chapter 2

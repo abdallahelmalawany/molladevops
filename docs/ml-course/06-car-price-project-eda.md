@@ -6,28 +6,20 @@ tags:
   - Hands-on labs
 ---
 
-# Car-Price Project: Data Preparation & EDA
+# Car-Price Project: Prep & EDA
 
 <span class="exam-tag">Lessons 2.1 – 2.3</span>
 
-| Lesson | Topic | What you should get from it |
-|---|---|---|
-| 2.1 | Car price prediction project | The problem, the dataset and the plan for module 2 |
-| 2.2 | Data preparation | A clean, reproducible `prepare` step: names and text normalised |
-| 2.3 | Exploratory data analysis (EDA) | Understand every column and the target before modelling — and why we predict `log1p(price)` |
+!!! abstract "الدرس ده في 30 ثانية"
+    - المشروع: **نقترح سعر** لعربية. regression.
+    - التنضيف في function واحدة: **`prepare()`**. تشغّلها مرتين، نفس النتيجة.
+    - **EDA** = اتفرج قبل ما تدرّب. كل عمود، والناقص، والـ target.
+    - السعر ذيله طويل ← درّب على **`log1p(price)`**، ورجّع بـ **`expm1`**.
+    - اكتب اللي اكتشفته في **data-quality log**.
 
-Videos: lessons 2.1 – 2.3 in the [ML Zoomcamp playlist](https://www.youtube.com/playlist?list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR).
+## 1. المشروع (2.1) {#project}
 
-!!! tip "How to study this page"
-    You already loaded and cleaned this dataset in [lesson 1.9](04-pandas-car-price.md). This page turns that into a **project**: a clear goal, a reusable preparation function, and a systematic EDA with plots. Run the code in a notebook called `car-price.ipynb` — the next lessons continue in the same notebook.
-
-## 2.1 — The project
-
-### The problem
-
-Imagine a website where people **sell their used cars**. Sellers don't know what price to ask: too high and the car doesn't sell, too low and they lose money. We want to **suggest a price** automatically from the car's characteristics.
-
-In [CRISP-DM](02-crisp-dm-model-selection.md#2-crisp-dm-the-six-steps) terms:
+موقع لبيع العربيات. البايع مش عارف يحط كام: غالي ماتتباعش، رخيص يخسر. عايزين نقترحله سعر.
 
 | Step | For this project |
 |---|---|
@@ -38,35 +30,37 @@ In [CRISP-DM](02-crisp-dm-model-selection.md#2-crisp-dm-the-six-steps) terms:
 | Evaluation | **RMSE** on a validation set |
 | Deployment | Later modules (web service, Docker, Kubernetes) |
 
-- **Type of problem:** supervised **regression** — the target (price) is a number ([lesson 1.3](01-ml-vs-rules-supervised.md#types-of-supervised-learning)).
-- **Dataset:** *Car Features and MSRP* (originally Kaggle), the same CSV as [lesson 1.9](04-pandas-car-price.md#part-2-practice-on-the-car-price-csv).
+<div class="mld-stepper" data-interval="2400">
+<svg viewBox="0 0 720 220" role="img" aria-label="The plan for module 2">
+<marker id="m061" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="20" y="70" width="120" height="70" rx="3"/><text class="vz-label" x="80" y="101.5" text-anchor="middle">prepare + EDA</text><text class="vz-sub" x="80" y="119.5" text-anchor="middle">you are here</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="165" y="70" width="100" height="70" rx="3"/><text class="vz-label" x="215" y="101.5" text-anchor="middle">split</text><text class="vz-sub" x="215" y="119.5" text-anchor="middle">2.4</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="140,105 162,105" marker-end="url(#m061)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="290" y="70" width="120" height="70" rx="3"/><text class="vz-label" x="350" y="101.5" text-anchor="middle">linear regr.</text><text class="vz-sub" x="350" y="119.5" text-anchor="middle">from scratch</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="265,105 287,105" marker-end="url(#m061)"/></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-hw" x="435" y="70" width="80" height="70" rx="3"/><text class="vz-label" x="475" y="110" text-anchor="middle">RMSE</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="410,105 432,105" marker-end="url(#m061)"/></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-shell" x="540" y="70" width="160" height="70" rx="3"/><text class="vz-label" x="620" y="101.5" text-anchor="middle">features,</text><text class="vz-sub" x="620" y="119.5" text-anchor="middle">regularization</text></g>
+<g data-step="5" class="keep"><polyline class="vz-arrow" points="515,105 537,105" marker-end="url(#m061)"/></g>
+<g data-only="5"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="185" text-anchor="middle">it is all NumPy and X @ w</text></g>
+</svg>
+<ol class="mld-captions">
+<li>النهارده.</li>
+<li>validation framework.</li>
+<li>هنكتب linear regression <b>بإيدينا</b> مش scikit-learn، علشان تفهم جواها إيه.</li>
+<li>نقيس الغلط.</li>
+<li>ونحسّن.</li>
+</ol>
+</div>
 
-### The plan for module 2
-
-```mermaid
-flowchart LR
-    A["Prepare data<br/>& EDA<br/>(2.1–2.3)"] --> B["Validation<br/>framework"]
-    B --> C["Linear regression<br/>from scratch"]
-    C --> D["Evaluate<br/>with RMSE"]
-    D --> E["Feature<br/>engineering"]
-    E --> F["Regularisation"]
-    F --> G["Use the<br/>model"]
-```
-
-Building linear regression **from scratch** (instead of calling scikit-learn straight away) is deliberate: you'll see that the whole model is just the NumPy and linear-algebra operations from [lessons 1.7–1.8](03-environment-numpy-linear-algebra.md).
-
-## 2.2 — Data preparation
-
-### Get the data
+## 2. التحضير (2.2) {#prepare}
 
 ```bash
 wget https://raw.githubusercontent.com/alexeygrigorev/mlbookcamp-code/master/chapter-02-car-price/data.csv
 # or: curl -O <same URL>
 ```
 
-### Turn the cleaning into a function
-
-In lesson 1.9 we cleaned the data with loose notebook cells. In a project, put the preparation in **one function** — it is the first piece of your future training pipeline, and the same logic must run on new cars at prediction time.
+في [الدرس 1.9](04-pandas-car-price.md) نضفنا بخلايا متفرقة. في مشروع: **function**.
 
 ```python
 import pandas as pd
@@ -89,19 +83,21 @@ df.loc[0, ["make", "vehicle_style"]].tolist()    # -> ['bmw', 'coupe']
 prepare(df).equals(df)                           # -> True   running it twice changes nothing
 ```
 
-!!! info "Why `equals(df)` matters"
-    A preparation step that gives the same result when run twice is **idempotent** — the same property you want from Ansible playbooks or Terraform applies. It makes pipelines safe to re-run.
+آخر سطر مهم: شغّلها مرتين، نفس النتيجة = **idempotent**. زي Ansible و Terraform.
 
-!!! note "pandas 3"
-    The course videos select text columns with `df.dtypes[df.dtypes == 'object']`. On pandas 3, text columns use the `str` dtype, so we use `select_dtypes("str")`. Details: [pandas 3 migration](../pandas/15-pandas3-migration.md#2-default-string-dtype-str).
+(الفيديو بيستخدم `dtypes == 'object'`. في pandas 3: [`select_dtypes("str")`](../pandas/15-pandas3-migration.md#2-default-string-dtype-str).)
 
-## 2.3 — Exploratory data analysis (EDA)
+<div class="mld-quiz" data-answer="1">
+<p class="q">ليه <code>prepare()</code> function ومش خلايا في notebook؟</p>
+<button>شكلها أحلى</button>
+<button>نفس الكود هيشتغل على العربية الجديدة وقت التوقع</button>
+<button>أسرع</button>
+<p class="why">التدريب والـ serving لازم ينضفوا **بنفس الطريقة**، وإلا training–serving skew.</p>
+</div>
 
-**EDA** = looking at the data **before** modelling, to understand what each column contains, spot problems and form ideas for features. It is the *data understanding* step of CRISP-DM. Skipping it is the most common reason a model is quietly wrong.
+## 3. EDA (2.3) {#eda}
 
-### Look at every column
-
-The course loops over all columns and prints a few unique values plus the number of distinct values:
+### كل عمود
 
 ```python
 import pandas as pd
@@ -126,11 +122,11 @@ df[["make", "model", "vehicle_size", "vehicle_style", "transmission_type"]].nuni
 # -> {'make': 48, 'model': 914, 'vehicle_size': 3, 'vehicle_style': 16, 'transmission_type': 5}
 ```
 
-**Cardinality** (number of distinct values) matters for categorical features: `vehicle_size` with 3 values is easy to use; `model` with 914 values needs care (many models appear only a few times). We'll come back to this in feature engineering.
+**Cardinality** = عدد القيم المختلفة. `vehicle_size` فيه 3: سهل. `model` فيه **914**: صعب، لأن أغلبهم ظهر كام مرة بس.
 
-### The target: distribution of the price
+### الـ target {#long-tail}
 
-The most important plot in a regression project is the **distribution of the target**:
+أهم رسمة في أي مشروع regression:
 
 ```python
 # no-run  (plotting)
@@ -143,15 +139,11 @@ sns.histplot(df.msrp[df.msrp < 100_000], bins=50)      # zoom in
 sns.histplot(np.log1p(df.msrp), bins=50)               # log-transformed
 ```
 
-![MSRP distribution: raw, zoomed and log-transformed](img/msrp-distribution.png)
+![توزيع السعر: كله، ومقرّب، وبعد log](img/msrp-distribution.png)
 
-What the three plots tell us:
-
-1. **All cars (left):** almost everything is squashed into the first bar — a handful of very expensive cars (up to $2M) stretch the axis. This is a **long tail**.
-2. **Zoomed to < $100k (middle):** most cars cost $15–50k. Also a strange **spike at the very left** — the $2,000 cars.
-3. **`log1p(price)` (right):** the main body becomes a symmetric bell shape (close to a **normal distribution**). The $2,000 spike is still there, separate, at ≈ 7.6.
-
-The numbers confirm it:
+1. **شمال**: كله محشور في أول عمود. كام عربية بـ 2 مليون مدّوا المحور. **ذيل طويل**.
+2. **النص** (< 100 ألف): أغلبهم 15–50 ألف. وفيه عمود غريب على الشمال: الـ 2000 دولار.
+3. **يمين** (`log1p`): شكل جرس. الـ 2000 لسه لوحدهم عند 7.6.
 
 ```python
 import pandas as pd
@@ -168,11 +160,29 @@ round(float(df["msrp"].skew()), 2)               # -> 11.77   skewness: 0 = symm
 round(float(np.log1p(df["msrp"]).skew()), 2)     # -> -0.92   much better after the log
 ```
 
-### Why the long tail is a problem — and why `log1p` fixes it
+الـ mean أكبر بكتير من الـ median = **ذيل على اليمين**. علامة سريعة من غير رسم.
 
-Linear regression learns by reducing **squared errors**. A $2M Bugatti that the model misses by $1M adds an error of 10¹² — more than thousands of normal cars combined. The model then bends itself to fit a few super-cars and gets worse for everyone else.
+### ليه الذيل مشكلة؟
 
-Taking the **logarithm** compresses large values much more than small ones:
+الـ linear regression بيقلل **مربع** الغلط:
+
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 250" role="img" aria-label="One supercar dominates the squared error">
+<marker id="m062" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="40" y="60" width="260" height="60" rx="3"/><text class="vz-label" x="170" y="86.5" text-anchor="middle">1,000 normal cars</text><text class="vz-sub" x="170" y="104.5" text-anchor="middle">off by 3,000 each</text></g>
+<g data-step="1" class="keep"><text class="vz-label vz-mono" x="40" y="150" text-anchor="start">1000 x 3000^2 = 9 billion</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-kernel" x="400" y="60" width="260" height="60" rx="3"/><text class="vz-label" x="530" y="86.5" text-anchor="middle">1 Bugatti</text><text class="vz-sub" x="530" y="104.5" text-anchor="middle">off by 1,000,000</text></g>
+<g data-step="2" class="keep"><text class="vz-label vz-mono" x="400" y="150" text-anchor="start">1 x 1000000^2 = 1000 billion</text></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="205" text-anchor="middle">the model bends to please one car</text></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="205" text-anchor="middle">after log1p: every error is a percentage</text></g>
+</svg>
+<ol class="mld-captions">
+<li>ألف عربية عادية، كل واحدة الغلط فيها 3 آلاف.</li>
+<li>عربية <b>واحدة</b> الغلط فيها مليون. 100 مرة أكبر من الألف مجتمعين.</li>
+<li>فالـ model هيظبط نفسه عليها ويبوّظ الباقي.</li>
+<li>الـ log بيخلي الغلط <b>نسبة</b>. 10% على رخيصة زي 10% على غالية.</li>
+</ol>
+</div>
 
 | Price | log1p(price) |
 |---|---|
@@ -181,8 +191,6 @@ Taking the **logarithm** compresses large values much more than small ones:
 | $300,000 | 12.6 |
 | $2,000,000 | 14.5 |
 
-A 1,000× range of prices becomes a range of ≈ 7 units. Errors now mean "how many **percent** off", not "how many dollars off" — which is also what sellers care about.
-
 ```python
 import numpy as np
 
@@ -190,10 +198,17 @@ np.log1p([0, 1, 9, 99]).round(3).tolist()   # -> [0.0, 0.693, 2.303, 4.605]
 round(float(np.expm1(np.log1p(25_000))), 6) # -> 25000.0   expm1 undoes log1p
 ```
 
-- **`log1p(x) = log(1 + x)`** — the `+1` makes it safe for 0 (`log(0)` is −∞).
-- Train the model on `y = log1p(price)`; at prediction time convert back with **`expm1`**.
+`log1p` = `log(1 + x)`. الـ +1 علشان `log(0)` = −∞.
 
-### Missing values
+<div class="mld-quiz" data-answer="1">
+<p class="q">الـ model رجّع 10.3 كسعر. إيه اللي نسيته؟</p>
+<button><code>log1p</code></button>
+<button><code>expm1</code></button>
+<button>الـ bias</button>
+<p class="why">ده log السعر. <code>np.expm1(10.3)</code> ≈ 29,700 دولار.</p>
+</div>
+
+### الناقص، وليه
 
 ```python
 import pandas as pd
@@ -211,18 +226,23 @@ df[df["engine_hp"].isna()]["engine_fuel_type"].value_counts().head(2).to_dict() 
 df[df["engine_fuel_type"] == "electric"]["engine_cylinders"].value_counts(dropna=False).to_dict()   # -> {0.0: 56, nan: 10}
 ```
 
-The second line is a real EDA finding: **missing horsepower is mostly electric cars**, and electric cars have 0 (or missing) cylinders. Values are not missing at random — they carry information. Keep that in mind when you choose how to fill them (`0` is what the course starts with).
+اكتشاف: أغلب الـ HP الناقص **عربيات كهربا**. يعني ناقص **ليه سبب**، مش صدفة. افتكرها وإنت بتملا.
 
-### Relationships with the target
+### العلاقة بالسعر
 
-![Price by vehicle size and price vs engine HP](img/msrp-vs-features.png)
+![السعر حسب الحجم، والسعر مع قوة الموتور](img/msrp-vs-features.png)
 
-- **Size:** larger cars cost more on average, but every size has expensive outliers.
-- **Engine HP:** a clear upward trend — horsepower will be a strong feature. Notice the **flat line at the bottom**: the $2,000 cars again.
+قوة الموتور: كل ما تزيد السعر يزيد. feature قوية. والخط المسطح تحت؟ الـ 2000 دولار تاني.
 
-### What EDA found — the data-quality log
+<div class="mld-quiz" data-answer="2">
+<p class="q">لقيت 1,036 عربية بـ 2000 دولار بالظبط. تعمل إيه؟</p>
+<button>تمسحهم على طول</button>
+<button>تتجاهلهم</button>
+<button>تسجّلها، وتسأل، وتاخد قرار مكتوب</button>
+<p class="why">ممكن تكون قيمة وهمية. القرار يبان لأي حد ييجي بعدك.</p>
+</div>
 
-Write findings down; they drive later decisions.
+### الـ data-quality log
 
 | Finding | Evidence | Decision (for now) |
 |---|---|---|
@@ -233,25 +253,25 @@ Write findings down; they drive later decisions.
 | 715 exact duplicate rows | `df.duplicated().sum()` | Keep (course does); be aware they can sit in both train and test |
 | `model` has 914 distinct values | `nunique()` | Not used directly at first |
 
-## EDA checklist (reuse on any dataset)
+## EDA checklist
 
 - [ ] `shape`, `dtypes`, `head().T`
-- [ ] For each column: a few unique values + `nunique()` (cardinality)
-- [ ] `isna().sum()` — and *why* values are missing
-- [ ] Distribution of the **target** (histogram; zoom in; try a log)
-- [ ] Outliers / suspicious values (`describe()`, min / max, spikes)
-- [ ] Duplicates
-- [ ] Relationship of the main features with the target (group-by medians, scatter plots)
-- [ ] Write a short data-quality log with decisions
+- [ ] كل عمود: عينة + `nunique()`
+- [ ] الناقص، و**ليه**
+- [ ] توزيع الـ **target** (وجرّب log)
+- [ ] قيم غريبة: min / max / spikes
+- [ ] مكرر
+- [ ] العلاقة مع الـ target
+- [ ] اكتب القرارات
 
-## The DevOps/MLOps angle
+## عين الـ MLOps
 
-- **`prepare()` is the start of the pipeline.** Put it in a `.py` module, test it, and import it from both the training job and the prediction service — never copy-paste it.
-- **Transforming the target is part of the model contract.** The model outputs `log1p(price)`; the API must apply `expm1` before returning a price. Document it, and test it end to end.
-- **EDA findings become data-validation rules.** "MSRP > 0", "year between 1990 and next year", "vehicle_size in {compact, midsize, large}" — check them in the pipeline so bad data fails fast instead of silently training a bad model.
-- **Track the dataset version** together with the model (file hash, DVC, or an object-store path with a date).
+- `prepare()` في module `.py`، بـ test، ومستوردة في التدريب والـ API.
+- الـ API لازم يعمل `expm1` قبل ما يرجّع السعر. اكتب test end-to-end.
+- اكتشافات الـ EDA ← **validation rules**: السعر > 0، السنة معقولة، الحجم من 3 قيم.
+- version للداتا مع الـ model.
 
-## Common mistakes juniors make
+## أخطاء شائعة
 
 | Mistake | Better |
 |---|---|
@@ -262,49 +282,37 @@ Write findings down; they drive later decisions.
 | Cleaning code only in notebook cells | One `prepare()` function, reused for training and serving |
 | Not writing down EDA findings | Keep a data-quality log with decisions |
 
-## Practice questions
+## Exercises
 
-??? question "What kind of ML problem is car price prediction, and what is the target?"
-    Supervised **regression**; the target is the price (MSRP), transformed with `log1p`.
+??? question "1. الذيل الطويل بيأذي linear regression ليه؟"
+    مربع الغلط على القيم الضخمة بيسيطر، فالـ model بيخدم الاستثناءات.
 
-??? question "Why is the cleaning code wrapped in a `prepare()` function?"
-    So the same logic is reproducible, testable and reused for new data at prediction time (training/serving consistency).
+??? question "2. mean = 40,595 و median = 29,995. استنتجت إيه من غير رسم؟"
+    قيم كبيرة قليلة شادة المتوسط. ذيل يمين.
 
-??? question "What is a long-tailed distribution and why does it hurt linear regression?"
-    Most values are small but a few are huge. Squared errors on the huge values dominate training, so the model fits the outliers and does worse for typical cars.
+??? question "3. تملا HP للعربيات الكهربا بـ median. إيه المشكلة؟"
+    بتقول للـ model إنها عربية بنزين متوسطة. الأحسن قيمة خاصة (0) + عمود `is_electric`.
 
-??? question "Why `log1p` instead of `log`, and how do you get prices back?"
-    `log1p(x) = log(1 + x)` is defined at 0; convert predictions back with `expm1`.
-
-??? question "What does high cardinality mean, and which column has it here?"
-    Many distinct values in a categorical column — `model` has 914, so it can't be used naively as a feature.
-
-??? question "Missing `engine_hp` is mostly for which cars, and why does it matter?"
-    Electric cars. The values are not missing at random, so the fill strategy can change what the model learns.
+??? question "4. زوّد test لـ `prepare`."
+    ```python
+    # no-run
+    def test_prepare_is_idempotent():
+        once = prepare(raw)
+        assert prepare(once).equals(once)
+        assert all(c == c.lower() and " " not in c for c in once.columns)
+    ```
 
 ## Quick recap
 
-- [x] Project: suggest a price for used cars → supervised **regression**; evaluate with **RMSE**; model = **linear regression from scratch**.
-- [x] Data prep in a reusable, idempotent **`prepare()`** function.
-- [x] EDA: inspect every column (values + cardinality), missing values (and *why*), outliers, relationships.
-- [x] MSRP has a **long tail** (skew 11.77) → train on **`log1p(msrp)`**, convert back with **`expm1`**.
-- [x] Keep a **data-quality log** — EDA findings become decisions and validation rules.
+- [x] regression، والتقييم RMSE.
+- [x] `prepare()` idempotent.
+- [x] EDA قبل أي model.
+- [x] `log1p` رايح، `expm1` راجع.
+- [x] data-quality log.
+
+الجاي: 2.4 الـ validation framework.
 
 ## Resources
 
-**Course material (primary)**
-
-- ML Zoomcamp videos 2.1 – 2.3: [playlist](https://www.youtube.com/playlist?list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR)
-- Course notes: [Module 2 – Regression](https://github.com/DataTalksClub/machine-learning-zoomcamp/tree/master/02-regression)
-- Alexey Grigorev, [*Machine Learning Bookcamp*, chapter 2](https://livebook.manning.com/book/machine-learning-bookcamp/chapter-2) (car price prediction — free preview on Manning liveBook)
-- Code and data: [mlbookcamp-code / chapter-02-car-price](https://github.com/alexeygrigorev/mlbookcamp-code/tree/master/chapter-02-car-price)
-
-**Trusted references to go deeper**
-
-- Google — [Numerical data: how a model ingests data](https://developers.google.com/machine-learning/crash-course/numerical-data) (visualising, outliers, log scaling)
-- Google — [Data Prep and Feature Engineering guide](https://developers.google.com/machine-learning/data-prep)
-- seaborn — [Visualising distributions of data](https://seaborn.pydata.org/tutorial/distributions.html) (`histplot`, `boxplot`)
-- NumPy — [`numpy.log1p`](https://numpy.org/doc/stable/reference/generated/numpy.log1p.html) and [`numpy.expm1`](https://numpy.org/doc/stable/reference/generated/numpy.expm1.html)
-- pandas — [`DataFrame.skew`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.skew.html) and [missing data guide](https://pandas.pydata.org/docs/user_guide/missing_data.html)
-
-Previous: [1.10 Module 1 Summary](05-module-1-summary.md) · Next: 2.4 Setting up the validation framework
+- [Playlist](https://www.youtube.com/playlist?list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR) 2.1 – 2.3 · [Module 2 notes](https://github.com/DataTalksClub/machine-learning-zoomcamp/tree/master/02-regression) · [Bookcamp chapter 2](https://livebook.manning.com/book/machine-learning-bookcamp/chapter-2)
+- [Google: Numerical data](https://developers.google.com/machine-learning/crash-course/numerical-data) · [seaborn: Distributions](https://seaborn.pydata.org/tutorial/distributions.html) · [`numpy.log1p`](https://numpy.org/doc/stable/reference/generated/numpy.log1p.html)

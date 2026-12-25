@@ -5,34 +5,42 @@ tags:
   - Supervised learning
 ---
 
-# ML vs Rule-Based Systems & Supervised Learning
+# ML vs Rules & Supervised Learning
 
 <span class="exam-tag">Lessons 1.1 – 1.3</span>
 
-| Lesson | Video | What you should get from it |
-|---|---|---|
-| 1.1 | [Introduction to Machine Learning](https://www.youtube.com/watch?v=z064DoidiKg&list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR) | What a model is: patterns learned from data, used to predict |
-| 1.2 | [ML vs Rule-Based Systems](https://www.youtube.com/watch?v=CeukwyUdaz8&list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR) | Why hand-written rules stop scaling, and how ML replaces them |
-| 1.3 | [Supervised Machine Learning](https://www.youtube.com/watch?v=j9kcEuGcC2Y&list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR) | Features `X`, target `y`, model `g(X) ≈ y`, and the problem types |
+!!! abstract "الدرس ده في 30 ثانية"
+    - **ML** = بدل ما تكتب القواعد، تدي الكمبيوتر **أمثلة** وهو يطلّع القواعد.
+    - **Features** = اللي نعرفه. **Target** = اللي عايزين نتوقعه. **Model** = اللي بينهم.
+    - القواعد اليدوي بتتكسر كل ما الدنيا تتغير. الـ ML **بتعيد تدريبه** على داتا جديدة.
+    - Supervised = `g(X) ≈ y`، وعندك الإجابات وقت التدريب.
+    - الـ target رقم؟ **regression**. فئة؟ **classification**. ترتيب؟ **ranking**.
 
-!!! tip "How to study this page"
-    Watch the three videos first (≈ 40 min total), then read this page top to bottom and run the code blocks. Every example uses tiny inline data — paste it into a notebook. Finish with the flashcards at the end.
+## 1. يعني إيه Machine Learning؟ {#what-is-ml}
 
-## 1. What is machine learning?
+تاجر عربيات مستعمل بيبص على العربية ويقولك سعرها. محدش اداله معادلة. شاف **آلاف** العربيات واتعلم. الـ ML بيعمل نفس الكلام بالداتا.
 
-**Machine learning (ML)** is a way to build software where, instead of writing the logic yourself, you give the computer **examples** and let it **learn the logic** (the patterns) from them.
-
-The classic example from the course is **pricing a used car**. An experienced dealer looks at the car's year, make, mileage, condition… and estimates a price. Nobody wrote down a formula — the dealer *learned* it from seeing thousands of cars. ML does the same thing with data:
-
-```mermaid
-flowchart LR
-    D["Data<br/>(cars + their real prices)"] --> T[Training]
-    T --> M["Model<br/>(learned patterns)"]
-    N["New car<br/>year, make, mileage…"] --> M
-    M --> P["Predicted price"]
-```
-
-Three words you must be comfortable with from day one:
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 290" role="img" aria-label="Training, then prediction">
+<marker id="m011" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="30" y="40" width="170" height="70" rx="3"/><text class="vz-label" x="115" y="71.5" text-anchor="middle">cars + real prices</text><text class="vz-sub" x="115" y="89.5" text-anchor="middle">data with answers</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="280" y="40" width="150" height="70" rx="3"/><text class="vz-label" x="355" y="80" text-anchor="middle">training</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="200,75 277,75" marker-end="url(#m011)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="510" y="40" width="180" height="70" rx="3"/><text class="vz-label" x="600" y="71.5" text-anchor="middle">model</text><text class="vz-sub" x="600" y="89.5" text-anchor="middle">learned patterns</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="430,75 507,75" marker-end="url(#m011)"/></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-hw" x="280" y="180" width="150" height="70" rx="3"/><text class="vz-label" x="355" y="211.5" text-anchor="middle">a new car</text><text class="vz-sub" x="355" y="229.5" text-anchor="middle">no price yet</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="430,215 590,215 590,113" marker-end="url(#m011)"/></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-kernel" x="30" y="180" width="170" height="70" rx="3"/><text class="vz-label" x="115" y="211.5" text-anchor="middle">13,200 USD</text><text class="vz-sub" x="115" y="229.5" text-anchor="middle">prediction</text></g>
+<g data-step="5" class="keep"><polyline class="vz-arrow-accent vz-dash" points="640,113 640,275 115,275 115,253" marker-end="url(#m011)"/></g>
+</svg>
+<ol class="mld-captions">
+<li>عربيات و<b>أسعارها الحقيقية</b>.</li>
+<li><b>Training</b>: الـ algorithm بيدوّر على العلاقة بينهم.</li>
+<li>اللي اتعلمه = <b>model</b>. في الآخر مجرد أرقام محفوظة.</li>
+<li>عربية جديدة، من غير سعر.</li>
+<li><b>Inference</b>: الـ model يتوقع السعر.</li>
+</ol>
+</div>
 
 | Term | Meaning | Car example |
 |---|---|---|
@@ -40,13 +48,11 @@ Three words you must be comfortable with from day one:
 | **Target** | The thing we want to predict (the output); also called **label** | price |
 | **Model** | The patterns extracted from the data; a function that turns features into a prediction | "newer + low mileage → higher price", learned as numbers |
 
-!!! note "Training vs inference"
-    **Training** = showing the algorithm data *with* the answers so it produces a model.
-    **Inference / prediction** = using the trained model on new data *without* answers. In MLOps you will hear these two words constantly: they are different jobs, often on different machines.
+كلمتين هتسمعهم كل يوم: **training** (داتا + إجابات ← model) و **inference** (model + داتا جديدة ← توقع). شغلتين مختلفتين، وغالباً على أجهزة مختلفة.
 
-## 2. Rule-based systems
+## 2. الطريقة القديمة: قواعد {#rules}
 
-Before ML, the normal way to solve a problem like **spam detection** was to write rules by hand. The course walks through exactly this: users complain about spam, you look at the spam emails and write rules for what you see.
+spam filter بـ `if`:
 
 ```python
 def is_spam_rules(email):
@@ -66,9 +72,7 @@ emails = [
 [is_spam_rules(e) for e in emails]   # -> [True, True, False]
 ```
 
-It works… until it doesn't. Look at the second email: it is a **real** email from your boss, but the `"deposit"` rule flags it — a **false positive**. So you add an exception, then spammers change their wording, so you add more rules…
-
-### Why rules stop scaling
+الإيميل التاني من **مديرك**، واتحسب spam علشان فيه كلمة deposit! ده **false positive**. فتزوّد استثناء. والـ spammers يغيّروا الكلام. فتزوّد قاعدة. وهكذا.
 
 | Problem | What happens in practice |
 |---|---|
@@ -78,21 +82,44 @@ It works… until it doesn't. Look at the second email: it is a **real** email f
 | **Binary answers only** | A rule says yes/no — no "how sure are we?" score to tune |
 | **Doesn't use all the data** | You only encode what a human noticed; subtle combinations are missed |
 
-This is a **maintenance** problem — the same reason you would not want 500 hand-written `iptables` rules instead of a policy engine.
+<div class="mld-quiz" data-answer="1">
+<p class="q">إيه أكبر مشكلة في القواعد اليدوي؟</p>
+<button>بطيئة</button>
+<button>كل تغيير في الدنيا = كود جديد و release جديد</button>
+<button>محتاجة GPU</button>
+<p class="why">مشكلة **maintenance**. زي 500 قاعدة iptables محدش فاهمها.</p>
+</div>
 
-## 3. The ML approach
+## 3. طريقة الـ ML
 
-The ML way keeps the useful part of the rules (the knowledge about what matters) but lets the model decide **how much** each signal matters. The course describes three steps:
+<div class="mld-stepper" data-interval="3600">
+<svg viewBox="0 0 720 270" role="img" aria-label="Rules versus machine learning">
+<marker id="m012" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-only="1"><rect class="vz-box vz-hw" x="40" y="40" width="150" height="60" rx="3"/><text class="vz-label" x="115" y="75" text-anchor="middle">data</text></g>
+<g data-only="1"><rect class="vz-box vz-hw" x="40" y="150" width="150" height="60" rx="3"/><text class="vz-label" x="115" y="185" text-anchor="middle">rules you wrote</text></g>
+<g data-only="1"><rect class="vz-box vz-shell" x="290" y="95" width="150" height="70" rx="3"/><text class="vz-label" x="365" y="135" text-anchor="middle">software</text></g>
+<g data-only="1"><rect class="vz-box vz-app" x="540" y="95" width="140" height="70" rx="3"/><text class="vz-label" x="610" y="135" text-anchor="middle">answers</text></g>
+<g data-only="1"><polyline class="vz-arrow" points="190,70 287,115" marker-end="url(#m012)"/></g>
+<g data-only="1"><polyline class="vz-arrow" points="190,180 287,145" marker-end="url(#m012)"/></g>
+<g data-only="1"><polyline class="vz-arrow" points="440,130 537,130" marker-end="url(#m012)"/></g>
+<g data-only="2"><rect class="vz-box vz-hw" x="40" y="40" width="150" height="60" rx="3"/><text class="vz-label" x="115" y="75" text-anchor="middle">data</text></g>
+<g data-only="2"><rect class="vz-box vz-app" x="40" y="150" width="150" height="60" rx="3"/><text class="vz-label" x="115" y="185" text-anchor="middle">answers</text></g>
+<g data-only="2"><rect class="vz-box vz-shell" x="290" y="95" width="150" height="70" rx="3"/><text class="vz-label" x="365" y="135" text-anchor="middle">ML training</text></g>
+<g data-only="2"><rect class="vz-box vz-kernel" x="540" y="95" width="140" height="70" rx="3"/><text class="vz-label" x="610" y="126.5" text-anchor="middle">the rules</text><text class="vz-sub" x="610" y="144.5" text-anchor="middle">= the model</text></g>
+<g data-only="2"><polyline class="vz-arrow" points="190,70 287,115" marker-end="url(#m012)"/></g>
+<g data-only="2"><polyline class="vz-arrow" points="190,180 287,145" marker-end="url(#m012)"/></g>
+<g data-only="2"><polyline class="vz-arrow" points="440,130 537,130" marker-end="url(#m012)"/></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="245" text-anchor="middle">the arrows are swapped</text></g>
+</svg>
+<ol class="mld-captions">
+<li><b>برمجة عادية</b>: داتا + قواعد ← إجابات.</li>
+<li><b>ML</b>: داتا + إجابات ← <b>القواعد</b>.</li>
+</ol>
+</div>
 
-```mermaid
-flowchart LR
-    A["1. Get data<br/>emails + spam/not-spam<br/>(users click 'Report spam')"] --> B["2. Define & compute features<br/>turn each email into numbers"]
-    B --> C["3. Train & use a model<br/>it outputs a probability"]
-```
+**1. الداتا**: كل ضغطة على *Report spam* = مثال بإجابته، ببلاش.
 
-**Step 1 – data.** Every time a user clicks *Report spam* (or *Not spam*), you get a labelled example for free.
-
-**Step 2 – features.** A model only understands numbers, so each email becomes a row of numbers. A great starting point is to **turn your old rules into features** — the rules stop being decisions and become *inputs*:
+**2. الـ features**: الـ model بيفهم أرقام بس. والحيلة: **قواعدك القديمة تبقى features**.
 
 ```python
 import numpy as np
@@ -109,7 +136,7 @@ def features(email):
 features({"sender": "promotions@online.com", "title": "Big sale", "body": "50% off"})   # -> [0, 0, 1, 1, 0]
 ```
 
-**Step 3 – train, then predict.** We give the algorithm the feature rows **`X`** and the user labels **`y`** (1 = spam, 0 = not spam):
+**3. درّب وتوقّع**:
 
 ```python
 import numpy as np
@@ -139,12 +166,9 @@ boss_email = np.array([[1, 1, 0, 0, 1]])  # company sender, mentions deposit
 bool(model.predict_proba(boss_email)[0, 1] > 0.5)   # -> False   no false positive this time
 ```
 
-The model does not answer *yes/no*; it returns a **probability**. You choose the **decision threshold** (0.5 here). A bank might move it to 0.8 so that fewer real emails land in spam — that is a business decision, not a code change.
+الـ model فهم إن *deposit + online.com* مشبوه، و *deposit* لوحدها (المدير) عادي. محدش كتبله ده.
 
-!!! info "Notice what changed"
-    The `"deposit"` signal is now just one input. The model learned from the data that *deposit + @online.com* is suspicious, while *deposit* alone (your boss's email) is not. When spammers change tactics, you **retrain on new labelled data** instead of rewriting code — and automating that retraining is exactly what MLOps is about.
-
-### Rules vs ML at a glance
+وبيرجّع **احتمال** مش أيوه/لا. إنت اللي بتختار الـ **threshold**: بنك ممكن يحطه 0.8 علشان مايضيعش إيميل مهم. قرار business، من غير تدريب جديد.
 
 | | Rule-based | Machine learning |
 |---|---|---|
@@ -155,24 +179,27 @@ The model does not answer *yes/no*; it returns a **probability**. You choose the
 | Explainability | Fully transparent | Depends on the model (linear models are easy, deep nets are hard) |
 | Best when | Logic is simple, stable, or legally required | Logic is fuzzy, changes often, many signals interact |
 
-!!! tip "Rules are not dead"
-    Real systems are usually **hybrid**: hard rules for things that must always hold (block a known-malicious domain, legal/compliance checks), ML for the fuzzy part, and rules reused as **features**. Google's *Rules of ML* even advises launching with a simple heuristic first and switching to ML once you have data and the heuristic gets too complex.
+!!! tip "القواعد لسه ليها مكان"
+    الأنظمة الحقيقية خليط: قواعد للحاجات اللي **لازم** تحصل (block لـ domain معروف، قانون)، و ML للجزء الرمادي. ونصيحة Google: ابدأ بقاعدة بسيطة، وروح للـ ML لما تتعقد.
 
-## 4. Supervised learning
+<div class="mld-quiz" data-answer="1">
+<p class="q">خصم 10% لأي order فوق 1000 جنيه. ML؟</p>
+<button>أيوه</button>
+<button>لأ، <code>if</code></button>
+<p class="why">قاعدة بسيطة وثابتة ومعروفة. الـ ML هنا تعقيد من غير فايدة.</p>
+</div>
 
-Everything above is **supervised learning**: we *supervise* the algorithm by showing it the correct answers (labels) during training — "this email is spam", "this car sold for \$12,000".
+## 4. Supervised learning {#supervised}
 
-### The formal picture
-
-- **Feature matrix `X`** — a 2-D table: one **row per object** (email, car, customer), one **column per feature**.
-- **Target vector `y`** — 1-D: one answer per row.
-- **Model `g`** — a function that takes `X` and produces predictions as close to `y` as possible:
+"Supervised" لأن معاك **الإجابات** وقت التدريب.
 
 ```text
-g(X) ≈ y        g = model    X = feature matrix    y = target vector
+g(X) ≈ y
 ```
 
-**Training** means finding the `g` that makes this approximation as good as possible on the data we have.
+- **`X`**: جدول. صف لكل عربية، وعمود لكل feature. **دايماً 2-D**.
+- **`y`**: الإجابات. **1-D**.
+- **`g`**: الـ model. والتدريب = تدوّر على أحسن `g`.
 
 ```python
 import numpy as np
@@ -188,12 +215,32 @@ X.shape   # -> (3, 3)   3 cars (rows) × 3 features (columns)
 y.shape   # -> (3,)     one target per car
 ```
 
-!!! warning "Common beginner confusion"
-    `X` is **2-D** even when you have a single feature (shape `(n, 1)`), and `y` is **1-D**. scikit-learn will complain if you pass a 1-D `X`. Rows of `X` and entries of `y` must line up: row *i* of `X` is described by `y[i]`.
+!!! warning "أول error هيقابلك"
+    feature واحدة؟ لسه لازم `(n, 1)`: `X.reshape(-1, 1)`.
 
-### Types of supervised learning
+### أنواعه {#types}
 
-The **type of the target** decides the type of problem:
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 280" role="img" aria-label="What is the target">
+<marker id="m013" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="270" y="20" width="180" height="60" rx="3"/><text class="vz-label" x="360" y="55" text-anchor="middle">what is y?</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="30" y="130" width="180" height="60" rx="3"/><text class="vz-label" x="120" y="156.5" text-anchor="middle">regression</text><text class="vz-sub" x="120" y="174.5" text-anchor="middle">a number</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="300,80 150,127" marker-end="url(#m013)"/></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="250" text-anchor="middle">price, delivery time, CPU next hour</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="270" y="130" width="180" height="60" rx="3"/><text class="vz-label" x="360" y="156.5" text-anchor="middle">classification</text><text class="vz-sub" x="360" y="174.5" text-anchor="middle">a category</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="360,80 360,127" marker-end="url(#m013)"/></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="250" text-anchor="middle">spam or not, cat / dog / car</text></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-kernel" x="510" y="130" width="180" height="60" rx="3"/><text class="vz-label" x="600" y="156.5" text-anchor="middle">ranking</text><text class="vz-sub" x="600" y="174.5" text-anchor="middle">an order</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="420,80 570,127" marker-end="url(#m013)"/></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="250" text-anchor="middle">search results, recommendations</text></g>
+</svg>
+<ol class="mld-captions">
+<li>بص على الـ <b>target</b>. هو اللي بيحدد كل حاجة.</li>
+<li><b>رقم</b> ← regression.</li>
+<li><b>فئة</b> ← classification. اتنين = binary، أكتر = multiclass.</li>
+<li><b>ترتيب</b> ← ranking. score لكل حاجة ورتّب.</li>
+</ol>
+</div>
 
 | Type | Target `y` is… | Example | Typical output |
 |---|---|---|---|
@@ -202,16 +249,7 @@ The **type of the target** decides the type of problem:
 | **Classification – multiclass** | One of **many** classes | Photo is cat / dog / car; ticket goes to team A/B/C | probability per class |
 | **Ranking** | An order of items | Search results, recommendations | a score per item, sorted |
 
-```mermaid
-flowchart TD
-    Q{"What is the target?"} -->|a number| R[Regression]
-    Q -->|a category| C{"How many categories?"}
-    C -->|two| B[Binary classification]
-    C -->|more than two| M[Multiclass classification]
-    Q -->|an order of items| K[Ranking]
-```
-
-Regression in five lines — the same `fit` / `predict` pattern as the spam example:
+Regression في 5 أسطر:
 
 ```python
 import numpy as np
@@ -225,7 +263,7 @@ round(float(model.predict([[5]])[0]))   # -> 8000   price of a 5-year-old car
 round(float(model.coef_[0]))            # -> -3000  each year costs 3000
 ```
 
-Multiclass classification — the model returns one probability per class, and they sum to 1:
+Multiclass (الاحتمالات مجموعها 1):
 
 ```python
 import numpy as np
@@ -241,10 +279,23 @@ model.predict([[1300, 0]]).tolist()                   # -> ['car']
 round(float(model.predict_proba([[4, 1]]).sum()), 6)  # -> 1.0
 ```
 
-!!! note "Ranking in one sentence"
-    A recommender scores every candidate item for a user (e.g. probability they click) and shows the top-k. Under the hood it is often a classifier whose **scores are used for sorting** rather than thresholded.
+<div class="mld-quiz" data-answer="0">
+<p class="q">كام pod هتحتاج الساعة الجاية؟</p>
+<button>Regression</button>
+<button>Binary classification</button>
+<button>Ranking</button>
+<p class="why">رقم.</p>
+</div>
 
-### Where supervised learning sits
+<div class="mld-quiz" data-answer="1">
+<p class="q">ticket يروح لأنهي فريق من 5؟</p>
+<button>Regression</button>
+<button>Multiclass classification</button>
+<button>Binary</button>
+<p class="why"></p>
+</div>
+
+### وغير الـ supervised؟
 
 | Family | Has labels? | Example |
 |---|---|---|
@@ -252,16 +303,14 @@ round(float(model.predict_proba([[4, 1]]).sum()), 6)  # -> 1.0
 | **Unsupervised** | No — only `X` | Customer segmentation (clustering), anomaly detection on metrics |
 | **Reinforcement** | Reward signal from actions | Game-playing agents, robotics, LLM fine-tuning with feedback |
 
-## 5. The DevOps/MLOps angle
+## 5. عين الـ MLOps {#mlops}
 
-Things that matter once a model leaves the notebook:
+- الـ model **artifact** زي الـ container image: version، تخزين، promotion.
+- التدريب **batch job** (ساعات و GPU). الـ inference **service** (latency و autoscaling).
+- الـ features لازم تتحسب **بنفس الكود** في التدريب والـ API. فرق بسيط = **training–serving skew**: الـ model يغلط ومفيش error.
+- الداتا بتقدم. راقب، وعيد التدريب. **اللفة دي هي الـ MLOps**.
 
-- **A model is an artifact**, like a container image: version it, store it, promote it through environments.
-- **Training and inference are separate workloads** — training is a batch job (GPU, hours), inference is a service (latency, autoscaling).
-- **Features must be computed the same way in training and serving.** If training uses `len(title) > 10` and the API uses `> 12`, the model silently degrades (*training–serving skew*).
-- **Labels age.** Spammers adapt, prices change — models must be monitored and retrained. That loop *is* MLOps.
-
-## 6. Common mistakes juniors make
+## 6. أخطاء شائعة
 
 | Mistake | Better |
 |---|---|
@@ -271,57 +320,30 @@ Things that matter once a model leaves the notebook:
 | Confusing classification and regression | Look at the target: number → regression, category → classification |
 | Passing a 1-D `X` | `X` is always 2-D: `X.reshape(-1, 1)` for one feature |
 
-## Practice questions
+## Exercises
 
-??? question "In the car-price problem, what are the features and what is the target?"
-    Features: year, make, model, mileage, engine, condition… (what we know). Target: the price (what we want to predict).
+??? question "1. كارت ائتمان: عملية نصب ولا لأ؟ النوع، و 3 features."
+    Binary classification. المبلغ، البلد مختلفة عن المعتاد؟، كام عملية في آخر ساعة.
 
-??? question "Give three reasons a rule-based spam filter becomes hard to maintain."
-    Spammers change tactics so rules need constant updates; rules conflict and interact in unexpected ways; every change is a code change and redeploy; rules give only yes/no without a confidence score.
+??? question "2. اذكر 3 أسباب إن قواعد الـ spam صعبة الصيانة."
+    الـ spammers بيغيّروا، القواعد بتتعارض، وكل تعديل release. وفوقهم: مفيش درجة ثقة.
 
-??? question "What are the three steps of the ML approach to spam detection?"
-    1) Get data — emails labelled spam / not spam (e.g. from the "Report spam" button). 2) Define and compute features — turn each email into numbers (old rules make good features). 3) Train a model, then use it to predict a spam probability and apply a threshold.
+??? question "3. ليه احتمال مش أيوه/لا؟"
+    علشان توازن بين الـ false positives والـ false negatives، وتغيّر الـ threshold من غير تدريب.
 
-??? question "What does g(X) ≈ y mean?"
-    `X` is the feature matrix (rows = objects, columns = features), `y` is the target vector, and `g` is the model. Training finds a `g` whose predictions on `X` are as close as possible to the true `y`.
-
-??? question "Predicting tomorrow's number of support tickets — regression or classification?"
-    Regression: the target is a number.
-
-??? question "Routing a support ticket to one of 5 teams — which type?"
-    Multiclass classification: one of more than two categories.
-
-??? question "Why does the spam model output a probability instead of yes/no, and who picks the threshold?"
-    A probability lets you trade off false positives against false negatives. The threshold is a product/business decision (e.g. stricter for a bank) and can be changed without retraining.
-
-??? question "When would you still choose a rule over ML?"
-    When the logic is simple and stable, when there is no labelled data yet, or when behaviour must be fully explainable/guaranteed (compliance, hard blocks). Often you combine both.
+??? question "4. مفيش عندك labels. تعمل إيه؟"
+    زرار feedback، أو logs فيها النتيجة، أو label يدوي لعينة. من غير labels مفيش supervised.
 
 ## Quick recap
 
-- [x] **ML** = learn patterns from examples instead of hand-coding logic; the learned patterns are the **model**.
-- [x] **Features** = what we know (inputs); **target/label** = what we predict (output).
-- [x] **Rule-based** systems break as the world changes; ML adapts by **retraining on new data**.
-- [x] ML approach: **get labelled data → compute features → train model → predict probability → threshold**.
-- [x] **Supervised learning**: `g(X) ≈ y` — `X` 2-D feature matrix, `y` 1-D target.
-- [x] Target type picks the problem: **regression** (number), **classification** (binary / multiclass), **ranking** (order).
+- [x] أمثلة بدل قواعد.
+- [x] Features ← model ← target.
+- [x] داتا ← features ← تدريب ← احتمال ← threshold.
+- [x] `X` 2-D، `y` 1-D.
+- [x] regression · classification · ranking.
 
 ## Resources
 
-**Course material (primary)**
-
-- ML Zoomcamp videos: [1.1](https://www.youtube.com/watch?v=z064DoidiKg&list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR) · [1.2](https://www.youtube.com/watch?v=CeukwyUdaz8&list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR) · [1.3](https://www.youtube.com/watch?v=j9kcEuGcC2Y&list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR)
-- Course notes on GitHub: [Module 1 – Introduction](https://github.com/DataTalksClub/machine-learning-zoomcamp/tree/master/01-intro) ([1.2 notes](https://github.com/DataTalksClub/machine-learning-zoomcamp/blob/master/01-intro/02-ml-vs-rules.md), [1.3 notes](https://github.com/DataTalksClub/machine-learning-zoomcamp/blob/master/01-intro/03-supervised-ml.md))
-- Book the course is based on: Alexey Grigorev, [*Machine Learning Bookcamp*](https://www.manning.com/books/machine-learning-bookcamp) (Manning), chapter 1
-
-**Trusted references to go deeper**
-
-- Google — [Intro to ML: Supervised learning](https://developers.google.com/machine-learning/intro-to-ml/supervised) (features, labels, regression vs classification, with quizzes)
-- Google — [Machine Learning Crash Course](https://developers.google.com/machine-learning/crash-course) (free, hands-on)
-- Google — [Rules of Machine Learning](https://developers.google.com/machine-learning/guides/rules-of-ml) (when to start with heuristics, when to move to ML — great for engineers)
-- scikit-learn — [Supervised learning user guide](https://scikit-learn.org/stable/supervised_learning.html) and [Getting started](https://scikit-learn.org/stable/getting_started.html) (`fit` / `predict` API)
-- Andrew Ng — [Machine Learning Specialization](https://www.coursera.org/specializations/machine-learning-introduction), Course 1 Week 1 (supervised vs unsupervised; audit for free)
-
-Related pages on this site: [NumPy for Machine Learning](../numpy/12-numpy-for-ml.md) · [pandas for Machine Learning](../pandas/12-pandas-for-ml.md)
-
-Next lesson: [1.4 – 1.5 CRISP-DM & Model Selection](02-crisp-dm-model-selection.md)
+- الفيديوهات: [1.1](https://www.youtube.com/watch?v=z064DoidiKg&list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR) · [1.2](https://www.youtube.com/watch?v=CeukwyUdaz8&list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR) · [1.3](https://www.youtube.com/watch?v=j9kcEuGcC2Y&list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR) · [Module 1 notes](https://github.com/DataTalksClub/machine-learning-zoomcamp/tree/master/01-intro)
+- Google: [Supervised learning](https://developers.google.com/machine-learning/intro-to-ml/supervised) · [ML Crash Course](https://developers.google.com/machine-learning/crash-course) · [Rules of ML](https://developers.google.com/machine-learning/guides/rules-of-ml)
+- [scikit-learn: Getting started](https://scikit-learn.org/stable/getting_started.html) · كتاب [Machine Learning Bookcamp](https://www.manning.com/books/machine-learning-bookcamp) chapter 1

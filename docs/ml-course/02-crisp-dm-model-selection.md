@@ -5,118 +5,81 @@ tags:
   - Model selection
 ---
 
-# CRISP-DM & the Model Selection Process
+# CRISP-DM & Model Selection
 
 <span class="exam-tag">Lessons 1.4 – 1.5</span>
 
-| Lesson | Video | What you should get from it |
-|---|---|---|
-| 1.4 | [CRISP-DM](https://www.youtube.com/watch?v=dCa3JvmJbr0&list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR) | The 6-step process an ML project follows, from business problem to deployment |
-| 1.5 | [Model Selection Process](https://www.youtube.com/watch?v=OH_R0Sl9neM&list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR) | How to pick the best model honestly: train / validation / test split |
+!!! abstract "الدرس ده في 30 ثانية"
+    - **CRISP-DM** = 6 خطوات لأي مشروع ML، وهي **لفة** مش سلم.
+    - أول خطوة: هدف **بيتقاس**. "نقلل الـ spam" لأ. "نقلل الشكاوي 50%" أيوه.
+    - قسّم الداتا: **Train** يتعلم · **Validation** تختار · **Test** مرة واحدة في الآخر.
+    - جربت 100 model؟ واحد فيهم هيطلع حلو **بالحظ**. الـ test بيكشفه.
 
-!!! tip "How to study this page"
-    Watch the two videos (≈ 35 min), then read this page and run the code. Previous lesson: [ML vs Rules & Supervised Learning](01-ml-vs-rules-supervised.md) — you need `X`, `y` and `fit` / `predict` from there.
+## 1. ليه محتاج process؟
 
-## 1. Why ML projects need a process
+الـ `model.fit()` حوالي **10–20%** من المشروع. الباقي: تفهم المشكلة، تجيب الداتا وتنضفها، وتشغّله. من غير process ناس كتير بتعمل model ممتاز بيحل مشكلة غلط.
 
-Training a model is maybe **10–20 %** of an ML project. The rest is understanding the problem, finding and cleaning data, checking the result actually helps the business, and running it in production. Without a process, teams build an impressive model that solves the wrong problem — or one that can never be deployed.
+## 2. CRISP-DM {#crisp-dm}
 
-**CRISP-DM** (*CRoss-Industry Standard Process for Data Mining*) is the classic answer. It was written in 1996–2000 by a consortium of companies (including SPSS, later IBM), long before "MLOps" existed, and it is still the most common way to describe an ML project. If you know Scrum or the DevOps loop, think of it as the same idea for ML.
+من أواخر التسعينات، ولسه الأشهر.
 
-## 2. CRISP-DM — the six steps
+<div class="mld-stepper" data-interval="3000">
+<svg viewBox="0 0 720 330" role="img" aria-label="The CRISP-DM loop">
+<marker id="m021" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-kernel" x="40" y="40" width="180" height="70" rx="3"/><text class="vz-label" x="130" y="71.5" text-anchor="middle">1 business</text><text class="vz-sub" x="130" y="89.5" text-anchor="middle">goal you can measure</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="270" y="40" width="180" height="70" rx="3"/><text class="vz-label" x="360" y="71.5" text-anchor="middle">2 data</text><text class="vz-sub" x="360" y="89.5" text-anchor="middle">do we have it?</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="220,65 267,65" marker-end="url(#m021)"/></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="270,90 223,90" marker-end="url(#m021)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="500" y="40" width="180" height="70" rx="3"/><text class="vz-label" x="590" y="71.5" text-anchor="middle">3 preparation</text><text class="vz-sub" x="590" y="89.5" text-anchor="middle">X and y</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="450,75 497,75" marker-end="url(#m021)"/></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-app" x="500" y="200" width="180" height="70" rx="3"/><text class="vz-label" x="590" y="231.5" text-anchor="middle">4 modeling</text><text class="vz-sub" x="590" y="249.5" text-anchor="middle">try several</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="575,110 575,197" marker-end="url(#m021)"/></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="610,200 610,113" marker-end="url(#m021)"/></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-hw" x="270" y="200" width="180" height="70" rx="3"/><text class="vz-label" x="360" y="231.5" text-anchor="middle">5 evaluation</text><text class="vz-sub" x="360" y="249.5" text-anchor="middle">goal reached?</text></g>
+<g data-step="5" class="keep"><polyline class="vz-arrow" points="500,235 453,235" marker-end="url(#m021)"/></g>
+<g data-step="6" class="keep"><rect class="vz-box vz-app" x="40" y="200" width="180" height="70" rx="3"/><text class="vz-label" x="130" y="231.5" text-anchor="middle">6 deployment</text><text class="vz-sub" x="130" y="249.5" text-anchor="middle">real users</text></g>
+<g data-step="6" class="keep"><polyline class="vz-arrow" points="270,235 223,235" marker-end="url(#m021)"/></g>
+<g data-only="7"><polyline class="vz-arrow-accent vz-dash" points="130,200 130,113" marker-end="url(#m021)"/></g>
+<g data-only="7"><polyline class="vz-arrow-accent vz-dash" points="330,200 330,155 160,155 160,113" marker-end="url(#m021)"/></g>
+<g data-only="7"><text class="vz-label" style="fill:var(--vz-accent)" x="410" y="310" text-anchor="middle">and around again</text></g>
+</svg>
+<ol class="mld-captions">
+<li><b>Business</b>: المشكلة إيه؟ وهنعرف إننا نجحنا إزاي؟</li>
+<li><b>Data understanding</b>: الداتا موجودة؟ موثوقة؟ كفاية؟ (وممكن ترجّعك للأولى.)</li>
+<li><b>Preparation</b>: نضّف وطلّع X و y. <b>أكبر جزء في الشغل</b>.</li>
+<li><b>Modeling</b>: جرّب كذا واحد. محتاج features أحسن؟ ارجع خطوة.</li>
+<li><b>Evaluation</b>: وصلنا للهدف بتاع خطوة 1؟</li>
+<li><b>Deployment</b>: لشوية مستخدمين الأول، وبعدين الكل.</li>
+<li>ومن الأول. داتا جديدة ومشاكل جديدة.</li>
+</ol>
+</div>
 
-```mermaid
-flowchart LR
-    B[1. Business<br/>understanding] <--> DU[2. Data<br/>understanding]
-    DU --> DP[3. Data<br/>preparation]
-    DP <--> M[4. Modeling]
-    M --> E[5. Evaluation]
-    E --> D[6. Deployment]
-    E -.->|goal not met| B
-    D -.->|next iteration| B
-```
+### على مثال الـ spam
 
-The arrows going **back** matter: CRISP-DM is a **loop**, not a waterfall. You are expected to return to earlier steps many times.
+| الخطوة | نسأل إيه |
+|---|---|
+| 1. Business | كام في المية بيشتكوا؟ محتاجين ML أصلاً؟ الهدف: **الشكاوي تقل 50%** |
+| 2. Data | بنسجل زرار *Report spam*؟ الناس بتدوسه غلط؟ عندنا كام مثال؟ |
+| 3. Preparation | نشيل المكرر، pipeline من raw لـ features |
+| 4. Modeling | logistic regression، tree، boosting… ونقارن بعدل |
+| 5. Evaluation | الشكاوي **فعلاً** قلت؟ |
+| 6. Deployment | canary / A/B، وبعدين monitoring و logging |
 
-We follow the course's running example — the **spam filter** from the last lesson.
+!!! note "زي الـ SLO"
+    هدف بيتقاس قبل ما تبني. من غيره مش هتعرف تقول المشروع نجح.
 
-### Step 1 – Business understanding
+<div class="mld-quiz" data-answer="1">
+<p class="q">الـ model accuracy 95%، بس الشكاوي زي ما هي. نجحنا؟</p>
+<button>أيوه</button>
+<button>لأ</button>
+<p class="why">الـ evaluation بتقيس **هدف الـ business**. ممكن بيمسك spam محدش كان بيشتكي منه.</p>
+</div>
 
-> *What problem are we solving, and how will we know we succeeded?*
+نصيحة الكورس: **ابدأ بسيط، انزل production، واتعلم.** model بسيط شغال أحسن من واحد مثالي في notebook.
 
-- **Identify the business problem.** Users complain about spam. How big is the problem — 5 % of users or 50 %?
-- **Do we actually need ML?** Maybe a few rules or blocking one sender fixes most of it (see [rules vs ML](01-ml-vs-rules-supervised.md#2-rule-based-systems)).
-- **Define a measurable goal.** "Reduce the amount of spam messages" is not measurable; **"reduce spam complaints by 50 %"** is.
+### فين الـ MLOps؟
 
-!!! note "Engineer's translation"
-    This is the equivalent of defining an **SLO before you build the service**. No measurable goal → no way to say if the project worked.
-
-### Step 2 – Data understanding
-
-> *Do we have the data to solve it?*
-
-- What data is available? Do we record when users click **Report spam**?
-- Is it **reliable**? Do users click it by mistake? Do they report newsletters they subscribed to?
-- Is there **enough** of it? Is it tracked correctly (no gaps, no duplicates)?
-- Do we need to **collect more** (start logging something new, buy data, label manually)?
-
-What you learn here can send you **back to step 1** — e.g. "we can't measure complaints reliably, let's redefine the goal".
-
-### Step 3 – Data preparation
-
-> *Turn raw data into something a model can learn from.*
-
-- Clean the data (remove noise, duplicates, broken records).
-- Build **pipelines** that turn raw data → clean data → features.
-- Produce the final **tabular** form: feature matrix **`X`** and target **`y`**.
-
-This is usually the **biggest** chunk of work — and where your data-engineering and DevOps skills (pipelines, scheduling, reproducibility) pay off. The [pandas](../pandas/index.md) section of this site covers the tools.
-
-### Step 4 – Modeling
-
-> *Train models and pick the best one.*
-
-- Try several model families: logistic regression, decision tree, gradient boosting, neural network…
-- Compare them **fairly** (that is the model-selection process in section 3 below).
-- Often you discover you need better features → go **back to data preparation**.
-
-### Step 5 – Evaluation
-
-> *Did we reach the business goal from step 1?*
-
-- Measure against the goal: did spam complaints actually drop by 50 %?
-- Look back: was the goal realistic? Did we solve the right problem? Should we stop, adjust the goal, or collect more data?
-
-This is **not** the same as model accuracy. A model can be 95 % accurate and still not reduce complaints (e.g. it catches spam nobody complained about).
-
-### Step 6 – Deployment
-
-> *Put it in front of real users.*
-
-- In practice evaluation and deployment are often combined as **online evaluation**: roll the model out to a small share of users first and compare (canary / A/B test).
-- Then roll out to everyone, with proper engineering: **monitoring, alerting, logging, scalability, maintainability**.
-- After deployment the loop starts again — new data, new problems, new iteration.
-
-!!! info "Start simple, iterate"
-    The course's key advice: **start with a simple model, ship it, learn from feedback, then improve.** A basic model in production teaches you more than a perfect model in a notebook.
-
-### CRISP-DM at a glance
-
-| Step | Key question | Typical output |
-|---|---|---|
-| 1. Business understanding | What's the problem and the measurable goal? | Goal + success metric ("−50 % spam complaints") |
-| 2. Data understanding | Do we have reliable, sufficient data? | Data inventory, quality notes, "collect more" decisions |
-| 3. Data preparation | How do we get clean `X` and `y`? | Cleaning + feature pipelines |
-| 4. Modeling | Which model works best? | Trained, selected model |
-| 5. Evaluation | Did we reach the business goal? | Go / no-go, new goal, lessons learned |
-| 6. Deployment | How do we serve it reliably? | Model in production + monitoring |
-
-### Where MLOps fits
-
-CRISP-DM is light on what happens **after** deployment. Modern variants make that explicit:
-
-- **CRISP-ML(Q)** (2021) adds quality assurance to every phase and a dedicated **monitoring & maintenance** phase.
-- The MLOps lifecycle you'll see in tools like MLflow, Kubeflow and SageMaker is essentially steps 3 → 6 **automated**: data pipelines, training pipelines, model registry, deployment, monitoring, retraining.
+الخطوات 3 ← 6 لما تبقى **أوتوماتيك**:
 
 | CRISP-DM step | MLOps / DevOps equivalent |
 |---|---|
@@ -126,20 +89,41 @@ CRISP-DM is light on what happens **after** deployment. Modern variants make tha
 | Evaluation | Offline metrics + online A/B tests |
 | Deployment | Model serving, CI/CD for models, canary releases, monitoring & drift detection |
 
-## 3. The model selection process
+**CRISP-ML(Q)** (2021) زوّدت مرحلة monitoring صريحة.
 
-In step 4 we train several models. **How do we decide which one is best?** The naive answer — "the one with the best score on the data it was trained on" — is wrong, because a model can simply **memorise** its training data.
+## 3. إزاي تختار أحسن model؟ {#model-selection}
 
-### The idea: hold data out
+غلطة البداية: "ده جايب 99% على الداتا اللي اتدرب عليها". طبعاً! **حفظها**. زي طالب شاف الامتحان قبلها.
 
-Pretend you are in production. In real life the model predicts on **new** data it has never seen. So we hide part of our data during training and use it as "fake future data":
-
-```mermaid
-flowchart LR
-    A[All labelled data] --> T["Train 60%<br/>model learns here"]
-    A --> V["Validation 20%<br/>compare models here"]
-    A --> S["Test 20%<br/>final check, used once"]
-```
+<div class="mld-stepper" data-interval="3600">
+<svg viewBox="0 0 720 290" role="img" aria-label="Train, validation and test">
+<marker id="m022" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="30" y="40" width="400" height="60" rx="3"/><text class="vz-label" x="230" y="66.5" text-anchor="middle">train 60%</text><text class="vz-sub" x="230" y="84.5" text-anchor="middle">learn</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="436" y="40" width="128" height="60" rx="3"/><text class="vz-label" x="500" y="66.5" text-anchor="middle">val 20%</text><text class="vz-sub" x="500" y="84.5" text-anchor="middle">choose</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-kernel" x="570" y="40" width="128" height="60" rx="3"/><text class="vz-label" x="634" y="66.5" text-anchor="middle">test 20%</text><text class="vz-sub" x="634" y="84.5" text-anchor="middle">once</text></g>
+<g data-only="4"><rect class="vz-box vz-hw" x="100" y="150" width="120" height="50" rx="3"/><text class="vz-label" x="160" y="180" text-anchor="middle">model A</text></g>
+<g data-only="4"><rect class="vz-box vz-hw" x="240" y="150" width="120" height="50" rx="3"/><text class="vz-label" x="300" y="180" text-anchor="middle">model B</text></g>
+<g data-only="4"><rect class="vz-box vz-hw" x="380" y="150" width="120" height="50" rx="3"/><text class="vz-label" x="440" y="180" text-anchor="middle">model C</text></g>
+<g data-only="4"><polyline class="vz-arrow" points="160,100 160,147" marker-end="url(#m022)"/></g>
+<g data-only="4"><polyline class="vz-arrow" points="300,100 300,147" marker-end="url(#m022)"/></g>
+<g data-only="4"><polyline class="vz-arrow" points="400,100 430,147" marker-end="url(#m022)"/></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="300" y="240" text-anchor="middle">all trained on train</text></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-hw" x="100" y="150" width="120" height="50" rx="3"/><text class="vz-label" x="160" y="171.5" text-anchor="middle">model A</text><text class="vz-sub" x="160" y="189.5" text-anchor="middle">val 0.81</text></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-hw" x="240" y="150" width="120" height="50" rx="3"/><text class="vz-label" x="300" y="171.5" text-anchor="middle">model B</text><text class="vz-sub" x="300" y="189.5" text-anchor="middle">val 0.90</text></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-app" x="380" y="150" width="120" height="50" rx="3"/><text class="vz-label" x="440" y="171.5" text-anchor="middle">model C</text><text class="vz-sub" x="440" y="189.5" text-anchor="middle">val 0.95</text></g>
+<g data-only="5"><text class="vz-label" style="fill:var(--vz-accent)" x="300" y="240" text-anchor="middle">the best on validation wins</text></g>
+<g data-only="6"><polyline class="vz-arrow" points="500,175 634,175 634,103" marker-end="url(#m022)"/></g>
+<g data-only="6"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="260" text-anchor="middle">test 0.92: close to 0.95, trust it</text></g>
+</svg>
+<ol class="mld-captions">
+<li><b>Train</b>: المذاكرة.</li>
+<li><b>Validation</b>: امتحان تجريبي تقارن بيه.</li>
+<li><b>Test</b>: الامتحان النهائي. <b>مقفول</b>.</li>
+<li>درّب كل الـ models على الـ train.</li>
+<li>قارنهم على الـ validation.</li>
+<li>الكسبان بس يتجرب على الـ test، <b>مرة واحدة</b>.</li>
+</ol>
+</div>
 
 | Split | Used for | Rule |
 |---|---|---|
@@ -147,11 +131,11 @@ flowchart LR
 | **Validation** | Comparing models / settings and choosing the best | The model never trains on it |
 | **Test** | One final, honest estimate of performance | Look at it **once**, at the very end |
 
-### Why we need *both* validation and test
+### ليه test و validation الاتنين؟
 
-The course explains this with the **multiple comparisons problem**. If you try many models on the same validation set, one of them can look great **just by luck** — like flipping 100 coins and celebrating the one that landed heads 7 times in a row.
+ارمي 100 عملة 7 مرات. غالباً واحدة هتجيب 7 صور. عملة سحرية؟ لأ، حظ. ده اسمه **multiple comparisons problem**.
 
-Here is that effect in code: 100 "models" that just guess randomly. The best one *looks* better than chance on validation, but on fresh test data it drops back to ≈ 50 %:
+100 "model" بيخمنوا عشوائي:
 
 ```python
 import numpy as np
@@ -170,18 +154,17 @@ round(float(val_acc[best]), 3)       # -> 0.58    "best model" on validation… 
 round(float(test_acc[best]), 3)      # -> 0.495   on unseen test data: back to a coin flip
 ```
 
-The test set protects you from fooling yourself: it is not used for any decision, so the winner's luck cannot "leak" into it.
+أحسن واحد 58% على الـ validation، ورجع لـ 49.5% على الـ test.
 
-### The six steps of model selection
+<div class="mld-quiz" data-answer="1">
+<p class="q">استخدمت الـ test علشان تختار بين 20 model. إيه اللي حصل؟</p>
+<button>عادي</button>
+<button>الـ test بقى validation، ومابقاش عندك تقييم محايد</button>
+<button>الـ model هيتحسن</button>
+<p class="why">أي قرار مبني على الـ test بيحرقه.</p>
+</div>
 
-1. **Split** the data into train / validation / test.
-2. **Train** a model on the training set.
-3. **Validate**: apply it to the validation set and record the score.
-4. **Repeat** steps 2–3 for every model (or setting) you want to try.
-5. **Select** the model with the best validation score.
-6. **Test**: apply that one model to the test set and check the score is close to its validation score.
-
-In scikit-learn:
+### الكود
 
 ```python
 from sklearn.datasets import make_classification
@@ -217,8 +200,8 @@ best_name    # -> 'random_forest'
 round(candidates[best_name].score(X_test, y_test), 3)   # -> 0.92   close to 0.95 → we trust it
 ```
 
-!!! info "Optional final step: retrain on train + validation"
-    Once the model is chosen, a common practice is to retrain it on **train + validation** together (more data usually helps) and check it on the test set once more:
+??? info "اختياري: درّب الكسبان على train + validation"
+    داتا أكتر غالباً أحسن:
 
     ```python
     from sklearn.datasets import make_classification
@@ -232,7 +215,7 @@ round(candidates[best_name].score(X_test, y_test), 3)   # -> 0.92   close to 0.9
     round(final.score(X_test, y_test), 3)   # -> 0.93
     ```
 
-### What if test is much worse than validation?
+### النتايج مش منطقية؟
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
@@ -240,18 +223,24 @@ round(candidates[best_name].score(X_test, y_test), 3)   # -> 0.92   close to 0.9
 | Training ≫ validation | **Overfitting** — model memorised training data | Simpler model, more data, regularisation |
 | All scores low | Weak features or wrong problem framing | Back to **data preparation** / business understanding |
 
-!!! note "Coming later: cross-validation"
-    With small datasets a single validation split is noisy. **K-fold cross-validation** rotates the validation part across the data and averages the scores — the course covers it in a later module. Preview: [scikit-learn cross-validation guide](https://scikit-learn.org/stable/modules/cross_validation.html).
+<div class="mld-quiz" data-answer="0">
+<p class="q">Train 0.99 و validation 0.72.</p>
+<button>Overfitting: حفظ</button>
+<button>Underfitting</button>
+<button>ممتاز</button>
+<p class="why">model أبسط، داتا أكتر، أو regularization.</p>
+</div>
 
-## 4. The DevOps/MLOps angle
+داتا قليلة؟ **K-fold cross-validation**: كل جزء ياخد دوره في الـ validation، وخد المتوسط.
 
-- **Splits must be reproducible.** Fix `random_state` (or store split IDs) so a re-run of the pipeline gives the same split — otherwise scores are not comparable between runs. Same idea as pinning image tags.
-- **Log every experiment.** Model, parameters, data version, validation score. That is what experiment trackers like **MLflow** do — and why "which model did we deploy?" should never be a mystery.
-- **Time-based data needs time-based splits.** For things like fraud or demand forecasting, train on the past and validate on the future — a random split leaks the future into training.
-- **The test set is like production.** Treat it as read-only. If people keep peeking at it to make decisions, it stops being an honest estimate.
-- **Offline score ≠ business result.** A model that wins offline still goes through canary / A/B testing (CRISP-DM step 6).
+## 4. عين الـ MLOps {#mlops}
 
-## 5. Common mistakes juniors make
+- ثبّت `random_state`. زي تثبيت الـ image tag.
+- سجّل كل تجربة (**MLflow**): model، parameters، version الداتا، score.
+- داتا فيها وقت؟ **split بالوقت**. عشوائي = بتشوف المستقبل.
+- الـ offline score مش النتيجة. لسه فيه canary و A/B.
+
+## 5. أخطاء شائعة
 
 | Mistake | Better |
 |---|---|
@@ -263,56 +252,29 @@ round(candidates[best_name].score(X_test, y_test), 3)   # -> 0.92   close to 0.9
 | Random split on time-series data | Split by time |
 | Treating CRISP-DM as a one-way waterfall | Loop back whenever you learn something new |
 
-## Practice questions
+## Exercises
 
-??? question "Name the six CRISP-DM steps in order."
-    Business understanding → data understanding → data preparation → modeling → evaluation → deployment (then iterate).
+??? question "1. رتّب: evaluation, data preparation, business, deployment, modeling, data understanding."
+    Business ← data understanding ← preparation ← modeling ← evaluation ← deployment.
 
-??? question "What makes a goal suitable for step 1?"
-    It is measurable and tied to the business, e.g. "reduce spam complaints by 50 %", so step 5 can check whether it was reached.
+??? question "2. حوّل 'نحسّن خدمة العملاء' لهدف بيتقاس."
+    "نقلل متوسط وقت أول رد من 4 ساعات لساعة خلال 3 شهور".
 
-??? question "Give two questions you ask during data understanding."
-    Is the data available and recorded (e.g. do we log the spam button)? Is it reliable and large enough, or do we need to collect more?
+??? question "3. Validation 0.95 و test 0.70. تعمل إيه؟"
+    حظ، أو leakage، أو الـ splits مختلفين. دوّر قبل أي deploy، وماتجربش model تاني على نفس الـ test.
 
-??? question "Why is CRISP-DM drawn as a cycle?"
-    Each step can reveal problems that send you back (bad data → redefine the goal; weak model → better features), and after deployment a new iteration starts.
-
-??? question "What is the difference between evaluation (step 5) and validation accuracy?"
-    Validation accuracy measures the model on held-out data. Evaluation checks whether the business goal was met (e.g. complaints dropped) — a model can score well and still not achieve the goal.
-
-??? question "Why use a separate test set if we already have a validation set?"
-    Because we compare many models on validation, the winner may be lucky (multiple comparisons problem). The untouched test set gives an honest final estimate.
-
-??? question "List the six steps of the model selection process."
-    Split → train → validate → repeat for each model → select the best on validation → check it once on test.
-
-??? question "Validation 0.95, test 0.70 — what might be wrong?"
-    The model may have been selected by luck or over-tuned to the validation set, or there is data leakage / a distribution difference between splits. Investigate before deploying.
+??? question "4. توقع مبيعات بكرة، وعملت split عشوائي والنتيجة ممتازة."
+    الـ model شاف أيام بعد اللي بيتوقعه. قسّم بالوقت.
 
 ## Quick recap
 
-- [x] **CRISP-DM**: business understanding → data understanding → data preparation → modeling → evaluation → deployment — and **iterate**.
-- [x] Step 1 needs a **measurable goal**; step 5 checks that goal, not just accuracy.
-- [x] Deployment usually starts with **online evaluation** (canary / A/B) and needs monitoring.
-- [x] **Model selection**: split **train / validation / test** (e.g. 60 / 20 / 20).
-- [x] Train on train, compare on **validation**, confirm the winner **once** on **test**.
-- [x] The test set guards against the **multiple comparisons problem** (lucky winners).
+- [x] 6 خطوات، ولفة.
+- [x] هدف بيتقاس.
+- [x] train 60 / val 20 / test 20.
+- [x] اختار بـ val، واتأكد بـ test مرة.
 
 ## Resources
 
-**Course material (primary)**
-
-- ML Zoomcamp videos: [1.4 CRISP-DM](https://www.youtube.com/watch?v=dCa3JvmJbr0&list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR) · [1.5 Model Selection Process](https://www.youtube.com/watch?v=OH_R0Sl9neM&list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR)
-- Course notes on GitHub: [Module 1 – Introduction](https://github.com/DataTalksClub/machine-learning-zoomcamp/tree/master/01-intro)
-- Alexey Grigorev, [*Machine Learning Bookcamp*](https://www.manning.com/books/machine-learning-bookcamp) (Manning), chapter 1
-
-**Trusted references to go deeper**
-
-- IBM — [CRISP-DM Guide (PDF)](https://www.ibm.com/docs/en/SS3RA7_18.6.0/pdf/ModelerCRISPDM.pdf) — the official IBM SPSS Modeler guide to every phase and task
-- Studer et al. — [Towards CRISP-ML(Q): A Machine Learning Process Model with Quality Assurance Methodology](https://arxiv.org/abs/2003.05155) (2021) — CRISP-DM extended for production ML
-- DataTalks.Club podcast — [CRISP-DM episode](https://datatalks.club/podcast/crisp-dm.html)
-- Google — [Datasets: dividing the original dataset](https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets) (train / validation / test, with quizzes)
-- scikit-learn — [`train_test_split`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html) and [Cross-validation: evaluating estimator performance](https://scikit-learn.org/stable/modules/cross_validation.html)
-- Google — [Rules of Machine Learning](https://developers.google.com/machine-learning/guides/rules-of-ml) (start simple, measure, iterate)
-
-Previous: [1.1 – 1.3 ML vs Rules & Supervised Learning](01-ml-vs-rules-supervised.md) · Next lesson: [1.6 – 1.8 Environment, NumPy & Linear Algebra](03-environment-numpy-linear-algebra.md)
+- الفيديوهات: [1.4](https://www.youtube.com/watch?v=dCa3JvmJbr0&list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR) · [1.5](https://www.youtube.com/watch?v=OH_R0Sl9neM&list=PL3MmuxUbc_hIhxl5Ji8t4O6lPAOpHaCLR)
+- [IBM: CRISP-DM Guide](https://www.ibm.com/docs/en/SS3RA7_18.6.0/pdf/ModelerCRISPDM.pdf) · [CRISP-ML(Q) paper](https://arxiv.org/abs/2003.05155)
+- [Google: Dividing datasets](https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets) · [scikit-learn: Cross-validation](https://scikit-learn.org/stable/modules/cross_validation.html)
