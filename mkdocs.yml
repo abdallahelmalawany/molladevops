@@ -111,181 +111,180 @@ extra_javascript:
   - assets/extra.js
   - assets/mld-viz.js
 
+not_in_nav: |
+  /tags.md
+
 nav:
   - Home: index.md
-  - Infrastructure:
-      - Terraform:
-          - terraform/index.md
-          - Basics:
-              - "01 · Introduction & IaC": terraform/01-introduction.md
-              - "02 · Providers": terraform/02-providers.md
-              - "03 · Resources & data sources": terraform/03-resources-data.md
-              - "04 · Workflow & CLI": terraform/04-workflow-cli.md
-          - HCL Language:
-              - "05 · Variables & outputs": terraform/05-variables-outputs.md
-              - "06 · Expressions & functions": terraform/06-expressions-functions.md
-              - "07 · Validation": terraform/07-validation-conditions.md
-              - "08 · Provisioners": terraform/08-provisioners.md
-          - State & Modules:
-              - "09 · State & backends": terraform/09-state-backends.md
-              - "10 · Import & refactoring": terraform/10-import-refactor.md
-              - "11 · Modules": terraform/11-modules.md
-          - Security & Teams:
-              - "12 · Secrets": terraform/12-secrets-security.md
-              - "13 · HCP Terraform": terraform/13-hcp-terraform.md
-              - "14 · Best practices": terraform/14-best-practices.md
-          - Practice & Exam:
-              - "15 · Labs": terraform/15-labs.md
-              - "16 · Cheat sheet": terraform/16-cheatsheet.md
-              - "17 · Exam guide": terraform/17-exam.md
-              - "18 · What changed": terraform/18-changes.md
-      - Kubernetes:
-          - kubernetes/index.md
-          - Basics:
-              - Fundamentals: kubernetes/01-fundamentals.md
-              - Architecture: kubernetes/02-architecture.md
-              - Cluster Setup: kubernetes/03-cluster-setup.md
-              - kubectl & YAML: kubernetes/04-kubectl-yaml.md
-          - Workloads:
-              - Pods & Workloads: kubernetes/05-pods-workloads.md
-              - Scheduling & Autoscaling: kubernetes/08-scheduling-autoscaling.md
-              - Jobs & CronJobs: kubernetes/09-jobs-cronjobs.md
-              - ConfigMaps & Secrets: kubernetes/10-configuration.md
-          - Networking:
-              - Networking, CNI & DNS: kubernetes/06-networking.md
-              - Services, Ingress & Gateway API: kubernetes/07-services-ingress-gateway.md
-          - Storage & State:
-              - Storage: kubernetes/11-storage.md
-              - StatefulSets: kubernetes/12-statefulsets.md
-              - Helm, Kustomize & CRDs: kubernetes/13-helm-kustomize-crds.md
-          - Security:
-              - Security & RBAC: kubernetes/14-security.md
-          - Operations:
-              - Amazon EKS: kubernetes/15-eks.md
-              - Observability & Troubleshooting: kubernetes/16-observability-troubleshooting.md
-              - Cluster Maintenance: kubernetes/17-maintenance.md
-              - Production & GitOps: kubernetes/18-production-gitops.md
-          - AI Infrastructure:
-              - AI & GPUs: kubernetes/19-ai-gpu.md
-          - Practice & Exams:
-              - Hands-on Labs & Capstones: kubernetes/20-labs.md
-              - kubectl Cheat Sheet: kubernetes/21-cheatsheet.md
-              - CKA / CKS Exam Guide: kubernetes/22-exams.md
-              - What Changed vs. the Course: kubernetes/23-changes.md
-      - Linux SysAdmin I:
-          - linux/index.md
-          - Essentials:
-              - "01 · Introduction to RHEL": linux/01-intro-rhel.md
-              - "02 · Command line": linux/02-command-line.md
-              - "03 · Files & hierarchy": linux/03-files.md
-              - "04 · Getting help": linux/04-help.md
-              - "05 · Text, pipes & Vim": linux/05-text-redirection.md
-          - Access & Processes:
-              - "06 · Users & groups": linux/06-users-groups.md
-              - "07 · Permissions": linux/07-permissions.md
-              - "08 · Processes": linux/08-processes.md
-              - "09 · Services (systemd)": linux/09-services.md
-              - "10 · SSH": linux/10-ssh.md
-          - Operations:
-              - "11 · Logs & time": linux/11-logs.md
-              - "12 · Networking": linux/12-networking.md
-              - "13 · Software": linux/13-software.md
-              - "14 · File systems & archives": linux/14-filesystems.md
-          - Practice:
-              - "15 · Support & review labs": linux/15-review.md
-              - "16 · Cheat sheet": linux/16-cheatsheet.md
-      - Azure:
-          - azure/index.md
-          - Foundations:
-              - Cloud Concepts: azure/01-cloud-concepts.md
-              - Azure Architecture: azure/02-architecture.md
-          - Core Services:
-              - Compute: azure/03-compute.md
-              - Networking: azure/04-networking.md
-              - Storage: azure/05-storage.md
-              - Databases: azure/06-databases.md
-          - Identity & Security:
-              - Identity & Access: azure/07-identity.md
-              - Security: azure/08-security.md
-          - Management & Governance:
-              - Governance & Compliance: azure/09-governance-compliance.md
-              - Management & Monitoring Tools: azure/10-management-tools.md
-              - Cost Management: azure/11-cost-management.md
-              - SLAs & Service Lifecycle: azure/12-sla-lifecycle.md
-          - Solutions:
-              - IoT, Data, AI & DevOps: azure/13-solutions.md
-          - Practice & Exam:
-              - Hands-on Labs: azure/14-labs.md
-              - Azure CLI Cheat Sheet: azure/15-cheatsheet.md
-              - AZ-900 Exam Guide: azure/16-exam.md
-              - What Changed vs. the Course: azure/17-changes.md
-  - ML Engineering:
-      - NumPy:
-          - numpy/index.md
-          - Basics:
-              - Introduction & Setup: numpy/01-introduction.md
-              - Creating Arrays: numpy/02-creating-arrays.md
-              - Attributes & dtypes: numpy/03-dtypes-attributes.md
-              - Indexing, Slicing & Views: numpy/04-indexing-slicing.md
-          - Core Operations:
-              - ufuncs & Broadcasting: numpy/05-ufuncs-broadcasting.md
-              - Reshaping & Stacking: numpy/06-reshaping.md
-              - Math, Statistics & Sorting: numpy/07-math-statistics.md
-              - Linear Algebra: numpy/08-linear-algebra.md
-              - Random Numbers: numpy/09-random.md
-          - Advanced & Applied:
-              - File I/O & Interop: numpy/10-io-interop.md
-              - Performance & Memory: numpy/11-performance.md
-              - NumPy for Machine Learning: numpy/12-numpy-for-ml.md
-          - Practice & Reference:
-              - Exercises with Solutions: numpy/13-exercises.md
-              - Cheat Sheet: numpy/14-cheatsheet.md
-              - NumPy 2 Migration: numpy/15-numpy2-migration.md
-      - pandas:
-          - pandas/index.md
-          - Basics:
-              - Introduction & Setup: pandas/01-introduction.md
-              - Series, DataFrame & dtypes: pandas/02-series-dataframe.md
-              - Reading & Writing Data: pandas/03-io.md
-              - Selecting & Filtering: pandas/04-selection.md
-          - Wrangling:
-              - Cleaning Data: pandas/05-cleaning.md
-              - Transforming Data: pandas/06-transforming.md
-              - GroupBy & Pivot Tables: pandas/07-groupby.md
-              - Merging & Reshaping: pandas/08-merge-reshape.md
-              - Time Series: pandas/09-time-series.md
-          - Advanced & Applied:
-              - Performance & Copy-on-Write: pandas/10-performance.md
-              - Visualisation & Styling: pandas/11-visualisation.md
-              - pandas for Machine Learning: pandas/12-pandas-for-ml.md
-          - Practice & Reference:
-              - Exercises with Solutions: pandas/13-exercises.md
-              - Cheat Sheet: pandas/14-cheatsheet.md
-              - pandas 3 Migration: pandas/15-pandas3-migration.md
-      - ML Course:
-          - ml-course/index.md
-          - Module 1 · Introduction:
-              - "1.1–1.3 ML vs Rules & Supervised Learning": ml-course/01-ml-vs-rules-supervised.md
-              - "1.4–1.5 CRISP-DM & Model Selection": ml-course/02-crisp-dm-model-selection.md
-              - "1.6–1.8 Environment, NumPy & Linear Algebra": ml-course/03-environment-numpy-linear-algebra.md
-              - "1.9 pandas & Car-Price Practice": ml-course/04-pandas-car-price.md
-              - "1.10 Module 1 Summary": ml-course/05-module-1-summary.md
-          - Module 2 · Regression:
-              - "2.1–2.3 Car-Price Project, Data Prep & EDA": ml-course/06-car-price-project-eda.md
-  - GenAI:
-      - Vector Databases:
-          - vector-db/index.md
-          - Foundations:
-              - Vector Databases & GenAI: vector-db/01-intro.md
-              - Embeddings: vector-db/02-embeddings.md
-              - Chunking & Metadata: vector-db/03-chunking.md
-              - Similarity Metrics: vector-db/04-similarity.md
-          - Search & Internals:
-              - Querying: vector-db/05-querying.md
-              - Indexing & Internals: vector-db/06-internals.md
-              - The Landscape: vector-db/07-landscape.md
-          - Production & Practice:
-              - Production & Ops: vector-db/08-production-ops.md
-              - "RAG Lab & Evaluation": vector-db/09-rag-lab.md
-              - Cheat Sheet & Interview Qs: vector-db/10-cheatsheet.md
-  - Tags: tags.md
+  - Linux:
+      - linux/index.md
+      - Essentials:
+          - "01 · Introduction to RHEL": linux/01-intro-rhel.md
+          - "02 · Command line": linux/02-command-line.md
+          - "03 · Files & hierarchy": linux/03-files.md
+          - "04 · Getting help": linux/04-help.md
+          - "05 · Text, pipes & Vim": linux/05-text-redirection.md
+      - Access & Processes:
+          - "06 · Users & groups": linux/06-users-groups.md
+          - "07 · Permissions": linux/07-permissions.md
+          - "08 · Processes": linux/08-processes.md
+          - "09 · Services (systemd)": linux/09-services.md
+          - "10 · SSH": linux/10-ssh.md
+      - Operations:
+          - "11 · Logs & time": linux/11-logs.md
+          - "12 · Networking": linux/12-networking.md
+          - "13 · Software": linux/13-software.md
+          - "14 · File systems & archives": linux/14-filesystems.md
+      - Practice:
+          - "15 · Support & review labs": linux/15-review.md
+          - "16 · Cheat sheet": linux/16-cheatsheet.md
+  - Terraform:
+      - terraform/index.md
+      - Basics:
+          - "01 · Introduction & IaC": terraform/01-introduction.md
+          - "02 · Providers": terraform/02-providers.md
+          - "03 · Resources & data sources": terraform/03-resources-data.md
+          - "04 · Workflow & CLI": terraform/04-workflow-cli.md
+      - HCL Language:
+          - "05 · Variables & outputs": terraform/05-variables-outputs.md
+          - "06 · Expressions & functions": terraform/06-expressions-functions.md
+          - "07 · Validation": terraform/07-validation-conditions.md
+          - "08 · Provisioners": terraform/08-provisioners.md
+      - State & Modules:
+          - "09 · State & backends": terraform/09-state-backends.md
+          - "10 · Import & refactoring": terraform/10-import-refactor.md
+          - "11 · Modules": terraform/11-modules.md
+      - Security & Teams:
+          - "12 · Secrets": terraform/12-secrets-security.md
+          - "13 · HCP Terraform": terraform/13-hcp-terraform.md
+          - "14 · Best practices": terraform/14-best-practices.md
+      - Practice & Exam:
+          - "15 · Labs": terraform/15-labs.md
+          - "16 · Cheat sheet": terraform/16-cheatsheet.md
+          - "17 · Exam guide": terraform/17-exam.md
+          - "18 · What changed": terraform/18-changes.md
+  - Kubernetes:
+      - kubernetes/index.md
+      - Basics:
+          - Fundamentals: kubernetes/01-fundamentals.md
+          - Architecture: kubernetes/02-architecture.md
+          - Cluster Setup: kubernetes/03-cluster-setup.md
+          - kubectl & YAML: kubernetes/04-kubectl-yaml.md
+      - Workloads:
+          - Pods & Workloads: kubernetes/05-pods-workloads.md
+          - Scheduling & Autoscaling: kubernetes/08-scheduling-autoscaling.md
+          - Jobs & CronJobs: kubernetes/09-jobs-cronjobs.md
+          - ConfigMaps & Secrets: kubernetes/10-configuration.md
+      - Networking:
+          - Networking, CNI & DNS: kubernetes/06-networking.md
+          - Services, Ingress & Gateway API: kubernetes/07-services-ingress-gateway.md
+      - Storage & State:
+          - Storage: kubernetes/11-storage.md
+          - StatefulSets: kubernetes/12-statefulsets.md
+          - Helm, Kustomize & CRDs: kubernetes/13-helm-kustomize-crds.md
+      - Security:
+          - Security & RBAC: kubernetes/14-security.md
+      - Operations:
+          - Amazon EKS: kubernetes/15-eks.md
+          - Observability & Troubleshooting: kubernetes/16-observability-troubleshooting.md
+          - Cluster Maintenance: kubernetes/17-maintenance.md
+          - Production & GitOps: kubernetes/18-production-gitops.md
+      - AI Infrastructure:
+          - AI & GPUs: kubernetes/19-ai-gpu.md
+      - Practice & Exams:
+          - Hands-on Labs & Capstones: kubernetes/20-labs.md
+          - kubectl Cheat Sheet: kubernetes/21-cheatsheet.md
+          - CKA / CKS Exam Guide: kubernetes/22-exams.md
+          - What Changed vs. the Course: kubernetes/23-changes.md
+  - Azure:
+      - azure/index.md
+      - Foundations:
+          - Cloud Concepts: azure/01-cloud-concepts.md
+          - Azure Architecture: azure/02-architecture.md
+      - Core Services:
+          - Compute: azure/03-compute.md
+          - Networking: azure/04-networking.md
+          - Storage: azure/05-storage.md
+          - Databases: azure/06-databases.md
+      - Identity & Security:
+          - Identity & Access: azure/07-identity.md
+          - Security: azure/08-security.md
+      - Management & Governance:
+          - Governance & Compliance: azure/09-governance-compliance.md
+          - Management & Monitoring Tools: azure/10-management-tools.md
+          - Cost Management: azure/11-cost-management.md
+          - SLAs & Service Lifecycle: azure/12-sla-lifecycle.md
+      - Solutions:
+          - IoT, Data, AI & DevOps: azure/13-solutions.md
+      - Practice & Exam:
+          - Hands-on Labs: azure/14-labs.md
+          - Azure CLI Cheat Sheet: azure/15-cheatsheet.md
+          - AZ-900 Exam Guide: azure/16-exam.md
+          - What Changed vs. the Course: azure/17-changes.md
+  - NumPy:
+      - numpy/index.md
+      - Basics:
+          - Introduction & Setup: numpy/01-introduction.md
+          - Creating Arrays: numpy/02-creating-arrays.md
+          - Attributes & dtypes: numpy/03-dtypes-attributes.md
+          - Indexing, Slicing & Views: numpy/04-indexing-slicing.md
+      - Core Operations:
+          - ufuncs & Broadcasting: numpy/05-ufuncs-broadcasting.md
+          - Reshaping & Stacking: numpy/06-reshaping.md
+          - Math, Statistics & Sorting: numpy/07-math-statistics.md
+          - Linear Algebra: numpy/08-linear-algebra.md
+          - Random Numbers: numpy/09-random.md
+      - Advanced & Applied:
+          - File I/O & Interop: numpy/10-io-interop.md
+          - Performance & Memory: numpy/11-performance.md
+          - NumPy for Machine Learning: numpy/12-numpy-for-ml.md
+      - Practice & Reference:
+          - Exercises with Solutions: numpy/13-exercises.md
+          - Cheat Sheet: numpy/14-cheatsheet.md
+          - NumPy 2 Migration: numpy/15-numpy2-migration.md
+  - pandas:
+      - pandas/index.md
+      - Basics:
+          - Introduction & Setup: pandas/01-introduction.md
+          - Series, DataFrame & dtypes: pandas/02-series-dataframe.md
+          - Reading & Writing Data: pandas/03-io.md
+          - Selecting & Filtering: pandas/04-selection.md
+      - Wrangling:
+          - Cleaning Data: pandas/05-cleaning.md
+          - Transforming Data: pandas/06-transforming.md
+          - GroupBy & Pivot Tables: pandas/07-groupby.md
+          - Merging & Reshaping: pandas/08-merge-reshape.md
+          - Time Series: pandas/09-time-series.md
+      - Advanced & Applied:
+          - Performance & Copy-on-Write: pandas/10-performance.md
+          - Visualisation & Styling: pandas/11-visualisation.md
+          - pandas for Machine Learning: pandas/12-pandas-for-ml.md
+      - Practice & Reference:
+          - Exercises with Solutions: pandas/13-exercises.md
+          - Cheat Sheet: pandas/14-cheatsheet.md
+          - pandas 3 Migration: pandas/15-pandas3-migration.md
+  - ML:
+      - ml-course/index.md
+      - Module 1 · Introduction:
+          - "1.1–1.3 ML vs Rules & Supervised Learning": ml-course/01-ml-vs-rules-supervised.md
+          - "1.4–1.5 CRISP-DM & Model Selection": ml-course/02-crisp-dm-model-selection.md
+          - "1.6–1.8 Environment, NumPy & Linear Algebra": ml-course/03-environment-numpy-linear-algebra.md
+          - "1.9 pandas & Car-Price Practice": ml-course/04-pandas-car-price.md
+          - "1.10 Module 1 Summary": ml-course/05-module-1-summary.md
+      - Module 2 · Regression:
+          - "2.1–2.3 Car-Price Project, Data Prep & EDA": ml-course/06-car-price-project-eda.md
+  - Vector DBs:
+      - vector-db/index.md
+      - Foundations:
+          - Vector Databases & GenAI: vector-db/01-intro.md
+          - Embeddings: vector-db/02-embeddings.md
+          - Chunking & Metadata: vector-db/03-chunking.md
+          - Similarity Metrics: vector-db/04-similarity.md
+      - Search & Internals:
+          - Querying: vector-db/05-querying.md
+          - Indexing & Internals: vector-db/06-internals.md
+          - The Landscape: vector-db/07-landscape.md
+      - Production & Practice:
+          - Production & Ops: vector-db/08-production-ops.md
+          - "RAG Lab & Evaluation": vector-db/09-rag-lab.md
+          - Cheat Sheet & Interview Qs: vector-db/10-cheatsheet.md

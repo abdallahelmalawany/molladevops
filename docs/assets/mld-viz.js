@@ -93,7 +93,10 @@
     var svg = box.querySelector("svg");
     var caps = Array.prototype.slice.call(box.querySelectorAll(".mld-captions > li"));
     var n = caps.length, cur = 0, timer = null;
-    if (svg) svg.setAttribute("dir", "ltr");
+    var pan = document.createElement("div");      // on phones the drawing is wider than the screen and pans
+    pan.className = "mld-stepper__pan";
+    pan.setAttribute("dir", "ltr");
+    if (svg) { svg.setAttribute("dir", "ltr"); svg.parentNode.insertBefore(pan, svg); pan.appendChild(svg); }
 
     var ctrl = document.createElement("div");
     ctrl.className = "mld-stepper__ctrl";
@@ -129,6 +132,13 @@
           g.classList.toggle("on", on);
           if (on) restart(g);
         });
+      }
+      if (svg && pan.scrollWidth > pan.clientWidth) {   // bring what just appeared into view
+        var left = Infinity, right = -Infinity, base = svg.getBoundingClientRect().left;
+        svg.querySelectorAll('[data-step="' + cur + '"], [data-only="' + cur + '"]').forEach(function (g) {
+          var r = g.getBoundingClientRect(); left = Math.min(left, r.left - base); right = Math.max(right, r.right - base);
+        });
+        if (right > left) pan.scrollTo({ left: Math.min(left - 12, (left + right - pan.clientWidth) / 2 > left ? left - 12 : (left + right - pan.clientWidth) / 2), behavior: reduced ? "auto" : "smooth" });
       }
       caption.innerHTML = '<span class="mld-stepper__num">' + cur + " / " + n + "</span> " + caps[cur - 1].innerHTML;
       dots.querySelectorAll(".mld-dot").forEach(function (d, i) { d.classList.toggle("on", i < cur); });
@@ -175,6 +185,7 @@
     var buttons = Array.prototype.slice.call(box.querySelectorAll("button"));
     buttons.forEach(function (b, i) {
       b.setAttribute("dir", "auto");
+      if (window.mldFixBlock) window.mldFixBlock(b);
       b.addEventListener("click", function () {
         buttons.forEach(function (x, j) {
           x.disabled = true;

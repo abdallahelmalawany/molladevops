@@ -28,6 +28,10 @@ COURSES = {
 HUBS = [(490, 190), (340, 440), (620, 440), (800, 440)]
 
 
+# (delay, route) of the little trains that ride across connected lines
+TRAINS = [(2, "50,100 400,100 490,190 580,280 1070,280"), (9, "50,280 400,280 490,190 580,100 1070,100"), (5, "50,440 1070,440")]
+
+
 def leaves(node):
     """(title, path) for every page below a nav node."""
     if isinstance(node, str):
@@ -38,15 +42,14 @@ def leaves(node):
 
 
 def courses(nav):
-    """folder -> {title, index, groups: [(name, [(title, path)])]}, in nav order."""
+    """folder -> {title, groups: [(name, [(title, path)])]}, in nav order."""
     out = {}
     for tab in nav:
-        for value in tab.values():
-            for course in value if isinstance(value, list) else []:
-                (title, body), = course.items()
-                folder = leaves(body)[0][1].split("/")[0]
-                groups = [(n, leaves(v)) for item in body if isinstance(item, dict) for n, v in item.items()]
-                out[folder] = {"title": title, "groups": groups}
+        (title, body), = tab.items()
+        if isinstance(body, list):
+            folder = leaves(body)[0][1].split("/")[0]
+            groups = [(n, leaves(v)) for item in body if isinstance(item, dict) for n, v in item.items()]
+            out[folder] = {"title": title, "groups": groups}
     return out
 
 
@@ -68,26 +71,38 @@ def along(points, n):
     return res
 
 
+VIEW = (30, 40, 1060, 460)      # x, y, width, height of the drawing
+
+
+def at(x, y):
+    """Drawing coordinates as CSS percentages."""
+    return f"left:{(x - VIEW[0]) / VIEW[2] * 100:.2f}%;top:{(y - VIEW[1]) / VIEW[3] * 100:.2f}%"
+
+
 def draw_map(data):
+    # The links are HTML laid over the drawing, never <a> inside the SVG: Material's instant
+    # navigation assigns link.href on every link of the new page, which throws for SVG links
+    # and leaves the reader on the old page.
     lines, stations, names = [], [], []
-    for folder, (sign, _, route, at) in COURSES.items():
+    for folder, (sign, _, route, sign_at) in COURSES.items():
         pages = [p for _, g in data[folder]["groups"] for p in g]
+        colour = f"--c:var(--tool-{alias(folder)})"
         pts = " ".join(f"{x},{y}" for x, y in route)
-        lines.append(f'<polyline class="ln" style="stroke:var(--tool-{alias(folder)})" points="{pts}"/>')
-        names.append(f'<a href="{folder}/" style="color:var(--tool-{alias(folder)})"><text class="nm" x="{at[0]}" y="{at[1]}">{escape(sign)}</text></a>')
+        lines.append(f'<polyline class="ln draw" pathLength="1" style="{colour}" points="{pts}"/>')
+        names.append(f'<a class="nm" href="{folder}/" style="{colour};{at(*sign_at)}">{escape(sign)}</a>')
         for (title, path), (x, y) in zip(pages, along(route, len(pages))):
             label = escape(title, quote=True)
-            stations.append(
-                f'<a href="{url(path)}" tabindex="-1" data-line="{escape(sign)}" data-stop="{label}" '
-                f'style="color:var(--tool-{alias(folder)})"><circle class="hit" cx="{x:.1f}" cy="{y:.1f}" r="11"/>'
-                f'<circle class="st" stroke="currentColor" cx="{x:.1f}" cy="{y:.1f}" r="5.500"/></a>')
+            stations.append(f'<a class="st" href="{url(path)}" tabindex="-1" aria-label="{escape(sign)}: {label}" '
+                            f'data-line="{escape(sign)}" data-stop="{label}" style="{colour};{at(x, y)}"></a>')
     hubs = "".join(f'<circle class="hub" cx="{x}" cy="{y}" r="11"/>' for x, y in HUBS)
+    trains = "".join(f'<polyline class="train" pathLength="1" style="animation-delay:{delay}s" points="{pts}"/>' for delay, pts in TRAINS)
     later = ('<polyline class="ln later" points="800,440 800,360 880,280"/>'
              '<text class="later-t" x="862" y="350">MLOps, not open yet</text>')
-    return ('<div class="oi-map"><svg viewBox="30 40 1060 460" role="img" aria-label="Map of the courses: Linux and Terraform '
+    return ('<div class="oi-map"><div class="oi-plan">'
+            f'<svg viewBox="{" ".join(map(str, VIEW))}" role="img" aria-label="Map of the courses: Linux and Terraform '
             'lead to Kubernetes and Azure; NumPy leads to pandas, machine learning and vector databases">'
-            f'{later}{"".join(lines)}{hubs}{"".join(stations)}{"".join(names)}</svg>'
-            '<p class="oi-now" aria-hidden="true"></p></div>')
+            f'{later}{"".join(lines)}{trains}{hubs}</svg>{"".join(stations)}{"".join(names)}</div>'
+            '</div>')
 
 
 def alias(folder):
@@ -95,13 +110,13 @@ def alias(folder):
 
 
 def draw_list(data):
-    rows = []
+    tiles = []
     for folder, course in data.items():
         links = "".join(f'<a dir="ltr" href="{url(pages[0][1])}">{escape(name)}</a>' for name, pages in course["groups"])
         title, desc = (COURSES[folder][0], COURSES[folder][1]) if folder in COURSES else (course["title"], "")
-        rows.append(f'<div class="oi-line" data-section="{folder}"><a class="n" href="{folder}/">{escape(title)}</a>'
-                    f'<div><p>{desc}</p><div class="g">{links}</div></div></div>')
-    return f'<div class="oi-lines">{"".join(rows)}</div>'
+        tiles.append(f'<div class="oi-tile" data-section="{folder}"><a class="n" href="{folder}/">{escape(title)}</a>'
+                     f'<p>{desc}</p><div class="g">{links}</div></div>')
+    return f'<div class="oi-tiles">{"".join(tiles)}</div>'
 
 
 def on_page_markdown(markdown, page, config, files):

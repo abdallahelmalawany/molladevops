@@ -39,7 +39,7 @@ function mldOwnText(el) {
 // 3. In Arabic-first sections the article itself is RTL; code, diagrams and tables stay LTR.
 // ---------------------------------------------------------------------------
 var MLD_LRI = "⁦", MLD_PDI = "⁩";
-var MLD_SKIP = "pre, code, kbd, .highlight, .mermaid, script, style, ul, ol, table";
+var MLD_SKIP = "pre, code, kbd, .exam-tag, .highlight, .mermaid, script, style, ul, ol, table";
 var MLD_RUN = /[A-Za-z0-9][A-Za-z0-9 .,:;'"_\-–—\/+=~*×→←↔&%#@!?<>|\[\]{}()^$]*/g;
 
 function mldTextNodes(block) {
@@ -48,7 +48,7 @@ function mldTextNodes(block) {
     el.childNodes.forEach(function (n) {
       if (n.nodeType === 3) nodes.push(n);
       else if (n.nodeType === 1 && n !== block && n.matches(MLD_SKIP)) {
-        if (n.matches("code, kbd")) nodes.push({ atom: n });   // inline code = one LTR token
+        if (n.matches("code, kbd, .exam-tag")) nodes.push({ atom: n });   // inline code = one LTR token
       } else if (n.nodeType === 1 && !n.matches("p, li, div, table, ul, ol")) walk(n);
     });
   })(block);
@@ -164,16 +164,3 @@ if (typeof document$ !== "undefined") {
 } else {
   document.addEventListener("DOMContentLoaded", mldSetSection);
 }
-
-// Home-page map: name the station under the pointer
-document.addEventListener("mouseover", function (e) {
-  var stop = e.target.closest && e.target.closest(".oi-map a[data-stop]");
-  var map = e.target.closest && e.target.closest(".oi-map");
-  if (!map) return;
-  var now = map.querySelector(".oi-now");
-  now.textContent = "";
-  if (!stop) return;
-  var line = document.createElement("b");
-  line.textContent = stop.dataset.line;
-  now.append(line, " · " + stop.dataset.stop);
-});
