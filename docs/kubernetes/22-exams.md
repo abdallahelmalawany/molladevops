@@ -8,89 +8,147 @@ tags:
 
 # CKA / CKS Exam Guide
 
-!!! warning "Check before booking"
-    Prices, versions and domain weights change. Confirm on the Linux Foundation pages: [CKA](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/) · [CKS](https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/) · [curricula](https://github.com/cncf/curriculum).
+!!! abstract "الامتحان في سطرين"
+    ساعتين، عملي 100% على terminal حقيقي، حوالي 15–20 task. الـ CKA بـ **66%** والـ CKS بـ **67%**، والـ CKS محتاج CKA سارية.
 
-## Exam facts
+!!! warning "راجع قبل ما تحجز"
+    الأسعار والنسب بتتغير: [CKA](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/) · [CKS](https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/) · [المنهج الرسمي](https://github.com/cncf/curriculum).
+
+## 1. المعلومات
 
 | | CKA | CKS |
 |---|---|---|
-| Format | 100% hands-on, live terminal, online proctored | Same |
-| Duration | 2 hours | 2 hours |
+| الشكل | عملي، online proctored | نفسه |
+| المدة | ساعتين | ساعتين |
 | Tasks | ~15–20 | ~15–20 |
-| Passing score | **66%** | **67%** |
-| Price | ~US$445 (incl. 1 free retake + 2 killer.sh simulator sessions) | ~US$445 (same inclusions) |
-| Validity | 2 years | 2 years |
-| Prerequisite | — | **Active CKA** |
-| Allowed docs | kubernetes.io/docs, /blog and other listed project docs | + docs of tools in scope (Falco, Trivy, AppArmor, etc.) |
-| Version | A recent Kubernetes minor (check the curriculum) | Same |
+| النجاح | **66%** | **67%** |
+| السعر | حوالي 445$ ومعاه إعادة مجانية و 2 killer.sh | نفسه |
+| الصلاحية | سنتين | سنتين |
+| شرط | مفيش | **CKA سارية** |
+| المسموح تفتحه | kubernetes.io/docs و /blog | + docs الأدوات (Falco, Trivy, AppArmor…) |
 
-## CKA domains → pages
+## 2. CKA: المنهج فين؟
 
-| Domain | Weight | Study |
+| Domain | % | الدروس |
 |---|---|---|
-| **Troubleshooting** | 30% | [Observability & Troubleshooting](16-observability-troubleshooting.md), [Pods](05-pods-workloads.md#troubleshooting), [Services](07-services-ingress-gateway.md#troubleshooting) |
-| **Cluster Architecture, Installation & Configuration** | 25% | [Architecture](02-architecture.md), [Setup](03-cluster-setup.md), [Maintenance](17-maintenance.md), [RBAC](14-security.md#rbac), [Helm/Kustomize/CRDs](13-helm-kustomize-crds.md) |
-| **Services & Networking** | 20% | [Networking](06-networking.md), [Services/Ingress/Gateway](07-services-ingress-gateway.md), [NetworkPolicy](14-security.md#networkpolicies) |
-| **Workloads & Scheduling** | 15% | [Workloads](05-pods-workloads.md), [Scheduling](08-scheduling-autoscaling.md), [Config](10-configuration.md), [Jobs](09-jobs-cronjobs.md) |
-| **Storage** | 10% | [Storage](11-storage.md), [StatefulSets](12-statefulsets.md) |
+| **Troubleshooting** | 30 | [16](16-observability-troubleshooting.md) · [Pods](05-pods-workloads.md#troubleshooting) · [Services](07-services-ingress-gateway.md#troubleshooting) |
+| **Architecture, Installation & Configuration** | 25 | [02](02-architecture.md) · [03](03-cluster-setup.md) · [17](17-maintenance.md) · [RBAC](14-security.md#rbac) · [13](13-helm-kustomize-crds.md) |
+| **Services & Networking** | 20 | [06](06-networking.md) · [07](07-services-ingress-gateway.md) · [NetworkPolicy](14-security.md#networkpolicies) |
+| **Workloads & Scheduling** | 15 | [05](05-pods-workloads.md) · [08](08-scheduling-autoscaling.md) · [09](09-jobs-cronjobs.md) · [10](10-configuration.md) |
+| **Storage** | 10 | [11](11-storage.md) · [12](12-statefulsets.md) |
 
-## CKS domains → pages
+## 3. CKS: المنهج فين؟
 
-| Domain | Weight | Study |
+| Domain | % | إيه |
 |---|---|---|
-| **Cluster Setup** | 15% | NetworkPolicies, CIS/kube-bench, Ingress TLS, protect node metadata, verify binaries — [Security](14-security.md) |
-| **Cluster Hardening** | 15% | RBAC, ServiceAccounts, restrict API access, upgrades — [Security](14-security.md), [Maintenance](17-maintenance.md) |
-| **System Hardening** | 10% | Minimise host OS footprint, IAM, seccomp, AppArmor |
-| **Minimize Microservice Vulnerabilities** | 20% | SecurityContext, Pod Security Admission, Secrets & encryption at rest, RuntimeClass sandboxes (gVisor/Kata), mTLS/Cilium — [Security](14-security.md), [Config](10-configuration.md) |
-| **Supply Chain Security** | 20% | Minimal images, SBOM, image scanning (Trivy), signing (cosign), admission policies — [Security](14-security.md#supply-chain-runtime-security-cks) |
-| **Monitoring, Logging & Runtime Security** | 20% | Audit logging, Falco, immutable containers, behavioural analysis |
+| **Cluster Setup** | 15 | NetworkPolicies، kube-bench، Ingress TLS، node metadata، verify binaries — [14](14-security.md) |
+| **Cluster Hardening** | 15 | RBAC، ServiceAccounts، API access، upgrades — [14](14-security.md) · [17](17-maintenance.md) |
+| **System Hardening** | 10 | host صغير، IAM، seccomp، AppArmor |
+| **Microservice Vulnerabilities** | 20 | SecurityContext، PSA، [encryption at rest](10-configuration.md)، RuntimeClass، mTLS |
+| **Supply Chain** | 20 | images صغيرة، SBOM، Trivy، cosign، admission — [14](14-security.md#supply-chain) |
+| **Monitoring & Runtime** | 20 | audit logs، Falco، immutable containers |
 
-## Exam-day tips
+## 4. يوم الامتحان
 
-- **Set context first.** Every task names a context — run the given `kubectl config use-context` command. Wrong cluster = zero points.
-- **Check the namespace** in every task (`-n`).
-- Scaffold with `--dry-run=client -o yaml`, edit, apply. Don't type YAML from scratch.
-- Use `kubectl explain <res>.<field>` instead of guessing field names.
-- Bookmark key docs pages (kubeadm upgrade, etcd backup, NetworkPolicy, PV/PVC, Ingress, Gateway API, RBAC, Pod Security, audit policy).
-- Flag hard tasks and move on — partial credit exists; time is the main enemy.
-- Vim basics: `:set paste`, `dd`, `u`, `/search`, `:wq`. Set `set expandtab tabstop=2 shiftwidth=2` in `~/.vimrc`.
-- After `ssh` to a node for a task, remember to `exit` back.
-- Verify each answer (`get`, `describe`, `auth can-i`, `curl`).
+<div class="mld-stepper" data-interval="3000">
+<svg viewBox="0 0 720 210" role="img" aria-label="How to spend two hours">
+<marker id="m221" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="20" y="60" width="150" height="60" rx="3"/><text class="vz-label" x="95" y="86.5" text-anchor="middle">0 to 70 min</text><text class="vz-sub" x="95" y="104.5" text-anchor="middle">easy tasks first</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="200" y="60" width="150" height="60" rx="3"/><text class="vz-label" x="275" y="86.5" text-anchor="middle">70 to 105 min</text><text class="vz-sub" x="275" y="104.5" text-anchor="middle">the flagged ones</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="170,90 197,90" marker-end="url(#m221)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-hw" x="380" y="60" width="150" height="60" rx="3"/><text class="vz-label" x="455" y="86.5" text-anchor="middle">105 to 120</text><text class="vz-sub" x="455" y="104.5" text-anchor="middle">verify everything</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="350,90 377,90" marker-end="url(#m221)"/></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="175" text-anchor="middle">stuck for 6 minutes? flag it and move on</text></g>
+</svg>
+<ol class="mld-captions">
+<li>أول لفة: السهل كله. نقط مضمونة.</li>
+<li>تاني لفة: اللي علّمت عليه.</li>
+<li>الآخر: راجع كل task بـ get و describe.</li>
+<li>فيه <b>partial credit</b>، والوقت هو العدو. 6 دقايق ومفيش؟ علّم وكمّل.</li>
+</ol>
+</div>
 
-## High-yield tasks to drill
+- **الـ context الأول.** كل سؤال بيقولك أنهي cluster. غلط فيه = صفر.
+- **الـ namespace** في كل سؤال.
+- `--dry-run=client -o yaml`، ماتكتبش من الصفر.
+- عملت `ssh` لـ node؟ اعمل **`exit`** قبل اللي بعده.
+- في `~/.vimrc`: `set expandtab tabstop=2 shiftwidth=2`. و `:set paste` قبل ما تلزق.
+- Bookmarks: kubeadm upgrade، etcd backup، NetworkPolicy، PV/PVC، Gateway API، RBAC، audit policy.
+
+## 5. اتمرّن على دول
 
 **CKA**
 
-- [ ] etcd snapshot save + restore
-- [ ] kubeadm upgrade (control plane + worker)
-- [ ] Join a node / fix a NotReady node (kubelet, containerd, certificates)
-- [ ] Fix a broken static Pod manifest
-- [ ] RBAC: Role/ClusterRole + bindings for a user or ServiceAccount
-- [ ] NetworkPolicy ingress/egress with pod + namespace selectors
-- [ ] Services, Ingress and Gateway API HTTPRoute
-- [ ] PV / PVC / StorageClass, mount into a Pod
-- [ ] Scheduling: nodeSelector, affinity, taints/tolerations
-- [ ] Sidecar / init container, resources, probes
-- [ ] HPA, PDB, PriorityClass
-- [ ] Helm install/upgrade; Kustomize overlay; inspect CRDs
-- [ ] Troubleshoot Pods, Services, DNS, nodes
+- [ ] etcd save و restore
+- [ ] kubeadm upgrade: control plane و worker
+- [ ] node NotReady (kubelet, containerd, certificates)
+- [ ] static Pod manifest مكسور
+- [ ] RBAC لـ user و ServiceAccount
+- [ ] NetworkPolicy بـ pod و namespace selectors
+- [ ] Service، Ingress، HTTPRoute
+- [ ] PV / PVC / StorageClass
+- [ ] nodeSelector، affinity، taints
+- [ ] sidecar / init، resources، probes
+- [ ] HPA، PDB، PriorityClass
+- [ ] Helm، Kustomize، CRDs
 
 **CKS**
 
-- [ ] Pod Security Admission labels; fix Pods to pass `restricted`
-- [ ] SecurityContext hardening; seccomp & AppArmor profiles
-- [ ] Encryption at rest for Secrets
-- [ ] Audit policy + enable audit logging on the API server
-- [ ] Falco rule / find the offending Pod from Falco output
-- [ ] Trivy scan; remove images with CRITICAL CVEs
-- [ ] ImagePolicyWebhook / admission policy for allowed registries
-- [ ] RuntimeClass (gVisor) for untrusted workloads
-- [ ] kube-bench findings → fix
-- [ ] Disable SA token automount; minimise RBAC
+- [ ] PSA + Pod يعدّي `restricted`
+- [ ] SecurityContext، seccomp، AppArmor
+- [ ] encryption at rest
+- [ ] audit policy + تفعيلها
+- [ ] Falco: مين الـ Pod اللي عمل كده؟
+- [ ] Trivy: امسح اللي عليه CRITICAL
+- [ ] ImagePolicyWebhook / admission
+- [ ] RuntimeClass (gVisor)
+- [ ] kube-bench وتصليح الـ findings
+- [ ] SA token automount و RBAC أصغر
 
-## Practice resources
+## 6. اختبر نفسك
 
-- **killer.sh** simulator (2 sessions included with the exam).
-- **Killercoda** free interactive scenarios.
-- The labs on this site: [Hands-on Labs](20-labs.md).
+<div class="mld-quiz" data-answer="1">
+<p class="q">1. API server وقع بعد ما عدّلت الـ manifest. kubectl مش شغال. أول أمر؟</p>
+<button><code>kubectl describe</code></button>
+<button><code>crictl ps -a | grep apiserver</code> وبعدين <code>crictl logs</code></button>
+<button><code>kubeadm reset</code></button>
+<p class="why">ولو الـ container ماظهرش أصلاً، يبقى الـ YAML نفسه غلط: <code>journalctl -u kubelet</code>.</p>
+</div>
+
+<div class="mld-quiz" data-answer="1">
+<p class="q">2. drain بيقول cannot delete DaemonSet-managed Pods. تزوّد إيه؟</p>
+<button><code>--force</code></button>
+<button><code>--ignore-daemonsets</code></button>
+<button><code>--grace-period=0</code></button>
+<p class="why">الـ DaemonSet هيرجّعهم على طول، فالـ drain بيتجاهلهم.</p>
+</div>
+
+<div class="mld-quiz" data-answer="2">
+<p class="q">3. عايز Pod على node معينة عليها taint <code>gpu=true:NoSchedule</code>. محتاج إيه؟</p>
+<button>toleration بس</button>
+<button>nodeSelector بس</button>
+<button>الاتنين</button>
+<p class="why">toleration يسمح، و nodeSelector أو affinity يوجّه.</p>
+</div>
+
+<div class="mld-quiz" data-answer="1">
+<p class="q">4. (CKS) Secret متخزن في etcd من قبل ما تشغّل encryption. دلوقتي؟</p>
+<button>اتشفّر لوحده</button>
+<button>لسه plain text لحد ما تعيد كتابته</button>
+<button>اتمسح</button>
+<p class="why"><code>kubectl get secrets -A -o json | kubectl replace -f -</code></p>
+</div>
+
+<div class="mld-quiz" data-answer="1">
+<p class="q">5. PVC من غير <code>storageClassName</code> ومفيش default class. الحالة؟</p>
+<button>Bound لأي PV</button>
+<button>Pending، إلا لو فيه PV من غير class مناسب</button>
+<button>Error</button>
+<p class="why">من غير class مفيش dynamic provisioning، وبيستنى PV يدوي.</p>
+</div>
+
+## مصادر التدريب
+
+- **killer.sh**: جلستين مع التذكرة، وأصعب من الامتحان. خد الأولى قبل الامتحان بأسبوعين والتانية بيومين.
+- **Killercoda**: سيناريوهات مجانية.
+- [الـ labs هنا](20-labs.md) و [Cheat sheet](21-cheatsheet.md).

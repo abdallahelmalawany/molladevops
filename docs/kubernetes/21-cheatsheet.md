@@ -7,16 +7,31 @@ tags:
 
 # kubectl Cheat Sheet
 
-## Setup
+!!! abstract "أول 30 ثانية في الامتحان"
+    ```bash
+    alias k=kubectl
+    export do="--dry-run=client -o yaml"
+    export now="--force --grace-period=0"
+    ```
+    وبعدها `k run x --image=nginx $do > x.yaml` في أي وقت.
 
-```bash
-alias k=kubectl
-source <(kubectl completion bash); complete -o default -F __start_kubectl k
-export do="--dry-run=client -o yaml"
-export now="--force --grace-period=0"
-```
+## "عايز أعمل كذا"
 
-## Contexts & namespaces
+| عايز | الأمر |
+|---|---|
+| أعرف الـ Pod واقع ليه | `k describe pod X` ثم `k logs X --previous` |
+| أدخل على Pod من غير shell | `k debug -it X --image=busybox --target=app` |
+| أجرّب DNS أو curl من جوه | `k run tmp --rm -it --image=busybox:1.36 --restart=Never -- sh` |
+| أرجّع آخر deploy | `k rollout undo deploy/X` |
+| أعيد تشغيل كل الـ Pods | `k rollout restart deploy/X` |
+| أشغّل CronJob دلوقتي | `k create job now --from=cronjob/X` |
+| أعرف حد مسموح له بإيه | `k auth can-i --list --as=X -n NS` |
+| أعرف Service وراه مين | `k get endpointslices -l kubernetes.io/service-name=X` |
+| أفضّي node | `k drain N --ignore-daemonsets --delete-emptydir-data` |
+| أفتكر اسم field | `k explain pod.spec.containers.securityContext` |
+| أشوف التغيير قبل ما يحصل | `k diff -f x.yaml` |
+
+## Contexts و namespaces
 
 ```bash
 kubectl config get-contexts
@@ -25,7 +40,7 @@ kubectl config set-context --current --namespace=<ns>
 kubectl config view --minify
 ```
 
-## Get / describe / explain
+## Get و describe و explain
 
 ```bash
 kubectl get pods -A -o wide
@@ -64,7 +79,7 @@ kubectl create pdb web --selector=app=web --min-available=2 $do
 kubectl create priorityclass high --value=1000 $do
 ```
 
-## Change things
+## Change
 
 ```bash
 kubectl apply -f f.yaml        # / -k dir
@@ -97,7 +112,7 @@ kubectl auth can-i <verb> <resource> --as=<user> -n <ns>
 kubectl get endpointslices -l kubernetes.io/service-name=<svc>
 ```
 
-## Nodes & cluster
+## Nodes و cluster
 
 ```bash
 kubectl get nodes -o wide
@@ -110,7 +125,7 @@ kubeadm certs check-expiration
 kubeadm upgrade plan
 ```
 
-## On a node
+## على الـ node نفسها
 
 ```bash
 systemctl status kubelet containerd
@@ -140,7 +155,7 @@ helm list -A ; helm history <rel> ; helm rollback <rel> <rev> ; helm uninstall <
 helm template <rel> <chart> -f values.yaml
 ```
 
-## Deprecated → modern
+## القديم والجديد
 
 | Old | Use instead |
 |---|---|

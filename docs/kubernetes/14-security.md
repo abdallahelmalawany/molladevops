@@ -10,21 +10,25 @@ tags:
 
 <span class="exam-tag">CKA</span><span class="exam-tag">CKS</span>
 
-Security is built into every API request: **Authentication → Authorization → Admission**.
+!!! abstract "الدرس ده في 30 ثانية"
+    - **401** = مش عارفك. **403** = عارفك ومش مسموح.
+    - **Role** = إيه المسموح. **RoleBinding** = لمين. ومفيش deny.
+    - Pod آمن: non-root · من غير escalation · root filesystem للقراية بس · drop ALL · seccomp.
+    - الشبكة مفتوحة افتراضياً. ابدأ بـ **default-deny** وافتح الـ DNS.
+    - أهم أمر: **`kubectl auth can-i`**.
 
-## Authentication vs. authorization
+## 1. إنت مين؟ ومسموح لك بإيه؟
 
-| | Authentication (AuthN) | Authorization (AuthZ) |
+| | Authentication | Authorization |
 |---|---|---|
-| Question | Who are you? | What may you do? |
-| Mechanisms | Client certs, bearer tokens, OIDC, webhook (e.g. AWS IAM on EKS) | **RBAC** (default), Node, Webhook, ABAC (legacy) |
-| Failure | `401 Unauthorized` | `403 Forbidden` |
+| السؤال | مين؟ | مسموح؟ |
+| بإيه | certificates, tokens, OIDC, webhook (AWS IAM) | **RBAC**, Node, Webhook |
+| الفشل | `401` | `403` |
 
-- Kubernetes has **no User object**. Humans are managed outside (IdP, certificates). The API server trusts the identity in a certificate's **CN** (user) / **O** (groups) or a token's claims.
-- **ServiceAccounts** *are* API objects — identities for workloads.
-- On EKS, IAM principals map to Kubernetes identities via **EKS access entries** (modern) or the legacy `aws-auth` ConfigMap.
+- مفيش object اسمه **User**. الـ API server بيصدّق الـ **CN** (الاسم) والـ **O** (الـ groups) اللي في الـ certificate، أو الـ claims بتاعة الـ token.
+- الـ **ServiceAccount** object حقيقي: هوية للـ Pods.
 
-## Client-certificate users
+### Certificate لـ user جديد
 
 ```bash
 openssl genrsa -out alice.key 2048
@@ -48,16 +52,9 @@ kubectl config set-credentials alice --client-certificate=alice.crt --client-key
 kubectl config set-context alice@lab --cluster=kubernetes --user=alice --namespace=team-a
 ```
 
-## kubeconfig
+### kubeconfig
 
-Three sections + a pointer:
-
-| Section | Holds |
-|---|---|
-| `clusters` | API endpoint + CA certificate |
-| `users` | Credentials (cert/key, token, exec plugin) |
-| `contexts` | cluster + user + namespace |
-| `current-context` | The active context |
+**clusters** (العنوان + CA) + **users** (الـ credentials) = **contexts** (cluster + user + namespace)، و `current-context` هو الشغال.
 
 ```bash
 kubectl config get-contexts
@@ -66,15 +63,32 @@ kubectl config set-context --current --namespace=team-a
 kubectl config view --minify
 ```
 
-## RBAC
+## 2. RBAC {#rbac}
 
-| | |
-|---|---|
-| **What** | Default authorization model: bind **subjects** (User, Group, ServiceAccount) to **roles** listing allowed **verbs** on **resources**. |
-| **Why** | Without it any authenticated identity could do everything. Least privilege needs explicit, auditable grants. |
-| **How** | Role/ClusterRole = rules; RoleBinding/ClusterRoleBinding = who gets them. RBAC is **additive only** (no deny rules). |
+زي كروت الدخول في شركة: الـ **Role** هو نوع الكارت ("يفتح الدور التالت")، والـ **Binding** هو إنك تدي الكارت لأحمد.
 
-Verbs: `get list watch create update patch delete deletecollection` (+ `use`, `bind`, `escalate`, `impersonate`). Core API group = `""`.
+<div class="mld-stepper" data-interval="3800">
+<svg viewBox="0 0 720 300" role="img" aria-label="RBAC: who, what, where">
+<marker id="m141" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><rect x="380" y="20" width="320" height="260" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="390" y="38">namespace team-a</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="20" y="60" width="130" height="60" rx="3"/><text class="vz-label" x="85" y="86.5" text-anchor="middle">alice</text><text class="vz-sub" x="85" y="104.5" text-anchor="middle">User</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="20" y="170" width="130" height="60" rx="3"/><text class="vz-label" x="85" y="196.5" text-anchor="middle">ci-bot</text><text class="vz-sub" x="85" y="214.5" text-anchor="middle">ServiceAccount</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-app" x="520" y="60" width="160" height="70" rx="3"/><text class="vz-label" x="600" y="83" text-anchor="middle">Role pod-reader</text><text class="vz-sub" x="600" y="101" text-anchor="middle">pods:</text><text class="vz-sub" x="600" y="119" text-anchor="middle">get, list, watch</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-hw" x="395" y="180" width="160" height="60" rx="3"/><text class="vz-label" x="475" y="206.5" text-anchor="middle">RoleBinding</text><text class="vz-sub" x="475" y="224.5" text-anchor="middle">read-pods</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="150,90 392,195" marker-end="url(#m141)"/></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="150,200 392,212" marker-end="url(#m141)"/></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="520,180 590,133" marker-end="url(#m141)"/></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="190" y="285" text-anchor="middle">alice: get pods -n team-a   yes</text></g>
+<g data-only="5"><text class="vz-label" style="fill:var(--vz-accent)" x="190" y="285" text-anchor="middle">alice: get pods -n team-b   403</text></g>
+</svg>
+<ol class="mld-captions">
+<li>عندك ناس و ServiceAccounts.</li>
+<li>الـ <b>Role</b>: مسموح get و list و watch على pods. لسه محدش معاه.</li>
+<li>الـ <b>RoleBinding</b> بيربط الاتنين بالـ Role.</li>
+<li>alice تقدر تشوف الـ Pods في team-a.</li>
+<li>في أي namespace تاني؟ لأ. ومفيش حاجة اسمها deny، المنع هو الطبيعي.</li>
+</ol>
+</div>
 
 ```yaml
 apiVersion: rbac.authorization.k8s.io/v1
@@ -121,23 +135,43 @@ kubectl auth can-i '*' '*' --as=system:serviceaccount:team-a:ci-bot
 kubectl auth can-i --list --as=alice -n team-a
 ```
 
-| | Namespaced | Cluster-wide |
+| | namespace واحد | الـ cluster كله |
 |---|---|---|
-| Define permissions | **Role** | **ClusterRole** |
-| Grant permissions | **RoleBinding** (in one namespace) | **ClusterRoleBinding** (all namespaces) |
-| Cluster-scoped resources (nodes, PVs, namespaces) | — | ClusterRole + ClusterRoleBinding |
+| الصلاحيات | **Role** | **ClusterRole** |
+| لمين | **RoleBinding** | **ClusterRoleBinding** |
 
-**ClusterRole + RoleBinding** = define once, grant per namespace (the built-in `view`, `edit`, `admin` roles are used this way). `cluster-admin` = everything.
+- **ClusterRole + RoleBinding** = تعرّفها مرة وتستخدمها في كل namespace لوحده. الجاهزين: `view`, `edit`, `admin`. و `cluster-admin` = كل حاجة.
+- Nodes و PVs و namespaces محتاجين ClusterRole + **ClusterRoleBinding**.
+- الـ verbs: `get list watch create update patch delete deletecollection` + `use bind escalate impersonate`. الـ core group = `""`.
 
-`kubectl auth can-i` is the #1 command for debugging permission problems.
+<div class="mld-term" data-title="auth can-i" data-prompt="$">
+<pre class="cmd">kubectl auth can-i list pods --as=alice -n team-a</pre>
+<pre class="out">yes</pre>
+<pre class="cmd">kubectl auth can-i list pods --as=alice -n team-b</pre>
+<pre class="out">no</pre>
+<pre class="cmd">kubectl auth can-i get secrets --as=system:serviceaccount:team-a:ci-bot -n team-a</pre>
+<pre class="out">no</pre>
+</div>
 
-## ServiceAccounts
+<div class="mld-quiz" data-answer="1">
+<p class="q">ClusterRole اسمه <code>view</code> مربوط بـ **RoleBinding** في namespace <code>dev</code>. الـ user يشوف إيه؟</p>
+<button>الـ cluster كله</button>
+<button><code>dev</code> بس</button>
+<button>ولا حاجة، لازم ClusterRoleBinding</button>
+<p class="why">الـ **binding** هو اللي بيحدد النطاق مش الـ role.</p>
+</div>
 
-| | |
-|---|---|
-| **What** | Identity for processes in Pods. Every namespace has a `default` SA; every Pod runs as one. |
-| **Why** | Controllers, operators, CI runners call the API and need least-privilege identities separate from humans. |
-| **How** | Since 1.24, Pods get **short-lived, audience-bound projected tokens**, auto-rotated by the kubelet — no long-lived Secret tokens. |
+### غلطات بتخرب البيت
+
+- `cluster-admin` لحد محتاج يقرا namespace واحد.
+- `"*"` في verbs أو resources.
+- `list` على Secrets (بيرجّع القيم).
+- **`create pods`**: يعمل Pod يـ mount أي Secret أو يستخدم أي ServiceAccount في الـ namespace. دي تصعيد صلاحيات.
+- ServiceAccount واحد للكل.
+
+## 3. ServiceAccounts
+
+كل Pod شغال بهوية. ماحددتش؟ بياخد `default`. من 1.24 الـ tokens **قصيرة العمر** والـ kubelet بيجددها، مش Secret أبدي.
 
 ```yaml
 apiVersion: v1
@@ -159,25 +193,35 @@ spec:
 kubectl create token app-reader -n team-a --duration=1h   # mint a short-lived token
 ```
 
-!!! warning "Legacy: Secret-based ServiceAccount tokens"
-    Before 1.24 every SA got a non-expiring token Secret. These are a classic CKS finding — remove unused ones. Create a `kubernetes.io/service-account-token` Secret manually only when a long-lived token is truly required.
+!!! warning "tokens الـ Secret القديمة"
+    قبل 1.24 كل SA كان ليه token مابينتهيش. لو لسه عندك منهم، امسح اللي مش مستخدم. ده finding كلاسيكي في الـ CKS.
 
-### RBAC anti-patterns
+الـ Pod مش بيكلم الـ API؟ **`automountServiceAccountToken: false`**.
 
-- :x: `cluster-admin` for something that needs read access in one namespace.
-- :x: Wildcards (`"*"`) in verbs/resources.
-- :x: Auto-mounted tokens on Pods that never call the API.
-- :x: One shared ServiceAccount for every workload.
-- :x: Granting `list` on Secrets (returns their values) or `create pods` (can mount any Secret / SA in the namespace).
-- :x: Never auditing bindings.
+## 4. SecurityContext
 
-## SecurityContext
-
-| | |
-|---|---|
-| **What** | Pod/container settings for user IDs, privilege, capabilities, filesystem, seccomp, AppArmor. |
-| **Why** | Root + all capabilities + writable filesystem = easy path from container to host. |
-| **How** | Pod-level applies to all containers; container-level overrides it. |
+<div class="mld-stepper" data-interval="3000">
+<svg viewBox="0 0 720 280" role="img" aria-label="Hardening a container layer by layer">
+<marker id="m142" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><rect class="vz-box vz-hw" x="250" y="70" width="220" height="140" rx="3"/><text class="vz-label" x="360" y="145" text-anchor="middle">container</text></g>
+<g data-only="1"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="50" text-anchor="middle">root + writable + all capabilities</text></g>
+<g data-only="1"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="245" text-anchor="middle">one exploit = maybe the whole node</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-app" x="40" y="40" width="180" height="40" rx="3"/><text class="vz-label" x="130" y="65" text-anchor="middle">runAsNonRoot: true</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="40" y="95" width="180" height="40" rx="3"/><text class="vz-label" x="130" y="120" text-anchor="middle">no escalation</text></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-app" x="40" y="150" width="180" height="40" rx="3"/><text class="vz-label" x="130" y="175" text-anchor="middle">read-only root FS</text></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-app" x="500" y="60" width="190" height="40" rx="3"/><text class="vz-label" x="595" y="85" text-anchor="middle">drop: ALL</text></g>
+<g data-step="6" class="keep"><rect class="vz-box vz-app" x="500" y="130" width="190" height="40" rx="3"/><text class="vz-label" x="595" y="155" text-anchor="middle">seccomp RuntimeDefault</text></g>
+<g data-only="6"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="245" text-anchor="middle">passes the restricted profile</text></g>
+</svg>
+<ol class="mld-captions">
+<li>الافتراضي مش آمن: container شغال root.</li>
+<li>مش <b>root</b>. لو حد خرج من الـ container مش هيبقى root على الـ node.</li>
+<li><code>allowPrivilegeEscalation: false</code>: مفيش setuid ولا sudo.</li>
+<li>الـ filesystem <b>للقراية بس</b>: المهاجم مش هيعرف ينزّل أدواته. اللي محتاج يكتب ياخد emptyDir.</li>
+<li>شيل كل الـ Linux <b>capabilities</b>، ورجّع اللي محتاجه بس.</li>
+<li><b>seccomp</b>: يمنع syscalls مالهاش لازمة.</li>
+</ol>
+</div>
 
 ```yaml
 spec:
@@ -207,15 +251,11 @@ spec:
       emptyDir: {}
 ```
 
-CKS baseline: **non-root, no privilege escalation, read-only root FS, drop ALL capabilities, seccomp RuntimeDefault.**
+الـ container-level بيغلب الـ Pod-level.
 
-## Pod Security Standards & Admission
+## 5. Pod Security Admission
 
-| | |
-|---|---|
-| **What** | Three levels — **Privileged**, **Baseline**, **Restricted** — enforced per namespace by the built-in **Pod Security Admission** controller. |
-| **Why** | PodSecurityPolicy was confusing; it was deprecated in 1.21 and **removed in 1.25**. |
-| **How** | Label the namespace; violating Pods are rejected (enforce) or reported (audit/warn). |
+3 مستويات: **Privileged** (أي حاجة) · **Baseline** (يمنع الخطر الواضح) · **Restricted** (متشدد). تحط label على الـ namespace وخلاص:
 
 ```bash
 kubectl label namespace team-a \
@@ -225,19 +265,21 @@ kubectl label namespace team-a \
   pod-security.kubernetes.io/warn=restricted
 ```
 
-| Mode | Effect |
-|---|---|
-| `enforce` | Reject violating Pods |
-| `audit` | Record in audit log |
-| `warn` | Show a warning to the user |
+`enforce` يرفض · `audit` يسجّل · `warn` يحذّر. ابدأ بـ `warn` وشوف مين هيقع قبل ما تعمل enforce.
 
-!!! warning "Removed: PodSecurityPolicy (PSP)"
-    Gone since **1.25**. Replace with Pod Security Admission + a policy engine (Kyverno, OPA Gatekeeper) or **ValidatingAdmissionPolicy** for custom rules.
+PodSecurityPolicy **اتشالت من 1.25**.
 
-### Admission policies
+<div class="mld-term" data-title="namespace عليه restricted" data-prompt="$">
+<pre class="cmd">kubectl -n team-a run web --image=nginx</pre>
+<pre class="out">Error from server (Forbidden): pods "web" is forbidden: violates PodSecurity
+"restricted:latest": allowPrivilegeEscalation != false, unrestricted
+capabilities, runAsNonRoot != true, seccompProfile</pre>
+</div>
 
-- **ValidatingAdmissionPolicy** (GA 1.30): in-tree CEL rules, no webhook to run.
-- **Kyverno** / **OPA Gatekeeper**: policy engines via admission webhooks (validate, mutate, generate).
+### قواعد من عندك
+
+- **ValidatingAdmissionPolicy** (GA 1.30): CEL جوه الـ API server، من غير webhook.
+- **Kyverno** / **Gatekeeper**: أقوى: mutate و generate.
 
 ```yaml
 apiVersion: admissionregistration.k8s.io/v1
@@ -266,13 +308,40 @@ spec:
       matchLabels: { env: prod }
 ```
 
-## NetworkPolicies
+## 6. NetworkPolicies {#networkpolicies}
 
-| | |
-|---|---|
-| **What** | Firewall rules for Pod traffic. By default all Pods can talk to all Pods. |
-| **Why** | A compromised Pod could otherwise reach everything. |
-| **How** | Select Pods by label, allow ingress/egress from peers (`podSelector`, `namespaceSelector`, `ipBlock`) on ports. **Needs a CNI that enforces it** (Calico, Cilium; not Flannel). Policies are additive allow-lists. |
+الافتراضي: **أي Pod يكلم أي Pod**. Pod واحد اتخرق = الكل قدامه.
+
+<div class="mld-stepper" data-interval="3600">
+<svg viewBox="0 0 720 290" role="img" aria-label="Default deny, then open what you need">
+<marker id="m143" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><rect class="vz-box vz-hw" x="290" y="20" width="140" height="50" rx="3"/><text class="vz-label" x="360" y="50" text-anchor="middle">CoreDNS</text></g>
+<g><rect class="vz-box vz-shell" x="40" y="130" width="130" height="50" rx="3"/><text class="vz-label" x="105" y="160" text-anchor="middle">web</text></g>
+<g><rect class="vz-box vz-app" x="290" y="130" width="140" height="50" rx="3"/><text class="vz-label" x="360" y="160" text-anchor="middle">api</text></g>
+<g><rect class="vz-box vz-kernel" x="540" y="130" width="130" height="50" rx="3"/><text class="vz-label" x="605" y="160" text-anchor="middle">attacker Pod</text></g>
+<g data-only="1"><polyline class="vz-arrow" points="170,155 287,155" marker-end="url(#m143)"/></g>
+<g data-only="1"><polyline class="vz-arrow" points="540,155 433,155" marker-end="url(#m143)"/></g>
+<g data-only="1"><polyline class="vz-arrow" points="360,130 360,73" marker-end="url(#m143)"/></g>
+<g data-only="1"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="240" text-anchor="middle">no policy: everything is allowed</text></g>
+<g data-only="2"><path d="M216 141L244 169M244 141L216 169" style="stroke:var(--vz-kernel-s);stroke-width:4;fill:none"/></g>
+<g data-only="2"><path d="M471 141L499 169M499 141L471 169" style="stroke:var(--vz-kernel-s);stroke-width:4;fill:none"/></g>
+<g data-only="2"><path d="M346 86L374 114M374 86L346 114" style="stroke:var(--vz-kernel-s);stroke-width:4;fill:none"/></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="240" text-anchor="middle">default-deny-all: even DNS is blocked!</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow-accent vz-dash" points="360,130 360,73" marker-end="url(#m143)"/></g>
+<g data-only="3"><path d="M216 141L244 169M244 141L216 169" style="stroke:var(--vz-kernel-s);stroke-width:4;fill:none"/></g>
+<g data-only="3"><path d="M471 141L499 169M499 141L471 169" style="stroke:var(--vz-kernel-s);stroke-width:4;fill:none"/></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="240" text-anchor="middle">allow-dns</text></g>
+<g data-only="4"><polyline class="vz-arrow-accent vz-dash" points="170,155 287,155" marker-end="url(#m143)"/></g>
+<g data-only="4"><path d="M471 141L499 169M499 141L471 169" style="stroke:var(--vz-kernel-s);stroke-width:4;fill:none"/></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="240" text-anchor="middle">allow web to api on 8080</text></g>
+</svg>
+<ol class="mld-captions">
+<li>من غير policies كله مفتوح.</li>
+<li><b>default-deny</b>: كله اتقفل. والـ DNS كمان، فكل حاجة "مش شغالة".</li>
+<li>افتح الـ <b>DNS</b> الأول.</li>
+<li>افتح المطلوب بس: web لـ api. الباقي مقفول.</li>
+</ol>
+</div>
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -314,22 +383,34 @@ spec:
         - { protocol: TCP, port: 8080 }
 ```
 
-!!! tip "AND vs OR"
-    Items in the same `from` list entry (`- namespaceSelector: … podSelector: …` without a second dash) are **AND**. Separate list entries (each starting with `-`) are **OR**. Remember to allow **DNS egress** when you default-deny egress.
+!!! tip "AND ولا OR؟ شَرطة واحدة بتفرق"
+    `namespaceSelector` و `podSelector` تحت **نفس الـ `-`** = الاتنين لازم (AND). كل واحد بـ `-` لوحده = أي واحد فيهم (OR). غلطة هنا ممكن تفتح الـ namespace كله.
 
-## Supply chain & runtime security <span class="exam-tag">CKS</span>
+محتاج CNI بينفذها: Calico أو Cilium. **مش Flannel.**
 
-| Area | Tools / practices |
+<div class="mld-quiz" data-answer="0">
+<p class="q">عملت default-deny للـ egress، والـ app بيقول "could not resolve host". ليه؟</p>
+<button>قفلت الـ DNS (port 53)</button>
+<button>الـ Service اتمسح</button>
+<button>CoreDNS وقع</button>
+<p class="why">لازم policy تسمح بـ UDP و TCP 53 لـ <code>k8s-app: kube-dns</code>.</p>
+</div>
+
+## 7. Supply chain و runtime {#supply-chain}
+
+<span class="exam-tag">CKS</span>
+
+| المرحلة | الأداة |
 |---|---|
-| Image scanning | **Trivy**, Grype in CI and in-cluster; fail on HIGH/CRITICAL |
-| Minimal images | Distroless/minimal bases, pin digests, no `:latest` |
-| Signing | **Sigstore cosign** + admission verification (Kyverno, policy-controller) |
-| SBOM | Syft / Trivy SBOM |
-| Admission policies | Kyverno, Gatekeeper, ValidatingAdmissionPolicy: approved registries, limits, no privileged |
-| Audit logging | API server `--audit-policy-file` + `--audit-log-path` |
-| Runtime detection | **Falco** (syscalls: shells in containers, sensitive file reads) |
-| Node hardening | seccomp, AppArmor, minimal OS, **kube-bench** (CIS benchmark) |
-| Sandboxing | RuntimeClass with gVisor / Kata Containers |
+| Image scanning | **Trivy**, Grype. وقّع الـ pipeline على HIGH / CRITICAL |
+| Image صغيرة | distroless، digest ثابت، من غير `:latest` |
+| توقيع | **cosign** + Kyverno يتأكد |
+| SBOM | Syft, Trivy |
+| Admission | registries مسموحة بس، ومفيش privileged |
+| Audit | `--audit-policy-file` + `--audit-log-path` |
+| Runtime | **Falco**: حد فتح shell جوه container؟ |
+| Node | seccomp, AppArmor, **kube-bench** (CIS) |
+| Sandbox | RuntimeClass: gVisor أو Kata |
 
 ```bash
 trivy image --severity HIGH,CRITICAL --exit-code 1 myapp:1.4
@@ -355,7 +436,7 @@ spec:
               - image: "!*:latest"
 ```
 
-Audit policy example:
+الـ audit policy (المستويات: `None`, `Metadata`, `Request`, `RequestResponse`):
 
 ```yaml
 apiVersion: audit.k8s.io/v1
@@ -371,37 +452,57 @@ rules:
     users: ["system:kube-proxy"]
 ```
 
-Levels: `None`, `Metadata`, `Request`, `RequestResponse`.
+القواعد بتتقري **بالترتيب وأول match بيكسب**. و `Metadata` للـ Secrets علشان القيم ماتتكتبش في الـ log.
 
-## Troubleshooting
+## 8. مشاكل هتقابلك
 
-| Symptom | Investigate | Likely cause | Fix |
-|---|---|---|---|
-| `Forbidden` | `kubectl auth can-i <verb> <res> --as=<user>` | Missing Role/binding, wrong namespace | Grant minimal Role |
-| Pod can't reach peer | `kubectl get netpol -n <ns>` | Default deny without allow (or missing DNS egress) | Add allow rule |
-| SA token errors | `kubectl describe sa`, Pod spec | `automountServiceAccountToken: false` | Enable mount for that Pod |
-| Pod rejected | `kubectl get events`, apply output | Violates Pod Security level / policy | Fix securityContext or policy |
+| الحالة | شوف | الحل |
+|---|---|---|
+| `Forbidden` | `auth can-i ... --as=` | Role صغير في الـ namespace الصح |
+| Pod مش واصل لغيره | `get netpol -n <ns>` | allow rule، وماتنساش DNS |
+| الـ SA من غير token | `automountServiceAccountToken` | فعّله للـ Pod ده بس |
+| Pod اترفض | رسالة الـ apply أو `get events` | صلّح الـ securityContext |
 
-## Interview questions
+الـ Deployment اتقبل بس مفيش Pods؟ الرفض بيبان في events الـ **ReplicaSet** مش في الـ apply.
 
-??? question "Role vs ClusterRole?"
-    A Role grants permissions in one namespace; a ClusterRole can grant cluster-wide or be reused per namespace via RoleBindings, and is required for cluster-scoped resources.
+## Exercises
 
-??? question "How do you lock down Pod-to-Pod traffic?"
-    Default-deny NetworkPolicy for all Pods (ingress + egress), then explicit allow rules, including DNS egress — with a CNI that enforces policies.
+??? question "1. ServiceAccount اسمه deployer يقدر يعمل update للـ Deployments في prod بس."
+    ```bash
+    kubectl -n prod create sa deployer
+    kubectl -n prod create role deployer --verb=get,list,update,patch --resource=deployments
+    kubectl -n prod create rolebinding deployer --role=deployer --serviceaccount=prod:deployer
+    kubectl auth can-i update deployments -n prod --as=system:serviceaccount:prod:deployer
+    ```
 
-??? question "What replaced PodSecurityPolicy?"
-    Pod Security Standards enforced by Pod Security Admission, plus Kyverno/Gatekeeper/ValidatingAdmissionPolicy for custom rules.
+??? question "2. خلي nginx يشتغل في namespace عليه restricted."
+    الـ `nginx` العادي بيبدأ root وعلى port 80. استخدم `nginxinc/nginx-unprivileged` (8080) + الـ securityContext اللي فوق + `emptyDir` على `/tmp`.
 
-??? question "Are Secrets encrypted?"
-    No — base64 only, unless encryption at rest is configured. Restrict RBAC access to them.
+??? question "3. NetworkPolicy: كل الـ namespace مقفول إلا من monitoring على port 9090."
+    ```yaml
+    apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata: { name: only-monitoring }
+    spec:
+      podSelector: {}
+      policyTypes: [Ingress]
+      ingress:
+        - from:
+            - namespaceSelector:
+                matchLabels: { kubernetes.io/metadata.name: monitoring }
+          ports: [{ protocol: TCP, port: 9090 }]
+    ```
 
 ## Quick recap
 
-- [x] AuthN (401) → AuthZ/RBAC (403) → Admission.
-- [x] No User objects; certs CN=user, O=group. ServiceAccounts for Pods with short-lived projected tokens.
-- [x] Role/RoleBinding (namespace) vs ClusterRole/ClusterRoleBinding (cluster); `auth can-i`.
-- [x] SecurityContext baseline: non-root, no escalation, RO root FS, drop ALL, seccomp RuntimeDefault.
-- [x] PSA labels (enforce/audit/warn) replace PSP.
-- [x] Default-deny NetworkPolicy + allow DNS + explicit allows.
-- [x] Supply chain: Trivy, cosign, Kyverno; runtime: Falco; nodes: kube-bench.
+- [x] AuthN 401 ← RBAC 403 ← Admission.
+- [x] CN = user، O = group. الـ Pods بـ ServiceAccount و token قصير.
+- [x] الـ binding بيحدد النطاق. و `auth can-i`.
+- [x] non-root · no escalation · RO root FS · drop ALL · seccomp.
+- [x] PSA labels بدل PSP.
+- [x] default-deny + DNS + المطلوب.
+- [x] Trivy · cosign · Kyverno · Falco · kube-bench.
+
+## Resources
+
+- [RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) · [Pod security standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) · [Network policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/) · [Network policy editor](https://editor.networkpolicy.io/)

@@ -166,36 +166,35 @@ nav:
   - Kubernetes:
       - kubernetes/index.md
       - Basics:
-          - Fundamentals: kubernetes/01-fundamentals.md
-          - Architecture: kubernetes/02-architecture.md
-          - Cluster Setup: kubernetes/03-cluster-setup.md
-          - kubectl & YAML: kubernetes/04-kubectl-yaml.md
-      - Workloads:
-          - Pods & Workloads: kubernetes/05-pods-workloads.md
-          - Scheduling & Autoscaling: kubernetes/08-scheduling-autoscaling.md
-          - Jobs & CronJobs: kubernetes/09-jobs-cronjobs.md
-          - ConfigMaps & Secrets: kubernetes/10-configuration.md
-      - Networking:
-          - Networking, CNI & DNS: kubernetes/06-networking.md
-          - Services, Ingress & Gateway API: kubernetes/07-services-ingress-gateway.md
-      - Storage & State:
-          - Storage: kubernetes/11-storage.md
-          - StatefulSets: kubernetes/12-statefulsets.md
-          - Helm, Kustomize & CRDs: kubernetes/13-helm-kustomize-crds.md
-      - Security:
-          - Security & RBAC: kubernetes/14-security.md
-      - Operations:
-          - Amazon EKS: kubernetes/15-eks.md
-          - Observability & Troubleshooting: kubernetes/16-observability-troubleshooting.md
-          - Cluster Maintenance: kubernetes/17-maintenance.md
-          - Production & GitOps: kubernetes/18-production-gitops.md
-      - AI Infrastructure:
-          - AI & GPUs: kubernetes/19-ai-gpu.md
+          - "01 · Fundamentals": kubernetes/01-fundamentals.md
+          - "02 · Architecture": kubernetes/02-architecture.md
+          - "03 · Cluster setup": kubernetes/03-cluster-setup.md
+          - "04 · kubectl & YAML": kubernetes/04-kubectl-yaml.md
+      - Workloads & Network:
+          - "05 · Pods & workloads": kubernetes/05-pods-workloads.md
+          - "06 · Networking & DNS": kubernetes/06-networking.md
+          - "07 · Services & Gateway API": kubernetes/07-services-ingress-gateway.md
+      - Scheduling & Config:
+          - "08 · Scheduling & autoscaling": kubernetes/08-scheduling-autoscaling.md
+          - "09 · Jobs & CronJobs": kubernetes/09-jobs-cronjobs.md
+          - "10 · ConfigMaps & Secrets": kubernetes/10-configuration.md
+      - Storage & Packages:
+          - "11 · Storage": kubernetes/11-storage.md
+          - "12 · StatefulSets": kubernetes/12-statefulsets.md
+          - "13 · Helm, Kustomize & CRDs": kubernetes/13-helm-kustomize-crds.md
+      - Security & Cloud:
+          - "14 · Security & RBAC": kubernetes/14-security.md
+          - "15 · Amazon EKS": kubernetes/15-eks.md
+      - Operations & AI:
+          - "16 · Troubleshooting": kubernetes/16-observability-troubleshooting.md
+          - "17 · Maintenance": kubernetes/17-maintenance.md
+          - "18 · Production & GitOps": kubernetes/18-production-gitops.md
+          - "19 · AI & GPUs": kubernetes/19-ai-gpu.md
       - Practice & Exams:
-          - Hands-on Labs & Capstones: kubernetes/20-labs.md
-          - kubectl Cheat Sheet: kubernetes/21-cheatsheet.md
-          - CKA / CKS Exam Guide: kubernetes/22-exams.md
-          - What Changed vs. the Course: kubernetes/23-changes.md
+          - "20 · Labs": kubernetes/20-labs.md
+          - "21 · Cheat sheet": kubernetes/21-cheatsheet.md
+          - "22 · CKA / CKS guide": kubernetes/22-exams.md
+          - "23 · What changed": kubernetes/23-changes.md
   - Azure:
       - azure/index.md
       - Foundations:

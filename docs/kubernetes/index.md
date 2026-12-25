@@ -6,67 +6,47 @@ tags:
 
 # Kubernetes
 
-Kubernetes (K8s) is an open-source **container-orchestration platform** that automates deploying, scaling and operating containerised applications across a cluster of machines.
+من "يعني إيه Pod" لحد cluster production بـ GitOps و GPUs. الكورس ماشي على منهج الـ **CKA** والـ **CKS**.
 
-!!! note "Version baseline"
-    These notes target **Kubernetes 1.35+** (the current release line is **1.37**, Aug 2026) and the current **CKA / CKS** curricula. Removed or retired features (PSP, dockershim, in-tree EBS, kube-dns, Ingress-NGINX…) appear only in :material-alert: *Deprecated* boxes.
+الشرح **مصري + English**، وكل درس فيه ملخص 30 ثانية، و diagrams بتمشي خطوة خطوة، و terminal متحرك، و quizzes، وتمارين بحلول مخفية.
 
-Every major concept follows the same pattern: **what it is → why it exists → how it works → example → troubleshooting**.
+!!! tip "جهّز الـ lab في دقيقة"
+    ```bash
+    kind create cluster --name lab
+    kubectl get nodes
+    ```
+    كل الدروس لحد 14 بتتجرب عليه. التفاصيل في [الدرس 03](03-cluster-setup.md).
 
-## Learning path
+## الدروس
 
-```mermaid
-flowchart LR
-    A[Fundamentals] --> B[Architecture]
-    B --> C[Cluster setup]
-    C --> D[kubectl & YAML]
-    D --> E[Pods & Workloads]
-    E --> F[Networking]
-    F --> G[Services / Ingress / Gateway]
-    G --> H[Scheduling & Autoscaling]
-    H --> I[Jobs]
-    I --> J[Config & Secrets]
-    J --> K[Storage]
-    K --> L[StatefulSets]
-    L --> M[Helm / Kustomize / CRDs]
-    M --> N[Security]
-    N --> O[EKS]
-    O --> P[Observability]
-    P --> Q[Maintenance]
-    Q --> R[Production & GitOps]
-    R --> S[AI / GPU]
-```
+| # | الدرس | فيه إيه | Exam |
+|---|---|---|---|
+| 01 | [Fundamentals](01-fundamentals.md) | الـ reconcile loop | |
+| 02 | [Architecture](02-architecture.md) | مين بيكلم مين، وإيه اللي بيحصل بعد `apply` | CKA |
+| 03 | [Cluster setup](03-cluster-setup.md) | kind و kubeadm | CKA |
+| 04 | [kubectl & YAML](04-kubectl-yaml.md) | تولّد YAML بدل ما تكتبه | CKA |
+| 05 | [Pods & workloads](05-pods-workloads.md) | rolling update بالصورة، probes، shutdown | CKA |
+| 06 | [Networking & DNS](06-networking.md) | رحلة packet، kube-proxy | CKA |
+| 07 | [Services & Gateway API](07-services-ingress-gateway.md) | ClusterIP لحد HTTPRoute | CKA |
+| 08 | [Scheduling & autoscaling](08-scheduling-autoscaling.md) | taints، requests، HPA | CKA |
+| 09 | [Jobs & CronJobs](09-jobs-cronjobs.md) | شغل بيخلص | CKA |
+| 10 | [ConfigMaps & Secrets](10-configuration.md) | و encryption at rest | CKA · CKS |
+| 11 | [Storage](11-storage.md) | PV / PVC / StorageClass | CKA |
+| 12 | [StatefulSets](12-statefulsets.md) | اسم و disk ثابتين | CKA |
+| 13 | [Helm, Kustomize & CRDs](13-helm-kustomize-crds.md) | templates ضد patches | CKA |
+| 14 | [Security & RBAC](14-security.md) | RBAC، hardening، NetworkPolicy | CKA · CKS |
+| 15 | [Amazon EKS](15-eks.md) | Pod Identity و access entries | |
+| 16 | [Troubleshooting](16-observability-troubleshooting.md) | 30% من الـ CKA | CKA |
+| 17 | [Maintenance](17-maintenance.md) | etcd و upgrades | CKA |
+| 18 | [Production & GitOps](18-production-gitops.md) | Argo CD | |
+| 19 | [AI & GPUs](19-ai-gpu.md) | MIG، Kueue، vLLM | |
+| 20 | [Labs](20-labs.md) | 9 labs و 2 capstones | |
+| 21 | [Cheat sheet](21-cheatsheet.md) | "عايز أعمل كذا" | |
+| 22 | [Exam guide](22-exams.md) | CKA و CKS | |
+| 23 | [What changed](23-changes.md) | الفرق عن الـ deck | |
 
-## Pages
+مكتوب على **Kubernetes 1.35+** (الأحدث وقت المراجعة 1.37). القديم موجود كتحذير بس.
 
-| # | Page | Exam |
-|---|------|------|
-| 1 | [Fundamentals](01-fundamentals.md) | — |
-| 2 | [Architecture](02-architecture.md) | CKA |
-| 3 | [Cluster Setup](03-cluster-setup.md) | CKA |
-| 4 | [kubectl & YAML](04-kubectl-yaml.md) | CKA |
-| 5 | [Pods & Workloads](05-pods-workloads.md) | CKA |
-| 6 | [Networking, CNI & DNS](06-networking.md) | CKA |
-| 7 | [Services, Ingress & Gateway API](07-services-ingress-gateway.md) | CKA |
-| 8 | [Scheduling & Autoscaling](08-scheduling-autoscaling.md) | CKA |
-| 9 | [Jobs & CronJobs](09-jobs-cronjobs.md) | CKA |
-| 10 | [ConfigMaps & Secrets](10-configuration.md) | CKA · CKS |
-| 11 | [Storage](11-storage.md) | CKA |
-| 12 | [StatefulSets](12-statefulsets.md) | CKA |
-| 13 | [Helm, Kustomize & CRDs](13-helm-kustomize-crds.md) | CKA |
-| 14 | [Security & RBAC](14-security.md) | CKA · CKS |
-| 15 | [Amazon EKS](15-eks.md) | — |
-| 16 | [Observability & Troubleshooting](16-observability-troubleshooting.md) | CKA |
-| 17 | [Cluster Maintenance](17-maintenance.md) | CKA |
-| 18 | [Production & GitOps](18-production-gitops.md) | — |
-| 19 | [AI Infrastructure & GPUs](19-ai-gpu.md) | — |
-| 20 | [Hands-on Labs & Capstones](20-labs.md) | practice |
-| 21 | [kubectl Cheat Sheet](21-cheatsheet.md) | quick review |
-| 22 | [CKA / CKS Exam Guide](22-exams.md) | all |
-| 23 | [What Changed vs. the Course](23-changes.md) | — |
+## Resources
 
-## Useful links
-
-- Docs (the only resource allowed in CKA/CKS): <https://kubernetes.io/docs>
-- API reference: <https://kubernetes.io/docs/reference/kubernetes-api/>
-- Release notes & deprecations: <https://kubernetes.io/releases/> · <https://kubernetes.io/docs/reference/using-api/deprecation-guide/>
+- [kubernetes.io/docs](https://kubernetes.io/docs) (المسموح في الامتحان) · [API reference](https://kubernetes.io/docs/reference/kubernetes-api/) · [Deprecation guide](https://kubernetes.io/docs/reference/using-api/deprecation-guide/)

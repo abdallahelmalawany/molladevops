@@ -8,12 +8,16 @@ tags:
 
 <span class="exam-tag">CKA</span>
 
-## kubectl basics
+!!! abstract "الدرس ده في 30 ثانية"
+    - kubectl مجرد client بيبعت HTTPS للـ API server.
+    - أي manifest: `apiVersion` · `kind` · `metadata` · `spec`. والـ `status` بيكتبها Kubernetes.
+    - ماتكتبش YAML من دماغك: **`--dry-run=client -o yaml`**.
+    - أي مشكلة: **`describe`** ثم **`logs`** ثم **`get events`**.
+    - نسيت field؟ `kubectl explain`.
 
-- A thin client: every command becomes an **HTTPS request to the API server**.
-- Configuration (clusters, users, namespaces) lives in a **kubeconfig** file: `~/.kube/config` (or `$KUBECONFIG`).
-- Supports **imperative** commands (`run`, `create`, `expose`, `scale`) and **declarative** manifests (`apply -f`).
-- Short names: `po` pods · `svc` services · `deploy` deployments · `rs` replicasets · `ns` namespaces · `cm` configmaps · `sa` serviceaccounts · `pv` · `pvc` · `ds` daemonsets · `sts` statefulsets · `ing` ingresses · `netpol` networkpolicies.
+## 1. الأساسيات
+
+الإعدادات في **kubeconfig**: `~/.kube/config` أو `$KUBECONFIG`.
 
 ```bash
 alias k=kubectl
@@ -21,7 +25,7 @@ source <(kubectl completion bash)
 complete -o default -F __start_kubectl k
 ```
 
-## Essential commands
+اختصارات: `po` · `svc` · `deploy` · `rs` · `ns` · `cm` · `sa` · `pv` · `pvc` · `ds` · `sts` · `ing` · `netpol`.
 
 ```bash
 kubectl get pods                         # list Pods in current namespace
@@ -41,11 +45,35 @@ kubectl explain deploy.spec --recursive | less
 kubectl api-resources                    # every resource type + short name + scope
 ```
 
-`describe` and `logs` are the two commands you'll use most when troubleshooting.
+## 2. شكل أي manifest
 
-## Anatomy of a manifest
-
-Every object shares the same envelope:
+<div class="mld-stepper" data-interval="2800">
+<svg viewBox="0 0 720 260" role="img" aria-label="Anatomy of a manifest">
+<marker id="m041" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><text class="vz-label vz-mono" x="40" y="45" text-anchor="start">apiVersion: apps/v1</text></g>
+<g><text class="vz-label vz-mono" x="40" y="75" text-anchor="start">kind: Deployment</text></g>
+<g><text class="vz-label vz-mono" x="40" y="105" text-anchor="start">metadata:</text></g>
+<g><text class="vz-label vz-mono" x="60" y="130" text-anchor="start">name: web</text></g>
+<g><text class="vz-label vz-mono" x="40" y="160" text-anchor="start">spec:</text></g>
+<g><text class="vz-label vz-mono" x="60" y="185" text-anchor="start">replicas: 3</text></g>
+<g><text class="vz-label vz-mono" x="40" y="215" text-anchor="start">status:</text></g>
+<g><text class="vz-label vz-mono" x="60" y="240" text-anchor="start">readyReplicas: 3</text></g>
+<g data-only="1"><rect x="28" y="26" width="250" height="60" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="38" y="44"></text></g>
+<g data-only="1"><text class="vz-label" style="fill:var(--vz-accent)" x="320" y="60" text-anchor="start">which API type is this?</text></g>
+<g data-only="2"><rect x="28" y="88" width="250" height="52" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="38" y="106"></text></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="320" y="120" text-anchor="start">identity: name, namespace, labels</text></g>
+<g data-only="3"><rect x="28" y="143" width="250" height="52" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="38" y="161"></text></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="320" y="175" text-anchor="start">DESIRED: you write this</text></g>
+<g data-only="4"><rect x="28" y="198" width="250" height="52" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="38" y="216"></text></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="320" y="230" text-anchor="start">ACTUAL: Kubernetes writes this</text></g>
+</svg>
+<ol class="mld-captions">
+<li><b>النوع</b>: الـ API group والـ version والـ kind. مش متأكد؟ <code>kubectl api-resources</code>.</li>
+<li><b>الهوية</b>: الاسم unique جوه الـ namespace لنفس الـ kind.</li>
+<li><b>spec</b>: اللي عايزه. ده شغلك.</li>
+<li><b>status</b>: الواقع. ماتكتبهاش أبداً. الـ controllers شغلتهم يخلوها زي الـ spec.</li>
+</ol>
+</div>
 
 ```yaml
 apiVersion: v1            # API group/version (apps/v1, batch/v1, networking.k8s.io/v1 …)
@@ -67,26 +95,20 @@ status:                   # OBSERVED state — written by Kubernetes, never edit
   phase: Running
 ```
 
-| Field | Meaning |
-|---|---|
-| `apiVersion` + `kind` | Select the API type |
-| `metadata` | Identity: name, namespace, labels, annotations, ownerReferences |
-| `spec` | Desired state |
-| `status` | Observed state (read-only) |
+الـ YAML: **مسافات بس** مش tabs، والـ list بـ `-`، و `---` بين كل document والتاني.
 
-YAML rules: indentation with **spaces** only, lists start with `-`, `---` separates multiple documents in one file.
-
-## Imperative vs. declarative
+## 3. Imperative ولا declarative؟
 
 | | Imperative | Declarative |
 |---|---|---|
-| Example | `kubectl create deployment web --image=nginx` | `kubectl apply -f deployment.yaml` |
-| Source of truth | Whatever you last typed | The YAML file (in Git) |
-| Auditability | Low | High (file history) |
-| Repeatable | Error-prone | Idempotent |
-| Best for | Quick tests, exam scaffolding | Production, GitOps, CI/CD |
+| مثال | `kubectl create deployment web --image=nginx` | `kubectl apply -f deploy.yaml` |
+| مصدر الحقيقة | آخر أمر كتبته | الملف في Git |
+| تكرره؟ | error: already exists | آمن |
+| استخدمه في | الامتحان والتجربة | production |
 
-### Generate YAML fast (exam essential)
+### الخدعة اللي بتكسّبك وقت الـ CKA
+
+خليه يكتب الـ YAML، وعدّل إنت:
 
 ```bash
 export do="--dry-run=client -o yaml"
@@ -102,7 +124,15 @@ kubectl create role pod-reader --verb=get,list --resource=pods $do
 kubectl create ingress web --rule="shop.example.com/*=web:80" $do
 ```
 
-## Dry runs, diffs and server-side apply
+<div class="mld-quiz" data-answer="1">
+<p class="q">محتاج Pod فيه 2 containers في الامتحان. أسرع طريقة؟</p>
+<button>تكتب YAML من الأول</button>
+<button><code>kubectl run web --image=nginx --dry-run=client -o yaml &gt; pod.yaml</code> وتزوّد التاني</button>
+<button><code>kubectl run</code> مرتين</button>
+<p class="why"><code>run</code> بيعمل container واحد. ولّد الهيكل، وانسخ جزء الـ container، وغيّر الاسم.</p>
+</div>
+
+## 4. جرّب قبل ما تطبّق
 
 ```bash
 kubectl apply -f deploy.yaml --dry-run=client -o yaml   # render locally only
@@ -111,9 +141,13 @@ kubectl diff -f deploy.yaml                              # what would change on 
 kubectl apply --server-side -f deploy.yaml               # server-side apply with field ownership
 ```
 
-Server-side dry-run is more thorough: it runs admission webhooks/policies.
+| | بيروح للـ API server؟ | بيمسك |
+|---|---|---|
+| `--dry-run=client` | لأ | أخطاء الشكل |
+| `--dry-run=server` | أيوه، من غير تخزين | كل حاجة: validation و admission و quotas |
+| `diff` | أيوه | إيه اللي هيتغير بالظبط |
 
-## Output formatting
+## 5. تطلّع اللي عايزه بس
 
 ```bash
 kubectl get pods -o name
@@ -126,7 +160,18 @@ kubectl get pods -o custom-columns=NAME:.metadata.name,NODE:.spec.nodeName,IMAGE
 kubectl get pods -w                       # watch
 ```
 
-## Editing live objects
+<div class="mld-term" data-title="custom-columns و jsonpath" data-prompt="$">
+<pre class="cmd">kubectl get pods -o custom-columns=NAME:.metadata.name,NODE:.spec.nodeName</pre>
+<pre class="out">NAME                   NODE
+web-7c5ddbdf54-4kq2p   worker-1
+web-7c5ddbdf54-x9l8m   worker-2</pre>
+<pre class="cmd">kubectl get pod web-7c5ddbdf54-4kq2p -o jsonpath='{.status.podIP}'</pre>
+<pre class="out">10.244.1.17</pre>
+<pre class="cmd">kubectl explain pod.spec.containers.resources.limits</pre>
+<pre class="out">FIELD: limits &lt;map[string]Quantity&gt;</pre>
+</div>
+
+## 6. تعدّل على الشغال
 
 ```bash
 kubectl edit deployment web               # opens $EDITOR
@@ -137,17 +182,28 @@ kubectl annotate pod web owner=abdallah
 kubectl replace --force -f pod.yaml       # delete + recreate (for immutable fields)
 ```
 
-## Interview questions
+في production عدّل الملف في Git مش الـ live. `edit` معناها إن Git بقى كدّاب، و Argo CD هيرجّعها.
 
-??? question "Why prefer `kubectl apply` over `kubectl create` in production?"
-    `apply` is declarative and idempotent; re-applying is safe and the file in Git becomes the auditable record of intent.
+## Exercises
 
-??? question "Client-side vs server-side dry-run?"
-    Client-side only renders locally; server-side sends the object to the API server for full validation and admission without persisting it.
+??? question "1. اعرض كل الـ Pods في كل الـ namespaces مترتبة بعدد الـ restarts."
+    ```bash
+    kubectl get pods -A --sort-by='.status.containerStatuses[0].restartCount'
+    ```
+
+??? question "2. Pod بيعمل CrashLoop و logs فاضية. تعمل إيه؟"
+    `kubectl logs <pod> --previous` — الـ container الحالي لسه بادئ، والسبب عند اللي مات. وبعدين `describe` وبص على `Last State` و `Exit Code`.
+
+??? question "3. عدّلت image في Pod والـ API رفض تعديل field تاني (immutable)."
+    `kubectl replace --force -f pod.yaml` بيمسح ويعمل من جديد.
 
 ## Quick recap
 
-- [x] kubectl → HTTPS → API server, configured by kubeconfig.
-- [x] Manifest = `apiVersion`, `kind`, `metadata`, `spec` (+ read-only `status`).
-- [x] Scaffold with `--dry-run=client -o yaml`; check with `diff` and `--dry-run=server`.
-- [x] `explain`, `describe`, `logs`, `get events` = your best friends.
+- [x] kubectl ← HTTPS ← API server، والعنوان من الـ kubeconfig.
+- [x] `apiVersion`, `kind`, `metadata`, `spec`.
+- [x] ولّد بـ `--dry-run=client -o yaml`، وراجع بـ `diff` و `--dry-run=server`.
+- [x] `explain` · `describe` · `logs --previous` · `get events`.
+
+## Resources
+
+- [kubectl quick reference](https://kubernetes.io/docs/reference/kubectl/quick-reference/) · [JSONPath](https://kubernetes.io/docs/reference/kubectl/jsonpath/)

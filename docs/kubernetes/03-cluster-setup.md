@@ -8,17 +8,21 @@ tags:
 
 <span class="exam-tag">CKA</span>
 
-## Choosing a setup method
+!!! abstract "الدرس ده في 30 ثانية"
+    - بتذاكر على جهازك؟ **kind**. في دقيقة عندك 3 nodes.
+    - بتبني cluster على VMs؟ **kubeadm**، وده اللي في الـ CKA.
+    - الترتيب: prerequisites ← `kubeadm init` ← kubeconfig ← **CNI** ← `kubeadm join`.
+    - الـ nodes بتفضل **NotReady** لحد ما تسطّب CNI.
 
-| Method | Best for |
+## 1. تختار إيه؟
+
+| Method | لمين |
 |---|---|
-| **kind** (Kubernetes in Docker) | Fast local multi-node clusters, CI testing |
-| **Minikube** | Single-node local learning cluster with add-ons |
-| **k3s / k3d / RKE2** | Lightweight or hardened distributions (edge, on-prem) |
-| **kubeadm** | Self-managed multi-node clusters on your own VMs — **the CKA tool** |
-| **Amazon EKS / GKE / AKS** | Managed control plane for production |
-
-## Local clusters
+| **kind** | تجربة سريعة، multi-node، و CI |
+| **Minikube** | تعلّم على node واحدة مع add-ons |
+| **k3s / k3d / RKE2** | خفيف أو hardened: edge و on-prem |
+| **kubeadm** | cluster بتاعك على VMs — **الـ CKA** |
+| **EKS / GKE / AKS** | production من غير ما تشيل هم الـ control plane |
 
 === "kind"
 
@@ -48,9 +52,30 @@ tags:
     minikube dashboard
     ```
 
-## kubeadm — multi-node cluster
+## 2. kubeadm
 
-### Prerequisites (every node)
+<div class="mld-stepper" data-interval="3600">
+<svg viewBox="0 0 720 260" role="img" aria-label="kubeadm cluster creation">
+<marker id="m031" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="15" y="40" width="200" height="70" rx="3"/><text class="vz-label" x="115" y="63" text-anchor="middle">Every node</text><text class="vz-sub" x="115" y="81" text-anchor="middle">swap off, sysctl</text><text class="vz-sub" x="115" y="99" text-anchor="middle">containerd, kubelet</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-kernel" x="260" y="40" width="200" height="70" rx="3"/><text class="vz-label" x="360" y="71.5" text-anchor="middle">control plane</text><text class="vz-sub" x="360" y="89.5" text-anchor="middle">kubeadm init</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="215,75 257,75" marker-end="url(#m031)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="505" y="40" width="200" height="70" rx="3"/><text class="vz-label" x="605" y="71.5" text-anchor="middle">Install a CNI</text><text class="vz-sub" x="605" y="89.5" text-anchor="middle">Calico / Cilium</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="460,75 502,75" marker-end="url(#m031)"/></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-app" x="260" y="160" width="200" height="70" rx="3"/><text class="vz-label" x="360" y="191.5" text-anchor="middle">worker nodes</text><text class="vz-sub" x="360" y="209.5" text-anchor="middle">kubeadm join</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="360,110 360,157" marker-end="url(#m031)"/></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="140" text-anchor="middle">NotReady</text></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="605" y="140" text-anchor="middle">now Ready</text></g>
+</svg>
+<ol class="mld-captions">
+<li>على <b>كل</b> node: اقفل الـ swap، وشغّل الـ kernel modules، وسطّب containerd و kubelet و kubeadm.</li>
+<li>على node واحدة: <code>kubeadm init</code>. بيعمل الـ certificates والـ static Pods. الحالة <b>NotReady</b>، وده طبيعي.</li>
+<li>سطّب <b>CNI</b> علشان الـ Pods يبقى ليها شبكة. دلوقتي Ready.</li>
+<li>على كل worker: أمر الـ <code>join</code> اللي طبعه init.</li>
+</ol>
+</div>
+
+### الـ prerequisites (كل node)
 
 ```bash
 # 1. Disable swap (or configure kubelet to tolerate it)
@@ -86,10 +111,16 @@ sudo apt-get update && sudo apt-get install -y kubelet kubeadm kubectl
 sudo apt-mark hold kubelet kubeadm kubectl
 ```
 
-!!! warning "Deprecated repositories"
-    The old `apt.kubernetes.io` / `yum.kubernetes.io` (Google-hosted) repos were frozen in 2023 and removed. Always use **`pkgs.k8s.io`**, which has one repo per minor version.
+ليه كل دي؟
 
-### Initialise the control plane
+- **swap off**: الـ kubelet محتاج يحسب الـ memory صح. (النسخ الجديدة بتدعمه بإعدادات، بس القفل لسه الطريقة العادية.)
+- **`br_netfilter` و `ip_forward`**: علشان iptables تشوف traffic الـ Pods والـ node توصّله.
+- **`SystemdCgroup = true`**: الـ kubelet والـ runtime لازم يستخدموا نفس الـ cgroup driver. الفرق بينهم بيعمل restarts غريبة.
+
+!!! warning "الـ repo القديم مات"
+    `apt.kubernetes.io` و `yum.kubernetes.io` اتقفلوا. استخدم **`pkgs.k8s.io`**، وكل minor ليه repo لوحده.
+
+### الـ control plane
 
 ```bash
 sudo kubeadm init --pod-network-cidr=192.168.0.0/16   # match your CNI's default
@@ -102,7 +133,7 @@ sudo chown $(id -u):$(id -g) $HOME/.kube/config
 kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.30.0/manifests/calico.yaml
 ```
 
-### Join workers
+### الـ workers
 
 ```bash
 # Printed by kubeadm init; regenerate any time:
@@ -113,35 +144,68 @@ sudo kubeadm join <control-plane-ip>:6443 --token <token> \
   --discovery-token-ca-cert-hash sha256:<hash>
 ```
 
-### What kubeadm creates
+<div class="mld-term" data-title="بعد init وقبل وبعد الـ CNI" data-prompt="$">
+<pre class="cmd">kubectl get nodes</pre>
+<pre class="out">NAME     STATUS     ROLES           AGE   VERSION
+cp-1     NotReady   control-plane   40s   v1.35.0</pre>
+<pre class="note">مفيش CNI لسه</pre>
+<pre class="cmd">kubectl apply -f calico.yaml</pre>
+<pre class="cmd">kubectl get nodes</pre>
+<pre class="out">NAME     STATUS   ROLES           AGE     VERSION
+cp-1     Ready    control-plane   2m10s   v1.35.0</pre>
+</div>
 
-| Path | Content |
+### kubeadm بيعمل إيه في السيرفر؟
+
+| Path | فيه إيه |
 |---|---|
-| `/etc/kubernetes/manifests/` | Static Pod manifests: apiserver, controller-manager, scheduler, etcd |
-| `/etc/kubernetes/pki/` | Cluster CA and component certificates |
-| `/etc/kubernetes/admin.conf` | Admin kubeconfig |
-| `/var/lib/kubelet/config.yaml` | kubelet configuration (`staticPodPath`, cgroup driver…) |
+| `/etc/kubernetes/manifests/` | الـ static Pods: apiserver, controller-manager, scheduler, etcd |
+| `/etc/kubernetes/pki/` | الـ CA والـ certificates |
+| `/etc/kubernetes/admin.conf` | الـ admin kubeconfig |
+| `/var/lib/kubelet/config.yaml` | إعدادات الـ kubelet |
 
-!!! note
-    With kubeadm **you** own the VMs, OS patching, certificates, etcd backups and upgrades. Managed services (EKS) take the control plane off your hands.
+مع kubeadm **إنت** مسؤول عن الـ VMs والـ patching والـ certificates والـ etcd backups والـ upgrades.
 
-### HA control plane (overview)
+<div class="mld-quiz" data-answer="1">
+<p class="q">عملت <code>kubeadm init</code> والـ node فضلت NotReady. أول حاجة تشك فيها؟</p>
+<button>الـ firewall</button>
+<button>مفيش CNI متسطّب</button>
+<button>محتاج restart</button>
+<p class="why"><code>kubectl describe node</code> هيقول <code>cni plugin not initialized</code>. سطّب Calico أو Cilium.</p>
+</div>
 
-- 3 control-plane nodes behind a load balancer (`--control-plane-endpoint "lb:6443" --upload-certs`).
-- etcd **stacked** (on the control-plane nodes) or **external** (separate etcd cluster).
-- Join extra control-plane nodes with `kubeadm join ... --control-plane --certificate-key <key>`.
+## 3. High availability
 
-## Interview questions
+- 3 control-plane nodes ورا load balancer:
+  `kubeadm init --control-plane-endpoint "lb:6443" --upload-certs`
+- الباقي: `kubeadm join ... --control-plane --certificate-key <key>`
+- etcd يا **stacked** (على نفس الـ nodes، أسهل) يا **external** (لوحده، أأمن وأغلى).
 
-??? question "Why must swap be disabled?"
-    Historically the kubelet refused to start with swap on because memory accounting/limits become unpredictable. Newer versions support swap with explicit configuration, but disabling it is still the standard kubeadm prerequisite.
+## Exercises
 
-??? question "Why are nodes NotReady after kubeadm init?"
-    No CNI plugin is installed yet, so Pod networking isn't configured. Install Calico/Cilium/Flannel.
+??? question "1. ضاع منك أمر الـ join."
+    `kubeadm token create --print-join-command` على الـ control plane. الـ token بيعيش 24 ساعة.
+
+??? question "2. اعمل kind cluster فيه 3 control planes و 2 workers."
+    ```yaml
+    kind: Cluster
+    apiVersion: kind.x-k8s.io/v1alpha4
+    nodes:
+      - role: control-plane
+      - role: control-plane
+      - role: control-plane
+      - role: worker
+      - role: worker
+    ```
+    `kind create cluster --name ha --config kind.yaml` — وبيعمل load balancer قدامهم لوحده.
 
 ## Quick recap
 
-- [x] Local: kind, Minikube. Self-managed: kubeadm. Managed: EKS/GKE/AKS.
-- [x] kubeadm prereqs: swap off, `br_netfilter`, `ip_forward=1`, containerd with `SystemdCgroup = true`, packages from `pkgs.k8s.io`.
-- [x] `kubeadm init` → copy kubeconfig → install CNI → `kubeadm join`.
-- [x] Control-plane components are static Pods in `/etc/kubernetes/manifests/`.
+- [x] kind للتجربة، kubeadm للـ CKA، managed للـ production.
+- [x] swap off · `br_netfilter` · `ip_forward=1` · `SystemdCgroup = true` · `pkgs.k8s.io`.
+- [x] init ← kubeconfig ← CNI ← join.
+- [x] الـ control plane = static Pods في `/etc/kubernetes/manifests/`.
+
+## Resources
+
+- [Creating a cluster with kubeadm](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/) · [kind quick start](https://kind.sigs.k8s.io/docs/user/quick-start/)

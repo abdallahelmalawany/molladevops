@@ -8,21 +8,46 @@ tags:
 
 <span class="exam-tag">CKA</span>
 
-## How the scheduler places a Pod
+!!! abstract "الدرس ده في 30 ثانية"
+    - الـ scheduler: **filter** (مين ينفع) ← **score** (مين أحسن) ← **bind**.
+    - **taint** = الـ node بتطرد. **toleration** = تصريح دخول. **affinity** = الـ Pod بيختار.
+    - **requests** للـ scheduling، و **limits** للـ runtime. CPU زيادة = بطء، memory زيادة = **OOMKilled**.
+    - **HPA** بيزوّد Pods، و **Karpenter / Cluster Autoscaler** بيزوّد nodes.
 
-```mermaid
-flowchart LR
-    Q[Queue<br/>unscheduled Pod] --> F[Filter<br/>drop nodes failing hard rules]
-    F --> S[Score<br/>rank remaining nodes]
-    S --> B[Bind<br/>write nodeName]
-```
+## 1. الـ scheduler بيختار إزاي؟
 
-- **Filter**: enough CPU/memory (requests), nodeSelector/affinity, taints/tolerations, ports, volume topology.
-- **Score**: spread, affinity preferences, image locality, balanced utilisation.
-- Setting `spec.nodeName` directly **bypasses the scheduler**.
-- No node fits → Pod stays `Pending` with a `FailedScheduling` event.
+<div class="mld-stepper" data-interval="3600">
+<svg viewBox="0 0 720 300" role="img" aria-label="Filter, score, bind">
+<marker id="m081" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><rect class="vz-box vz-shell" x="15" y="115" width="120" height="60" rx="3"/><text class="vz-label" x="75" y="133" text-anchor="middle">Pod</text><text class="vz-sub" x="75" y="151" text-anchor="middle">needs 2 CPU</text><text class="vz-sub" x="75" y="169" text-anchor="middle">disktype=ssd</text></g>
+<g data-only="1"><rect class="vz-box vz-hw" x="220" y="15" width="170" height="50" rx="3"/><text class="vz-label" x="305" y="36.5" text-anchor="middle">node-1</text><text class="vz-sub" x="305" y="54.5" text-anchor="middle">1 CPU free, ssd</text></g>
+<g data-only="1"><rect class="vz-box vz-hw" x="220" y="85" width="170" height="50" rx="3"/><text class="vz-label" x="305" y="106.5" text-anchor="middle">node-2</text><text class="vz-sub" x="305" y="124.5" text-anchor="middle">4 CPU free, ssd</text></g>
+<g data-only="1"><rect class="vz-box vz-hw" x="220" y="155" width="170" height="50" rx="3"/><text class="vz-label" x="305" y="176.5" text-anchor="middle">node-3</text><text class="vz-sub" x="305" y="194.5" text-anchor="middle">8 CPU free, hdd</text></g>
+<g data-only="1"><rect class="vz-box vz-hw" x="220" y="225" width="170" height="50" rx="3"/><text class="vz-label" x="305" y="246.5" text-anchor="middle">node-4</text><text class="vz-sub" x="305" y="264.5" text-anchor="middle">6 CPU free, ssd</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-kernel" x="220" y="15" width="170" height="50" rx="3"/><text class="vz-label" x="305" y="36.5" text-anchor="middle">node-1</text><text class="vz-sub" x="305" y="54.5" text-anchor="middle">not enough CPU</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-kernel" x="220" y="155" width="170" height="50" rx="3"/><text class="vz-label" x="305" y="176.5" text-anchor="middle">node-3</text><text class="vz-sub" x="305" y="194.5" text-anchor="middle">wrong disk</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-app" x="220" y="85" width="170" height="50" rx="3"/><text class="vz-label" x="305" y="106.5" text-anchor="middle">node-2</text><text class="vz-sub" x="305" y="124.5" text-anchor="middle">fits</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-app" x="220" y="225" width="170" height="50" rx="3"/><text class="vz-label" x="305" y="246.5" text-anchor="middle">node-4</text><text class="vz-sub" x="305" y="264.5" text-anchor="middle">fits</text></g>
+<g data-step="3" class="keep"><text class="vz-label" style="fill:var(--vz-accent)" x="470" y="115" text-anchor="start">score 55</text></g>
+<g data-step="3" class="keep"><text class="vz-label" style="fill:var(--vz-accent)" x="470" y="255" text-anchor="start">score 80</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow-accent vz-dash" points="135,145 180,145 180,250 217,250" marker-end="url(#m081)"/></g>
+<g data-step="4" class="keep"><text class="vz-label" style="fill:var(--vz-accent)" x="545" y="255" text-anchor="start">bind to node-4</text></g>
+</svg>
+<ol class="mld-captions">
+<li>Pod جديد محتاج 2 CPU و node عليها SSD، وعندك 4 nodes.</li>
+<li><b>Filter</b>: شيل اللي ماينفعش. node-1 مافيهاش CPU، و node-3 مش SSD.</li>
+<li><b>Score</b>: رتّب الباقي: توزيع، affinity، الـ image موجودة عليها ولا لأ.</li>
+<li><b>Bind</b>: الأعلى يكسب. لو <b>محدش</b> عدّى الـ filter → <code>Pending</code> و event اسمه <code>FailedScheduling</code>.</li>
+</ol>
+</div>
 
-## nodeSelector
+"CPU فاضي" هنا معناه اللي مش **محجوز بالـ requests**، مش الاستخدام الفعلي. الـ node ممكن تكون نايمة والـ Pod Pending.
+
+كتابة `spec.nodeName` بإيدك بتعدّي من فوق الـ scheduler خالص.
+
+## 2. توجّه الـ Pod لـ node
+
+### nodeSelector (الأبسط)
 
 ```bash
 kubectl label nodes worker-1 disktype=ssd
@@ -39,15 +64,35 @@ spec:
     - { name: app, image: myapp:1.0 }
 ```
 
-Simplest constraint: exact label match. Well-known labels: `kubernetes.io/hostname`, `kubernetes.io/os`, `kubernetes.io/arch`, `topology.kubernetes.io/zone`, `node.kubernetes.io/instance-type`.
+Labels جاهزة: `kubernetes.io/hostname`, `kubernetes.io/arch`, `topology.kubernetes.io/zone`, `node.kubernetes.io/instance-type`.
 
-## Taints and tolerations
+### Taints و tolerations
 
-| | |
-|---|---|
-| **What** | A **taint** on a node repels Pods; a matching **toleration** lets a Pod schedule there. |
-| **Why** | Reserve nodes (GPU, dedicated tenant, spot) — opt-in instead of opt-out. |
-| **How** | `kubectl taint nodes <node> key=value:Effect` + `tolerations` in the Pod. |
+زي قاعة **VIP**: الـ taint هو البودي جارد على الباب، والـ toleration هي الدعوة. بس الدعوة بتسمحلك تدخل، **مش بتجبرك**.
+
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 250" role="img" aria-label="A toleration allows, it does not attract">
+<marker id="m082" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-kernel" x="400" y="25" width="180" height="70" rx="3"/><text class="vz-label" x="490" y="56.5" text-anchor="middle">gpu-node</text><text class="vz-sub" x="490" y="74.5" text-anchor="middle">taint: workload=gpu</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="400" y="155" width="180" height="70" rx="3"/><text class="vz-label" x="490" y="195" text-anchor="middle">normal-node</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="60" y="25" width="180" height="60" rx="3"/><text class="vz-label" x="150" y="51.5" text-anchor="middle">web Pod</text><text class="vz-sub" x="150" y="69.5" text-anchor="middle">no toleration</text></g>
+<g data-only="2"><polyline class="vz-arrow-accent vz-dash" points="240,55 397,60" marker-end="url(#m082)"/></g>
+<g data-only="2"><path d="M306 43L334 71M334 43L306 71" style="stroke:var(--vz-kernel-s);stroke-width:4;fill:none"/></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="320" y="110" text-anchor="middle">refused</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="60" y="155" width="180" height="60" rx="3"/><text class="vz-label" x="150" y="181.5" text-anchor="middle">training Pod</text><text class="vz-sub" x="150" y="199.5" text-anchor="middle">tolerates gpu</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow-accent vz-dash" points="240,175 397,75" marker-end="url(#m082)"/></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow-accent vz-dash" points="240,190 397,190" marker-end="url(#m082)"/></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="320" y="240" text-anchor="middle">may land on EITHER node</text></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="320" y="240" text-anchor="middle">+ node affinity: only gpu-node</text></g>
+<g data-only="4"><path d="M326 176L354 204M354 176L326 204" style="stroke:var(--vz-kernel-s);stroke-width:4;fill:none"/></g>
+</svg>
+<ol class="mld-captions">
+<li>الـ GPU node عليها <b>taint</b>.</li>
+<li>web Pod من غير toleration: ممنوع.</li>
+<li>الـ training Pod معاه toleration. بس الـ scheduler ممكن يحطه على <b>أي واحدة</b> فيهم!</li>
+<li>علشان يروح للـ GPU بس: toleration <b>+</b> node affinity (أو nodeSelector).</li>
+</ol>
+</div>
 
 ```bash
 kubectl taint nodes gpu-node-1 workload=gpu:NoSchedule
@@ -64,21 +109,17 @@ spec:
       effect: NoSchedule
 ```
 
-| Effect | Behaviour |
+| Effect | |
 |---|---|
-| `NoSchedule` | New Pods without toleration won't be scheduled |
-| `PreferNoSchedule` | Avoid if possible |
-| `NoExecute` | Also **evicts** running Pods that don't tolerate it (`tolerationSeconds` to delay) |
+| `NoSchedule` | مفيش Pods جديدة |
+| `PreferNoSchedule` | لو تقدر، بلاش |
+| `NoExecute` | وكمان **يطرد** اللي شغالين (`tolerationSeconds` للتأجيل) |
 
-!!! note
-    A toleration **allows** a Pod onto a tainted node — it doesn't **force** it there. Combine with node affinity to pin workloads. Control-plane nodes carry `node-role.kubernetes.io/control-plane:NoSchedule`.
+الـ control-plane عليها `node-role.kubernetes.io/control-plane:NoSchedule` من الأول.
 
-## Node affinity & Pod (anti-)affinity
+### Affinity
 
-| | |
-|---|---|
-| **What** | Expressive placement: operators `In`, `NotIn`, `Exists`, `DoesNotExist`, `Gt`, `Lt`; hard and soft rules. Pod affinity co-locates or separates Pods relative to each other. |
-| **How** | `requiredDuringSchedulingIgnoredDuringExecution` = hard; `preferredDuringSchedulingIgnoredDuringExecution` = weighted soft preference. "IgnoredDuringExecution" = running Pods aren't evicted if labels change. |
+الاسم طويل بس مفهوم: **required** = لازم. **preferred** = ياريت. و **IgnoredDuringExecution** = لو الـ labels اتغيرت بعدين، اللي شغال مايتطردش.
 
 ```yaml
 spec:
@@ -102,9 +143,7 @@ spec:
     - { name: web, image: nginx:1.27 }
 ```
 
-## Topology spread constraints
-
-Spread replicas evenly across zones/nodes — usually better than anti-affinity for large replica counts.
+### توزيع النسخ
 
 ```yaml
 spec:
@@ -116,20 +155,24 @@ spec:
         matchLabels: { app: web }
 ```
 
-| Use | Mechanism |
+| عايز | استخدم |
 |---|---|
-| Keep everything else off special nodes | Taints & tolerations |
-| Require/prefer node characteristics | Node affinity / nodeSelector |
-| Dedicated nodes for one workload | **Both**: taint + toleration + affinity |
-| Spread replicas for HA | Topology spread / pod anti-affinity |
+| تبعد الناس عن node معينة | taint |
+| الـ Pod يروح لنوع node معين | affinity / nodeSelector |
+| node لحاجة واحدة بس | **الاتنين** |
+| النسخ على zones مختلفة | topology spread |
 
-## DaemonSets
+<div class="mld-quiz" data-answer="1">
+<p class="q">حطيت taint على الـ GPU nodes و toleration على الـ training Pods. بعضهم راح لـ nodes عادية. ليه؟</p>
+<button>الـ taint غلط</button>
+<button>الـ toleration مش بتجذب، محتاج affinity كمان</button>
+<button>لازم <code>NoExecute</code></button>
+<p class="why">toleration = مسموح. affinity = مطلوب.</p>
+</div>
 
-| | |
-|---|---|
-| **What** | Runs exactly **one Pod per node** (or per selected node). |
-| **Why** | Node-scoped agents: log collectors, monitoring agents, CNI/CSI node plugins, kube-proxy. |
-| **How** | New nodes automatically get a Pod; removed nodes' Pods are garbage-collected. |
+## 3. DaemonSet
+
+Pod **واحد على كل node**، والجديدة بتاخد واحد لوحدها. للـ log agents والـ monitoring والـ CNI و kube-proxy.
 
 ```yaml
 apiVersion: apps/v1
@@ -149,14 +192,35 @@ spec:
           image: fluent/fluent-bit:3.2
 ```
 
-## Resource requests & limits
+## 4. Requests و limits
 
-| | |
-|---|---|
-| **requests** | Guaranteed minimum; used by the **scheduler** for placement |
-| **limits** | Hard ceiling enforced at runtime |
-| CPU over limit | **Throttled** (not killed) |
-| Memory over limit | **OOMKilled** |
+<div class="mld-stepper" data-interval="3200">
+<svg viewBox="0 0 720 240" role="img" aria-label="What happens above requests and limits">
+<marker id="m083" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><rect class="vz-box vz-hw" x="60" y="60" width="260" height="40" rx="3"/><text class="vz-label" x="190" y="85" text-anchor="middle"></text></g>
+<g><rect class="vz-box vz-hw" x="400" y="60" width="260" height="40" rx="3"/><text class="vz-label" x="530" y="85" text-anchor="middle"></text></g>
+<g><text class="vz-label" x="60" y="45" text-anchor="start">CPU</text></g>
+<g><text class="vz-label" x="400" y="45" text-anchor="start">Memory</text></g>
+<g><text class="vz-sub" x="160" y="125" text-anchor="middle">request</text></g>
+<g><text class="vz-sub" x="260" y="125" text-anchor="middle">limit</text></g>
+<g><text class="vz-sub" x="500" y="125" text-anchor="middle">request</text></g>
+<g><text class="vz-sub" x="600" y="125" text-anchor="middle">limit</text></g>
+<g data-only="1"><rect class="vz-box vz-app" x="60" y="60" width="100" height="40" rx="3"/><text class="vz-label" x="110" y="85" text-anchor="middle">used</text></g>
+<g data-only="1"><rect class="vz-box vz-app" x="400" y="60" width="100" height="40" rx="3"/><text class="vz-label" x="450" y="85" text-anchor="middle">used</text></g>
+<g data-only="1"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="170" text-anchor="middle">below request: guaranteed</text></g>
+<g data-only="2"><rect class="vz-box vz-shell" x="60" y="60" width="160" height="40" rx="3"/><text class="vz-label" x="140" y="85" text-anchor="middle">used</text></g>
+<g data-only="2"><rect class="vz-box vz-shell" x="400" y="60" width="160" height="40" rx="3"/><text class="vz-label" x="480" y="85" text-anchor="middle">used</text></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="170" text-anchor="middle">between: fine while the node has spare</text></g>
+<g data-only="3"><rect class="vz-box vz-kernel" x="60" y="60" width="200" height="40" rx="3"/><text class="vz-label" x="160" y="85" text-anchor="middle">THROTTLED</text></g>
+<g data-only="3"><rect class="vz-box vz-kernel" x="400" y="60" width="200" height="40" rx="3"/><text class="vz-label" x="500" y="85" text-anchor="middle">OOMKilled</text></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="170" text-anchor="middle">at the limit: CPU slows down, memory gets killed</text></g>
+</svg>
+<ol class="mld-captions">
+<li>تحت الـ <b>request</b>: مضمون ليك. ده اللي الـ scheduler بيحجزه.</li>
+<li>بينهم: شغال طول ما الـ node فيها فاضي.</li>
+<li>وصلت للـ <b>limit</b>: الـ CPU بيتخنق ويبطّأ بس مابيموتش. الـ memory <b>بيموت</b> (exit code 137).</li>
+</ol>
+</div>
 
 ```yaml
 resources:
@@ -168,21 +232,27 @@ resources:
     memory: "512Mi"
 ```
 
-Units: CPU `1` = 1 vCPU = `1000m`; memory `Mi`/`Gi` (binary) vs `M`/`G` (decimal).
+`1` CPU = `1000m`. و `Mi` / `Gi` (binary) غير `M` / `G` (decimal).
 
-### QoS classes (eviction order under node pressure)
+### QoS: مين يتطرد الأول لو الـ node اتزنقت؟
 
-| Class | Condition | Evicted |
+| Class | الشرط | يتطرد |
 |---|---|---|
-| **Guaranteed** | Every container has requests = limits for CPU and memory | Last |
-| **Burstable** | At least one request/limit set, not Guaranteed | Middle |
-| **BestEffort** | No requests/limits at all | First |
+| **BestEffort** | مفيش requests ولا limits | **الأول** |
+| **Burstable** | فيه بعضها | النص |
+| **Guaranteed** | requests = limits في CPU و memory لكل container | الآخر |
 
-### In-place Pod resize
+من **1.35** تقدر تغيّر CPU / memory لـ Pod شغال من غير ما يتعاد: `kubectl patch pod ... --subresource resize`.
 
-Since **1.35 (GA)** you can change CPU/memory of a running Pod without recreating it (`kubectl patch pod ... --subresource resize`), controlled per resource by `resizePolicy`.
+<div class="mld-quiz" data-answer="1">
+<p class="q">limit للـ memory بس من غير request. الـ request هيبقى كام؟</p>
+<button>صفر</button>
+<button>نفس الـ limit</button>
+<button>128Mi</button>
+<p class="why">لو كتبت limit من غير request، الـ request بياخد نفس القيمة. فممكن تحجز أكتر من اللي محتاجه من غير ما تحس.</p>
+</div>
 
-## ResourceQuota & LimitRange
+### حدود الـ namespace
 
 ```yaml
 apiVersion: v1
@@ -208,11 +278,11 @@ spec:
       max: { cpu: "2", memory: 2Gi }
 ```
 
-- **ResourceQuota** caps a namespace's total usage/object counts.
-- **LimitRange** sets per-container defaults and min/max.
-- With a CPU/memory quota, Pods **without** requests/limits are rejected — unless a LimitRange supplies defaults.
+- **ResourceQuota**: إجمالي الـ namespace.
+- **LimitRange**: defaults وحدود لكل container.
+- فيه quota على CPU / memory؟ أي Pod من غير requests **بيترفض**، إلا لو LimitRange بيديله default.
 
-## Priority & preemption
+## 5. Priority
 
 ```yaml
 apiVersion: scheduling.k8s.io/v1
@@ -227,19 +297,39 @@ spec:
   priorityClassName: critical
 ```
 
-Higher-priority Pods can **preempt** (evict) lower-priority ones when the cluster is full. Built-ins: `system-cluster-critical`, `system-node-critical`.
+الـ cluster مليان وجه Pod أهم؟ بيطرد الأقل أهمية. الجاهزين: `system-cluster-critical` و `system-node-critical`.
 
-## Autoscaling
+## 6. Autoscaling
 
-| Tool | Scales | Based on |
+<div class="mld-stepper" data-interval="3600">
+<svg viewBox="0 0 720 260" role="img" aria-label="HPA and node autoscaling together">
+<marker id="m084" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="20" y="100" width="130" height="60" rx="3"/><text class="vz-label" x="85" y="126.5" text-anchor="middle">Traffic x3</text><text class="vz-sub" x="85" y="144.5" text-anchor="middle">CPU at 95%</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-app" x="205" y="100" width="150" height="60" rx="3"/><text class="vz-label" x="280" y="126.5" text-anchor="middle">HPA</text><text class="vz-sub" x="280" y="144.5" text-anchor="middle">target 70%</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="150,130 202,130" marker-end="url(#m084)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-hw" x="410" y="100" width="130" height="60" rx="3"/><text class="vz-label" x="475" y="126.5" text-anchor="middle">3 to 5 Pods</text><text class="vz-sub" x="475" y="144.5" text-anchor="middle">2 are Pending</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="355,130 407,130" marker-end="url(#m084)"/></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-kernel" x="595" y="100" width="115" height="60" rx="3"/><text class="vz-label" x="652.5" y="126.5" text-anchor="middle">Karpenter</text><text class="vz-sub" x="652.5" y="144.5" text-anchor="middle">adds a node</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="540,130 592,130" marker-end="url(#m084)"/></g>
+<g data-step="5" class="keep"><text class="vz-label" style="fill:var(--vz-accent)" x="475" y="200" text-anchor="middle">all 5 Running</text></g>
+<g data-step="5" class="keep"><polyline class="vz-arrow-accent vz-dash" points="652,160 652,220 475,220 475,163" marker-end="url(#m084)"/></g>
+</svg>
+<ol class="mld-captions">
+<li>زحمة. الـ CPU وصل 95%.</li>
+<li>الـ <b>HPA</b> هدفه 70%.</li>
+<li>الحساب: ceil(3 × 95/70) = <b>5</b>. بس الـ nodes مليانة فـ 2 فضلوا Pending.</li>
+<li><b>Karpenter</b> (أو Cluster Autoscaler) شاف Pending فجاب node.</li>
+<li>الكل شغال. ولما الزحمة تروح، كله بيرجع بالتدريج.</li>
+</ol>
+</div>
+
+| Tool | بيكبّر | على أساس |
 |---|---|---|
-| **HPA** | Pod replicas | CPU, memory, custom/external metrics |
-| **VPA** | Pod requests/limits | Historical usage (recommend or apply) |
-| **Cluster Autoscaler** | Nodes (node groups) | Pending Pods / underused nodes |
-| **Karpenter** | Nodes (just-in-time, right-sized instances) | Pending Pods |
-| **KEDA** | Pods (incl. to/from zero) | Event sources: queues, Kafka lag, Prometheus |
-
-HPA scales Pods; Cluster Autoscaler/Karpenter add nodes to fit them — they work together. HPA needs **metrics-server** for CPU/memory.
+| **HPA** | عدد الـ Pods | CPU, memory, custom metrics |
+| **VPA** | حجم الـ Pod | الاستخدام القديم |
+| **Cluster Autoscaler** | الـ nodes (node groups) | Pods Pending |
+| **Karpenter** | الـ nodes (الحجم المناسب) | Pods Pending |
+| **KEDA** | الـ Pods، ومن وإلى صفر | queues, Kafka lag, Prometheus |
 
 ```yaml
 apiVersion: autoscaling/v2
@@ -272,37 +362,37 @@ kubectl autoscale deployment web --cpu-percent=70 --min=3 --max=10
 kubectl get hpa -w
 ```
 
-!!! warning "Deprecated: `autoscaling/v2beta1`, `v2beta2`"
-    Removed (1.25 / 1.26). Use **`autoscaling/v2`**. (`autoscaling/v1` still exists but supports CPU only.)
+- الـ HPA محتاج **metrics-server** و **requests** (النسبة بتتحسب منها).
+- **PDB** بيحمي من التوقف **المقصود** (drain و upgrade)، مش من node وقعت.
+- `autoscaling/v2beta*` اتشالت. استخدم **`autoscaling/v2`**.
 
-**PodDisruptionBudget** limits *voluntary* disruptions (drains, upgrades) — not node crashes.
+<div class="mld-quiz" data-answer="1">
+<p class="q"><code>kubectl get hpa</code> بيقول <code>&lt;unknown&gt;/70%</code>. ليه؟</p>
+<button>الـ app مفيش عليه ضغط</button>
+<button>metrics-server مش موجود، أو الـ Pods من غير CPU requests</button>
+<button>minReplicas غلط</button>
+<p class="why">من غير metrics أو من غير request مفيش حاجة يحسب منها النسبة.</p>
+</div>
 
-## Common mistakes
+## Exercises
 
-- :x: Limits without requests → requests default to limits, nodes under-packed.
-- :x: No PDB on critical apps → a node drain takes them offline.
-- :x: Taints without affinity → workloads still drift to other nodes.
-- :x: No spread/anti-affinity → all replicas on one node.
+??? question "1. عندك 3 nodes و Deployment بـ 4 replicas بـ required podAntiAffinity على hostname. النتيجة؟"
+    3 شغالين و**واحد Pending** للأبد. استخدم `preferred` أو topology spread بـ `ScheduleAnyway`.
 
-## Interview questions
+??? question "2. الـ rolling update بيقف بنفس الإعدادات دي مع 3 replicas. ليه؟"
+    `maxSurge: 1` عايز Pod رابع ومفيش node فاضية. خلي `maxSurge: 0` و `maxUnavailable: 1`.
 
-??? question "How does Kubernetes schedule a Pod?"
-    Filter nodes that meet hard constraints, score the rest, bind the Pod to the best node.
-
-??? question "Requests vs limits?"
-    Requests = guaranteed minimum used for scheduling; limits = ceiling (memory → OOMKill, CPU → throttling).
-
-??? question "Taints vs node affinity?"
-    Taints repel by default (nodes choose Pods); affinity attracts (Pods choose nodes). Dedicated nodes use both.
-
-??? question "HPA vs Cluster Autoscaler?"
-    HPA changes replica counts; Cluster Autoscaler/Karpenter changes node counts when Pods can't fit.
+??? question "3. `kubectl drain` واقف وبيقول Cannot evict pod as it would violate the pod's disruption budget."
+    `minAvailable` = عدد الـ replicas، فمفيش واحد مسموح يقع. زوّد replicas أو قلل `minAvailable`.
 
 ## Quick recap
 
-- [x] Filter → score → bind; `nodeName` bypasses the scheduler.
-- [x] Taints repel, tolerations permit, affinity attracts, topology spread distributes.
-- [x] DaemonSet = one Pod per node.
-- [x] Requests schedule, limits cap; QoS Guaranteed/Burstable/BestEffort.
-- [x] Quota (namespace totals) + LimitRange (defaults).
-- [x] HPA (`autoscaling/v2`) + PDB + Cluster Autoscaler/Karpenter.
+- [x] filter ← score ← bind، وبالـ **requests** مش الاستخدام.
+- [x] taint يطرد، toleration يسمح، affinity يجذب، spread يوزّع.
+- [x] CPU throttle، و memory OOMKill. و QoS بيحدد مين يتطرد.
+- [x] Quota للإجمالي، LimitRange للـ defaults.
+- [x] HPA للـ Pods، Karpenter للـ nodes، PDB للـ drains.
+
+## Resources
+
+- [Assigning Pods to nodes](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/) · [Resource management](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) · [HPA](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/)

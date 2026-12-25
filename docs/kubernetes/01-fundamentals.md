@@ -6,83 +6,127 @@ tags:
 
 # Kubernetes Fundamentals
 
-## What is Kubernetes?
+!!! abstract "الدرس ده في 30 ثانية"
+    - Kubernetes بياخد containers كتير ويوزّعها على سيرفرات كتير، ويرجّع اللي يقع.
+    - إنت بتكتب **"عايز 3 نسخ"**. هو اللي مسؤول إنهم يفضلوا 3 **على طول**.
+    - الفكرة كلها loop واحدة: **observe ← compare ← act**.
+    - الـ container مش VM صغيرة: ده process معزول بيشارك الـ kernel.
 
-| | |
-|---|---|
-| **What** | An open-source container-orchestration platform that automates deploying, scaling and operating containerised apps across a cluster of machines. |
-| **Why** | Containers on a single host don't survive a crashed node, don't scale on demand and don't self-heal. Production needs something to schedule, monitor and repair them automatically. |
-| **How** | You **declare the desired state** in YAML ("3 replicas of this app, always"); **control loops** continuously reconcile the actual state to match it. |
+## 1. المشكلة إيه؟
 
-The name comes from Greek for "helmsman"; **K8s** = K + 8 letters + s.
+عندك container شغال بـ `docker run` على سيرفر. السيرفر وقع الساعة 3 الفجر. مين هيشغّله على سيرفر تاني؟ مين هيزوّد النسخ وقت الزحمة؟ مين هيوزّع الـ traffic عليهم؟
 
-## From bare metal to Kubernetes
+**Kubernetes** (اختصارها **K8s**: K وبعدها 8 حروف وبعدها s، وباليوناني "ماسك الدفة") بيعمل ده بدالك.
 
-| Era | Description | Problem |
-|---|---|---|
-| **Traditional** | Apps run directly on physical servers | No isolation, resource conflicts, poor utilisation |
-| **Virtualised** | Hypervisor runs many VMs per server | Each VM carries a full OS — heavy, slow to boot |
-| **Containers** | Share the host kernel, isolate filesystem/process/network (namespaces + cgroups) | Dozens/hundreds of containers need placement, scaling, networking, recovery |
-| **Kubernetes** | Automation layer that orchestrates containers across many nodes | — |
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 240" role="img" aria-label="From bare metal to Kubernetes">
+<marker id="m011" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="20" y="70" width="150" height="110" rx="3"/><text class="vz-label" x="95" y="104.5" text-anchor="middle">Bare metal</text><text class="vz-sub" x="95" y="122.5" text-anchor="middle">apps share one OS</text><text class="vz-sub" x="95" y="140.5" text-anchor="middle">they fight over</text><text class="vz-sub" x="95" y="158.5" text-anchor="middle">resources</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="195" y="70" width="150" height="110" rx="3"/><text class="vz-label" x="270" y="104.5" text-anchor="middle">Virtual machines</text><text class="vz-sub" x="270" y="122.5" text-anchor="middle">isolated</text><text class="vz-sub" x="270" y="140.5" text-anchor="middle">a full OS in each</text><text class="vz-sub" x="270" y="158.5" text-anchor="middle">GBs, minutes</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="370" y="70" width="150" height="110" rx="3"/><text class="vz-label" x="445" y="104.5" text-anchor="middle">Containers</text><text class="vz-sub" x="445" y="122.5" text-anchor="middle">share the kernel</text><text class="vz-sub" x="445" y="140.5" text-anchor="middle">MBs, seconds</text><text class="vz-sub" x="445" y="158.5" text-anchor="middle">but hundreds of them!</text></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-kernel" x="545" y="70" width="155" height="110" rx="3"/><text class="vz-label" x="622.5" y="104.5" text-anchor="middle">Kubernetes</text><text class="vz-sub" x="622.5" y="122.5" text-anchor="middle">places, heals,</text><text class="vz-sub" x="622.5" y="140.5" text-anchor="middle">scales, connects</text><text class="vz-sub" x="622.5" y="158.5" text-anchor="middle">the containers</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="170,125 192,125" marker-end="url(#m011)"/></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="345,125 367,125" marker-end="url(#m011)"/></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="520,125 542,125" marker-end="url(#m011)"/></g>
+</svg>
+<ol class="mld-captions">
+<li>زمان: كل الـ apps على سيرفر واحد. app ياكل الـ RAM، الباقي يموت.</li>
+<li>الـ <b>VMs</b> عزلت كل app، بس كل واحدة شايلة OS كامل. تقيلة وبطيئة.</li>
+<li>الـ <b>containers</b> خفيفة وسريعة. فبقى عندك 300 واحد، ومحدش عارف مين فين.</li>
+<li><b>Kubernetes</b> هو المدير: يوزّع، ويصلّح، ويكبّر ويصغّر، ويوصّلهم ببعض.</li>
+</ol>
+</div>
 
-## Containers vs. virtual machines
+### Container ولا VM؟
 
 | | Virtual machine | Container |
 |---|---|---|
-| Isolation | Full guest OS via a hypervisor | Process-level, shares host kernel |
-| Size | Gigabytes | Megabytes |
-| Boot time | Minutes | Seconds (or less) |
-| Density | Few per host | Many per host |
-| Portability | Tied to hypervisor/image format | Anywhere an OCI runtime exists |
+| العزل | Guest OS كامل فوق hypervisor | process معزول (namespaces + cgroups) على نفس الـ kernel |
+| الحجم | GBs | MBs |
+| بيقوم في | دقايق | ثواني |
+| كام على السيرفر | قليل | كتير |
 
-Containers are built from **OCI images** (Docker/Podman/Buildah build them) and run by a **container runtime** (containerd, CRI-O).
+الـ image بشكل **OCI** قياسي (Docker أو Podman أو Buildah بيبنوها)، واللي بيشغّلها **container runtime** زي containerd أو CRI-O.
 
-## Core features
+## 2. الفكرة الأساسية: control loop
 
-- **Self-healing** — restarts failed containers, replaces and reschedules Pods when a node fails.
-- **Horizontal scaling** — manual, scheduled or automatic (HPA) on CPU/memory/custom metrics.
-- **Service discovery & load balancing** — stable DNS names and virtual IPs for groups of Pods.
-- **Automated rollouts & rollbacks** — gradual updates with instant rollback.
-- **Declarative configuration** — desired state in YAML, ideal for Git/GitOps.
-- **Storage orchestration** — local, cloud (EBS/EFS) or network storage mounted automatically.
-- **Secret & config management** — update config without rebuilding images.
-- **Batch execution** — Jobs and CronJobs.
-- **Extensibility** — CRDs, Operators and a huge ecosystem (Helm, Argo CD, Istio, Prometheus).
+زي **التكييف**: إنت بتقول 24 درجة، وهو بيقيس، ويقارن، ويشتغل أو يقف. ومابيبطّلش يقيس.
 
-## The declarative model & control loops
+<div class="mld-stepper" data-interval="3600">
+<svg viewBox="0 0 720 260" role="img" aria-label="The reconcile loop">
+<marker id="m012" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="30" y="90" width="170" height="70" rx="3"/><text class="vz-label" x="115" y="121.5" text-anchor="middle">Desired state</text><text class="vz-sub" x="115" y="139.5" text-anchor="middle">replicas: 3</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-app" x="520" y="90" width="170" height="70" rx="3"/><text class="vz-label" x="605" y="121.5" text-anchor="middle">Actual state</text><text class="vz-sub" x="605" y="139.5" text-anchor="middle">3 Pods running</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-hw" x="275" y="90" width="170" height="70" rx="3"/><text class="vz-label" x="360" y="121.5" text-anchor="middle">Controller</text><text class="vz-sub" x="360" y="139.5" text-anchor="middle">compare</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="200,125 272,125" marker-end="url(#m012)"/></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="520,125 448,125" marker-end="url(#m012)"/></g>
+<g data-only="4"><path d="M591 46L619 74M619 46L591 74" style="stroke:var(--vz-kernel-s);stroke-width:4;fill:none"/></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="605" y="190" text-anchor="middle">a node died: 2 running</text></g>
+<g data-step="5" class="keep"><polyline class="vz-arrow-accent vz-dash" points="360,160 360,215 605,215 605,163" marker-end="url(#m012)"/></g>
+<g data-only="5"><text class="vz-label" style="fill:var(--vz-accent)" x="480" y="240" text-anchor="middle">difference = 1, create a Pod</text></g>
+</svg>
+<ol class="mld-captions">
+<li>إنت كتبت في YAML: عايز <b>3</b>. ده بيتخزن في etcd.</li>
+<li>الواقع: 3 Pods شغالين. تمام.</li>
+<li>الـ <b>controller</b> بيقارن الاتنين طول الوقت.</li>
+<li>سيرفر وقع وخد Pod معاه. الواقع بقى 2.</li>
+<li>الـ controller لقى فرق = 1، فعمل واحد جديد. <b>من غير ما حد يصحى</b>.</li>
+</ol>
+</div>
 
-```mermaid
-flowchart LR
-    D[Desired state<br/>YAML in etcd] --> C{Controller<br/>compare}
-    A[Actual state<br/>cluster] --> C
-    C -->|difference| X[Take action]
-    X --> A
-```
+إنت عمرك ما بتقوله **إزاي** يشغّل 3. بتقول إن المفروض يكونوا 3، والباقي عليه.
 
-Every controller runs **observe → compare → act → repeat**. You never tell Kubernetes *how* to start 3 Pods — you say there should be 3, and the ReplicaSet controller makes it true, forever.
+<div class="mld-quiz" data-answer="1">
+<p class="q">عندك Deployment بـ <code>replicas: 3</code> ومسحت Pod بإيدك. إيه اللي هيحصل؟</p>
+<button>هيفضلوا 2 لحد ما تعمل apply تاني</button>
+<button>هيتعمل Pod جديد في ثواني</button>
+<button>الـ Deployment كله هيقف</button>
+<p class="why">مسحت من **الواقع** مش من الـ desired state. الـ controller هيشوف 2 بدل 3 ويكمّلهم. عايزهم 2 فعلاً؟ غيّر <code>replicas</code>.</p>
+</div>
 
-## CNCF & ecosystem
+## 3. بيديك إيه؟
 
-- Created at **Google** (inspired by the internal **Borg** system), open-sourced in **2014**.
-- Donated in **2015** to the **Cloud Native Computing Foundation (CNCF)** (Linux Foundation), which governs it.
-- CNCF also hosts: Prometheus, Envoy, containerd, CRI-O, Helm, Argo, Cilium, etcd, CoreDNS…
-- **Vendor-neutral**: the same manifests run on EKS, GKE, AKS, OpenShift, RKE2, k3s or kubeadm clusters.
-- New minor release roughly **every 4 months**; each minor is supported for about **14 months** (latest 3 minors).
+| Feature | يعني |
+|---|---|
+| **Self-healing** | يعيد تشغيل اللي وقع، ويعوّض اللي راح مع node |
+| **Scaling** | بإيدك أو أوتوماتيك (HPA) |
+| **Service discovery و load balancing** | اسم DNS ثابت لمجموعة Pods بتتغير |
+| **Rollouts و rollbacks** | تحديث بالتدريج، وترجع بأمر واحد |
+| **Storage** | يركّب disk محلي أو EBS / EFS |
+| **Config و Secrets** | تغيّر الإعدادات من غير image جديدة |
+| **Batch** | Jobs و CronJobs |
+| **Extensible** | CRDs و Operators (Argo CD, Istio, Prometheus…) |
 
-## Interview questions
+## 4. مين وراه؟
 
-??? question "Why not just run containers with Docker in production?"
-    Docker alone has no cross-host scheduling, self-healing, service discovery or rolling updates. Kubernetes adds that orchestration layer.
+- بدأ في **Google** (متأثر بنظامهم الداخلي **Borg**)، وبقى open source في **2014**.
+- من **2015** تحت **CNCF** (جزء من Linux Foundation)، ومعاه Prometheus و Envoy و containerd و Helm و Argo و Cilium و etcd و CoreDNS.
+- **مش تبع شركة**: نفس الـ YAML على EKS و GKE و AKS و OpenShift و RKE2 و k3s و kubeadm.
+- minor release كل **4 شهور** تقريباً، وكل واحد مدعوم حوالي **14 شهر** (آخر 3 minors).
 
-??? question "What is the core idea of the declarative model?"
-    You describe the desired end state; control loops continuously compare it to the actual state and reconcile the difference.
+## Exercises
 
-??? question "What does the CNCF do?"
-    It's the neutral governance body (under the Linux Foundation) that hosts Kubernetes and related projects, ensuring vendor neutrality.
+??? question "1. ليه مانستخدمش `docker run --restart=always` وخلاص؟"
+    بيصلّح container على **نفس السيرفر**. لو السيرفر نفسه وقع مفيش حد. وكمان مفيش load balancing بين سيرفرات ولا rolling update ولا service discovery.
+
+??? question "2. نفس الفكرة في Terraform (desired state). إيه الفرق؟"
+    Terraform بيقارن **لما إنت تشغّله**. Kubernetes بيقارن **طول الوقت** لوحده.
+
+<div class="mld-quiz" data-answer="1">
+<p class="q">الـ containers على نفس السيرفر بيشاركوا إيه؟</p>
+<button>الـ filesystem</button>
+<button>الـ kernel</button>
+<button>الـ IP</button>
+<p class="why">كل container ليه filesystem و network و process tree لوحده (namespaces)، بس الـ kernel واحد. وده سبب إن الـ security بتاعتها محتاجة شغل زيادة.</p>
+</div>
 
 ## Quick recap
 
-- [x] Kubernetes = container orchestration: scheduling, healing, scaling, networking, storage.
-- [x] Containers share the kernel; VMs carry a full OS.
-- [x] Declarative desired state + reconciliation loops.
-- [x] CNCF-governed, vendor-neutral, ~3 releases per year.
+- [x] K8s = scheduling + healing + scaling + networking + storage للـ containers.
+- [x] Container بيشارك الـ kernel، والـ VM معاها OS كامل.
+- [x] Desired state + reconcile loop مابتقفش.
+- [x] تحت CNCF، وحوالي 3 releases في السنة.
+
+## Resources
+
+- [Kubernetes overview](https://kubernetes.io/docs/concepts/overview/) · [Release & support policy](https://kubernetes.io/releases/)

@@ -7,19 +7,22 @@ tags:
 
 # Hands-on Labs & Capstones
 
-Use a local **kind**/**Minikube** cluster for labs 1, 2, 4–7; a **kubeadm** cluster for lab 8; **EKS** for lab 3 and the capstones. Try first, then open the solution sketch.
+!!! abstract "إزاي تذاكر بيها"
+    - **kind** لـ labs 1 و 2 و 4–7 · **kubeadm** لـ lab 8 · **EKS** لـ lab 3 والـ capstones · GPU لـ lab 9.
+    - حط timer: كل lab من دول في الـ CKA المفروض ياخد **7 دقايق**.
+    - حاول الأول، وبعدين افتح الحل.
 
-## Lab 1 — Deploy, expose, scale, roll back
+## Lab 1 — Deploy و expose و scale و rollback
 
-1. Create namespace `lab1`.
-2. Deployment `web` running `nginx:1.27` with 3 replicas.
-3. Expose it with a ClusterIP Service on port 80.
-4. Inspect Pods and logs.
-5. Scale to 5.
-6. Update the image to `nginx:1.28` and watch the rollout.
-7. Roll back and confirm the image.
+1. namespace اسمه `lab1`.
+2. Deployment اسمه `web` بـ `nginx:1.27` و 3 replicas.
+3. ClusterIP Service على 80.
+4. شوف الـ Pods والـ logs.
+5. كبّر لـ 5.
+6. حدّث لـ `nginx:1.28` وراقب.
+7. ارجع، واتأكد من الـ image.
 
-??? success "Solution sketch"
+??? success "الحل"
 
     ```bash
     kubectl create ns lab1
@@ -33,15 +36,15 @@ Use a local **kind**/**Minikube** cluster for labs 1, 2, 4–7; a **kubeadm** cl
     kubectl -n lab1 get deploy web -o jsonpath='{.spec.template.spec.containers[0].image}'
     ```
 
-## Lab 2 — Ingress, Gateway API & NetworkPolicy
+## Lab 2 — Ingress و Gateway API و NetworkPolicy
 
-1. Deploy `blue` and `green` apps (Deployment + Service each).
-2. Install Traefik; create an Ingress routing `/blue` and `/green`.
-3. Install Envoy Gateway; route the same paths with a Gateway + HTTPRoute (try a 90/10 weight split).
-4. Test both from outside the cluster.
-5. Add a default-deny NetworkPolicy in the namespace, then allow only the gateway/ingress namespace to reach the apps (needs Calico/Cilium).
+1. apps اسمهم `blue` و `green` (Deployment + Service).
+2. Traefik + Ingress بيوزّع `/blue` و `/green`.
+3. Envoy Gateway + HTTPRoute، وجرّب 90/10.
+4. اختبر من بره.
+5. default-deny، وبعدين اسمح للـ gateway بس (محتاج Calico أو Cilium).
 
-??? success "Solution sketch"
+??? success "الحل"
 
     ```bash
     for c in blue green; do
@@ -64,15 +67,15 @@ Use a local **kind**/**Minikube** cluster for labs 1, 2, 4–7; a **kubeadm** cl
             - { name: green, port: 80, weight: 10 }
     ```
 
-## Lab 3 — Persistent storage on EBS
+## Lab 3 — Storage على EBS
 
-1. Install the `aws-ebs-csi-driver` add-on (with Pod Identity/IRSA permissions).
-2. Create a gp3 StorageClass (`ebs.csi.aws.com`, `WaitForFirstConsumer`).
-3. Create a PVC and a Pod that writes `/data/test.txt`.
-4. Delete the Pod, recreate it, read the file back.
+1. `aws-ebs-csi-driver` بـ Pod Identity.
+2. StorageClass: gp3 و `WaitForFirstConsumer`.
+3. PVC و Pod يكتب `/data/test.txt`.
+4. امسح الـ Pod، اعمله تاني، واقرا الملف.
 
-??? success "Solution sketch"
-    Use the StorageClass, PVC and Pod from [Storage → Dynamic provisioning](11-storage.md#dynamic-provisioning-aws-ebs-csi), then:
+??? success "الحل"
+    الـ YAML في [Storage](11-storage.md#dynamic)، وبعدين:
 
     ```bash
     kubectl exec writer -- cat /data/test.txt
@@ -80,13 +83,13 @@ Use a local **kind**/**Minikube** cluster for labs 1, 2, 4–7; a **kubeadm** cl
     kubectl exec writer -- cat /data/test.txt     # still "hello"
     ```
 
-## Lab 4 — Scheduling control
+## Lab 4 — Scheduling
 
-1. Label two nodes `disktype=ssd`; schedule a Pod with `nodeSelector`.
-2. Taint a third node `dedicated=true:NoSchedule`; schedule a Pod with a matching toleration **and** node affinity onto it.
-3. Deployment with 3 replicas and pod anti-affinity (or topology spread) so no two share a node.
+1. label `disktype=ssd` على 2 nodes، و Pod بـ `nodeSelector`.
+2. taint `dedicated=true:NoSchedule` على التالتة، و Pod بـ toleration **و** affinity.
+3. Deployment بـ 3 replicas ومفيش اتنين على نفس الـ node.
 
-??? success "Solution sketch"
+??? success "الحل"
 
     ```bash
     kubectl label nodes kind-worker kind-worker2 disktype=ssd
@@ -106,13 +109,13 @@ Use a local **kind**/**Minikube** cluster for labs 1, 2, 4–7; a **kubeadm** cl
                   - { key: dedicated, operator: In, values: ["true"] }
     ```
 
-## Lab 5 — RBAC least privilege
+## Lab 5 — RBAC
 
-1. Create a client certificate for user `bob` (CSR API).
-2. Role allowing only `get,list` on Pods in `team-a`; bind it to bob.
-3. Verify with `kubectl auth can-i` and confirm bob can't read Secrets.
+1. certificate لـ user اسمه `bob` (CSR API).
+2. Role: `get,list` على Pods في `team-a` بس.
+3. أثبت إن bob مايقدرش يقرا Secrets.
 
-??? success "Solution sketch"
+??? success "الحل"
 
     ```bash
     kubectl create role pod-reader --verb=get,list --resource=pods -n team-a
@@ -121,59 +124,113 @@ Use a local **kind**/**Minikube** cluster for labs 1, 2, 4–7; a **kubeadm** cl
     kubectl auth can-i get secrets --as=bob -n team-a     # no
     ```
 
-## Lab 6 — Security hardening
+## Lab 6 — Hardening
 
-1. Start from a Deployment running as root without a securityContext.
-2. Add `runAsNonRoot`, drop ALL capabilities, `readOnlyRootFilesystem`, seccomp `RuntimeDefault`.
-3. Label the namespace `pod-security.kubernetes.io/enforce=restricted`.
-4. Default-deny NetworkPolicy + allow DNS + required traffic.
-5. Confirm the app still works (`nginxinc/nginx-unprivileged` helps).
+1. Deployment شغال root.
+2. زوّد: `runAsNonRoot`, drop ALL, `readOnlyRootFilesystem`, seccomp.
+3. الـ namespace عليه `enforce=restricted`.
+4. default-deny + DNS + المطلوب.
+5. الـ app لسه شغال؟
 
-## Lab 7 — Troubleshooting drill
+??? success "الحل"
+    ```yaml
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata: { name: web }
+    spec:
+      replicas: 1
+      selector: { matchLabels: { app: web } }
+      template:
+        metadata: { labels: { app: web } }
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: web
+              image: nginxinc/nginx-unprivileged:1.27
+              ports: [{ containerPort: 8080 }]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+              volumeMounts: [{ name: tmp, mountPath: /tmp }]
+          volumes: [{ name: tmp, emptyDir: {} }]
+    ```
 
-Fix and document (symptom → root cause → fix):
+## Lab 7 — صلّح اللي مكسور
 
-1. Pod in `ImagePullBackOff` (wrong tag).
-2. Service with zero endpoints (selector mismatch).
-3. Deployment stuck mid-rollout (failing readiness probe).
-4. Bonus: a worker `NotReady` because kubelet is stopped (`systemctl stop kubelet`).
+اكسرها بنفسك، وصلّحها، واكتب: عرض ← سبب ← حل.
 
-## Lab 8 — Cluster maintenance (kubeadm)
+1. `ImagePullBackOff`: tag غلط.
+2. Service من غير endpoints: selector غلط.
+3. Rollout واقف: readiness غلط.
+4. Node `NotReady`: `systemctl stop kubelet`.
 
-1. Take an etcd snapshot and check its status.
-2. Delete a Deployment, restore the snapshot, confirm it's back.
-3. Drain a worker with a PDB in place, observe evictions, uncordon.
-4. Upgrade the cluster by one minor version (control plane, then workers).
-5. Check certificate expiration.
+??? success "أوامر تكسر بيها"
+    ```bash
+    kubectl set image deployment/web nginx=nginx:does-not-exist
+    kubectl patch svc web -p '{"spec":{"selector":{"app":"wrong"}}}'
+    kubectl patch deploy web --type=json -p='[{"op":"add","path":"/spec/template/spec/containers/0/readinessProbe","value":{"httpGet":{"path":"/nope","port":80}}}]'
+    ```
 
-See [Maintenance](17-maintenance.md) for commands.
+## Lab 8 — Maintenance (kubeadm)
 
-## Lab 9 — GPU workloads
+1. etcd snapshot واتأكد منه.
+2. امسح Deployment، اعمل restore، رجع؟
+3. drain لـ worker وعليه PDB.
+4. upgrade لـ minor واحد.
+5. شوف الـ certificates بتخلص إمتى.
 
-1. Install the GPU Operator (or device plugin on EKS GPU AMIs).
-2. Run `nvidia-smi` in a Pod requesting `nvidia.com/gpu: 1`.
-3. Enable time-slicing with 4 replicas; schedule 4 Pods on one GPU.
-4. (A100/H100) Apply `nvidia.com/mig.config=all-2g.10gb` and verify 3 MIG devices.
-5. **Challenge**: a PyTorch Job requesting 2 GPUs; then with time-slicing (replicas 4) verify 8 Pods fit on 2 physical GPUs.
+الأوامر في [Maintenance](17-maintenance.md).
+
+## Lab 9 — GPU
+
+1. GPU Operator.
+2. `nvidia-smi` في Pod.
+3. time-slicing بـ 4، و 4 Pods على كارت.
+4. (A100/H100) `nvidia.com/mig.config=all-2g.10gb`، ولازم تشوف 3 أجزاء.
+5. **تحدي**: كارتين حقيقيين + time-slicing 4 = كام Pod؟ جرّب وأثبت إنهم 8.
 
 ---
 
-## Capstone 1 — WordPress + MySQL on EKS
+## Capstone 1 — WordPress + MySQL على EKS
 
-1. Secrets for MySQL root and WordPress DB credentials.
-2. MySQL as a **StatefulSet** with an EBS-backed `volumeClaimTemplate` + headless Service.
-3. WordPress as a **Deployment** pointing to `mysql-0.mysql` (or the Service), with an EFS/EBS PVC for `wp-content` if needed.
-4. Expose WordPress via Gateway API / Ingress (AWS Load Balancer Controller) or a LoadBalancer Service.
-5. Add requests/limits, probes, a PDB and an HPA.
-6. Verify the site survives WordPress and MySQL Pod restarts.
+<div class="mld-stepper" data-interval="3200">
+<svg viewBox="0 0 720 240" role="img" aria-label="Capstone 1 architecture">
+<marker id="m201" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-kernel" x="20" y="80" width="130" height="60" rx="3"/><text class="vz-label" x="85" y="106.5" text-anchor="middle">ALB</text><text class="vz-sub" x="85" y="124.5" text-anchor="middle">Gateway / Ingress</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-app" x="220" y="80" width="150" height="60" rx="3"/><text class="vz-label" x="295" y="106.5" text-anchor="middle">WordPress</text><text class="vz-sub" x="295" y="124.5" text-anchor="middle">Deployment, HPA, PDB</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="150,110 217,110" marker-end="url(#m201)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="460" y="80" width="130" height="60" rx="3"/><text class="vz-label" x="525" y="106.5" text-anchor="middle">mysql-0</text><text class="vz-sub" x="525" y="124.5" text-anchor="middle">StatefulSet</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="370,110 457,110" marker-end="url(#m201)"/></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-hw" x="460" y="175" width="130" height="46" rx="3"/><text class="vz-label" x="525" y="203" text-anchor="middle">EBS PVC</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="525,140 525,172" marker-end="url(#m201)"/></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-hw" x="220" y="175" width="150" height="46" rx="3"/><text class="vz-label" x="295" y="203" text-anchor="middle">EFS wp-content</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="295,140 295,172" marker-end="url(#m201)"/></g>
+</svg>
+<ol class="mld-captions">
+<li>الدخول من ALB واحد.</li>
+<li>WordPress stateless: Deployment بكذا نسخة.</li>
+<li>MySQL ليه هوية و disk: StatefulSet + headless Service.</li>
+<li>الداتا على EBS، والصور المرفوعة على EFS علشان كل النسخ تشوفها.</li>
+</ol>
+</div>
+
+1. Secrets للـ MySQL root ولـ WordPress.
+2. MySQL StatefulSet + `volumeClaimTemplates`.
+3. WordPress Deployment بيكلم `mysql-0.mysql`.
+4. الدخول: Gateway API أو Ingress.
+5. requests, limits, probes, PDB, HPA.
+6. امسح كل الـ Pods. الموقع والمقالات لسه موجودين؟
 
 ## Capstone 2 — MongoDB + Mongo Express
 
-1. Secret with MongoDB root credentials.
+1. Secret للـ root.
 2. MongoDB StatefulSet + PVC + headless Service.
-3. Mongo Express Deployment connecting via the MongoDB Service (credentials from the Secret).
-4. Expose Mongo Express for browser access (restrict with a NetworkPolicy / auth).
-5. Create a database and collection in the UI; confirm it survives a Pod restart.
+3. Mongo Express بياخد الـ credentials من الـ Secret.
+4. افتحه من المتصفح، واقفله بـ NetworkPolicy.
+5. اعمل collection، امسح الـ Pod، لسه موجودة؟
 
-!!! tip "Make it GitOps"
-    Put either capstone in Git as a Kustomize base + overlays and deploy it with an Argo CD `Application` — that's the real-world shape.
+!!! tip "خليه حقيقي"
+    حط أي واحد فيهم في Git: Kustomize base + overlays، و Argo CD `Application`. ده بالظبط شكل الشغل، ويتحط في الـ CV.
