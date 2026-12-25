@@ -2,146 +2,218 @@
 tags:
   - Terraform
   - Terraform Associate
-  - IaC
-  - Exam guide
+  - Exam
 ---
 
 # Terraform Associate (004) Exam Guide
 
-## Exam facts
+!!! abstract "الامتحان في سطرين"
+    ساعة واحدة، أونلاين، إنجليزي، multiple choice، على Terraform **1.12**. السعر **70.50$** + ضرايب ومن غير إعادة مجانية، والشهادة بتعيش سنتين.
 
-| Item | Detail |
+## 1. معلومات الامتحان
+
+| | |
 |---|---|
-| Exam | HashiCorp Certified: **Terraform Associate (004)** — replaced **003** |
-| Version tested | **Terraform 1.12** |
-| Format | Online proctored (webcam, quiet room) |
-| Question types | Multiple choice, multiple select, true/false |
-| Questions | ~57–60 (not officially published) |
-| Duration | **1 hour** |
-| Price | **US$70.50** + local taxes (free retake **not** included) |
-| Language | English |
-| Validity | **2 years** |
+| الاسم | HashiCorp Certified: Terraform Associate **(004)** — مكان 003 |
+| بيتختبر على | Terraform **1.12** |
+| المدة | ساعة |
+| الشكل | Multiple choice، online proctored |
+| عدد الأسئلة | مش معلن رسمياً (اللي امتحنوا بيقولوا حوالي 57–60) |
+| السعر | 70.50 USD + ضرايب. الإعادة مش مجانية |
+| الصلاحية | سنتين |
 
-Official page & booking: <https://developer.hashicorp.com/certifications/infrastructure-automation>
+الأرقام من [صفحة الشهادة الرسمية](https://developer.hashicorp.com/certifications/terraform-associate) في ديسمبر 2026. راجعها قبل ما تحجز.
 
-!!! info "What's new in 004 vs 003"
-    - Tested on Terraform **1.12** (003 tested an older 1.x release).
-    - New objectives: **4f** `depends_on` & `create_before_destroy`, **4g** custom conditions, **4h** ephemeral values & write-only arguments (secrets incl. Vault), **8c** HCP Terraform **workspaces and projects**.
-    - HCP Terraform (not "Terraform Cloud") wording throughout.
+!!! info "الجديد عن 003"
+    - **4f** `depends_on` و `create_before_destroy` · **4g** custom conditions · **4h** Vault و ephemeral و write-only · **8c** workspaces و projects.
+    - الاسم بقى HCP Terraform بدل Terraform Cloud.
 
-## Objectives → where to study
+!!! warning "ماتذاكرش features أحدث من 1.12 على إنها إجابة صح"
+    مثلاً variables في الـ module `source` بقت مسموحة من 1.15، لكن في الامتحان الإجابة "لازم قيمة ثابتة".
 
-| # | Objective | Page |
+## 2. كل objective فين
+
+| # | Objective | الدرس |
 |---|---|---|
-| **1** | **Infrastructure as Code with Terraform** | |
-| 1a | Explain what IaC is | [Introduction](01-introduction.md) |
-| 1b | Advantages of IaC patterns | [Introduction](01-introduction.md#benefits-of-iac) |
-| 1c | Multi-cloud, hybrid, service-agnostic workflows | [Introduction](01-introduction.md#why-terraform), [Providers](02-providers.md) |
-| **2** | **Terraform fundamentals** | |
-| 2a | Install and version providers | [Providers](02-providers.md) |
-| 2b | How Terraform uses providers | [Providers](02-providers.md) |
-| 2c | Configuration with multiple providers | [Providers → alias](02-providers.md#multiple-provider-configurations-alias) |
-| 2d | How Terraform uses and manages state | [State](09-state-backends.md) |
+| **1** | **IaC with Terraform** | |
+| 1a, 1b | يعني إيه IaC ومميزاتها | [01](01-introduction.md#benefits-of-iac) |
+| 1c | Multi-cloud, hybrid, service-agnostic | [01](01-introduction.md#why-terraform) · [02](02-providers.md) |
+| **2** | **Fundamentals** | |
+| 2a, 2b | Install, version, use providers | [02](02-providers.md) |
+| 2c | Multiple providers | [02 → alias](02-providers.md#alias) |
+| 2d | State | [09](09-state-backends.md) |
 | **3** | **Core workflow** | |
-| 3a–3g | Workflow, init, validate, plan, apply, destroy, fmt | [Workflow & CLI](04-workflow-cli.md) |
-| **4** | **Terraform configuration** | |
-| 4a | `resource` vs `data` | [Resources & Data](03-resources-data.md) |
-| 4b | Attributes & cross-resource references | [Resources & Data](03-resources-data.md#referencing-attributes-cross-resource-references) |
-| 4c | Variables and outputs | [Variables & Outputs](05-variables-outputs.md) |
-| 4d | Complex types | [Variables → types](05-variables-outputs.md#type-constraints) |
-| 4e | Expressions and functions | [Expressions & Functions](06-expressions-functions.md) |
-| 4f | Resource dependencies (`depends_on`, `create_before_destroy`) | [Dependencies](03-resources-data.md#resource-dependencies) |
-| 4g | Custom conditions | [Validation](07-validation-conditions.md) |
-| 4h | Sensitive data, Vault, ephemeral, write-only | [Secrets](12-secrets-security.md) |
-| **5** | **Modules** | [Modules](11-modules.md) |
-| **6** | **State management** (local backend, locking, remote backend, drift) | [State](09-state-backends.md) |
-| **7** | **Maintain infrastructure** (import, inspect state, verbose logging) | [Import](10-import-refactor.md), [State](09-state-backends.md#inspecting-and-changing-state-terraform-state-obj-7b), [Debug](04-workflow-cli.md#debugging-logging-obj-7c) |
-| **8** | **HCP Terraform** | [HCP Terraform](13-hcp-terraform.md) |
+| 3a–3g | init, validate, plan, apply, destroy, fmt | [04](04-workflow-cli.md) |
+| **4** | **Configuration** | |
+| 4a | `resource` و `data` | [03](03-resources-data.md) |
+| 4b | References | [03 → references](03-resources-data.md#references) |
+| 4c | Variables و outputs | [05](05-variables-outputs.md) |
+| 4d | Complex types | [05 → types](05-variables-outputs.md#types) |
+| 4e | Expressions و functions | [06](06-expressions-functions.md) |
+| 4f | Dependencies و lifecycle | [03 → dependencies](03-resources-data.md#dependencies) |
+| 4g | Custom conditions | [07](07-validation-conditions.md) |
+| 4h | Sensitive data و Vault | [12](12-secrets-security.md) |
+| **5** | **Modules** (sources, scope, usage, versions) | [11](11-modules.md) |
+| **6** | **State** (local, locking, remote, drift) | [09](09-state-backends.md) |
+| **7** | **Maintain** | |
+| 7a | Import | [10](10-import-refactor.md) |
+| 7b | Inspect state | [09 → state commands](09-state-backends.md#state-commands) |
+| 7c | Verbose logging | [04 → debugging](04-workflow-cli.md#debugging) |
+| **8** | **HCP Terraform** | [13](13-hcp-terraform.md) |
 
-## High-yield facts (memorise)
+## 3. احفظ دول ليلة الامتحان
 
-- `terraform init` is the **first** command; it's safe to re-run. `-upgrade` updates providers/modules.
-- `terraform validate` needs `init`, does **not** call cloud APIs.
-- `terraform fmt` only formats the **current directory** unless `-recursive`.
-- `plan` is speculative; `apply tfplan` runs **without** prompting.
-- `terraform destroy` ≡ `terraform apply -destroy`.
-- Lock file `.terraform.lock.hcl` → **providers only**, commit it.
-- `~> 1.2.0` → `>= 1.2.0, < 1.3.0`; `~> 1.2` → `>= 1.2, < 2.0`.
-- Variable precedence: **-var / -var-file > *.auto.tfvars > terraform.tfvars.json > terraform.tfvars > TF_VAR_ env > default**.
-- `sensitive = true` hides from CLI, **not** from state. `ephemeral = true` keeps out of state.
-- `for_each` needs a **map or set**; `count` uses indexes.
-- `depends_on` only when there's no reference; implicit dependencies are preferred.
-- Provisioners are a **last resort**; failed creation-time provisioner ⇒ resource **tainted**.
-- `terraform taint` & `terraform refresh` are **deprecated** → `-replace`, `-refresh-only`.
-- `terraform state rm` doesn't destroy anything.
-- Backend blocks can't use variables → partial config with `-backend-config`.
-- Not all backends support locking; `force-unlock` only for your own stuck lock.
-- CLI workspaces share code, separate **state**; default workspace can't be deleted.
-- Module `version` only works for **registry** modules.
-- Registry module format: `NAMESPACE/NAME/PROVIDER`; private: `HOST/ORG/NAME/PROVIDER`.
-- Public module repo name: `terraform-<PROVIDER>-<NAME>`.
-- `TF_LOG` levels: TRACE (most verbose), DEBUG, INFO, WARN, ERROR (+ JSON); `TF_LOG_PATH` to file.
-- Sentinel runs **after plan, before apply**: advisory / soft-mandatory / hard-mandatory.
-- HCP Terraform: organization → project → workspace; VCS, CLI and API-driven workflows.
-- Terraform Enterprise = self-hosted HCP Terraform; supports **air-gapped** installs.
-- Terraform has **no user-defined functions**.
-- Terraform state is stored as **JSON**, in plain text.
+**الأوامر**
 
-## Common traps
+- `init` أول أمر، وآمن يتكرر. `-upgrade` للتحديث.
+- `validate` محتاج init ومابيكلمش API. `fmt` الفولدر الحالي بس إلا بـ `-recursive`.
+- `apply tfplan` من غير prompt. `destroy` = `apply -destroy`.
+- `taint` و `refresh` **deprecated** ← `-replace` و `-refresh-only`.
+- `state rm` مابيمسحش الـ resource الحقيقي.
+- `TF_LOG`: TRACE الأكتر، DEBUG، INFO، WARN، ERROR. و `TF_LOG_PATH` للملف.
 
-!!! question "Trap: `terraform plan` changes nothing — but does it refresh?"
-    Yes, plan refreshes state **in memory** to compare, but doesn't write state (except with `-refresh-only` apply).
+**الـ versions**
 
-!!! question "Trap: which command shows only one output as plain text?"
-    `terraform output -raw NAME`.
+- `~> 1.2.0` = `< 1.3.0`. و `~> 1.2` = `< 2.0`.
+- الـ lock file: **providers بس**، و commit.
+- `version` في الـ module: **registry بس**.
 
-!!! question "Trap: can you use `count` and `for_each` together?"
-    No — one or the other per block.
+**اللغة**
 
-!!! question "Trap: where are local workspace states stored?"
-    `terraform.tfstate.d/<workspace>/terraform.tfstate`.
+- Precedence: `-var` / `-var-file` > `*.auto.tfvars` > `terraform.tfvars.json` > `terraform.tfvars` > `TF_VAR_` > default.
+- `for_each`: map أو set. `count`: بالـ index. مش الاتنين مع بعض.
+- implicit dependency أحسن من `depends_on`.
+- **مفيش user-defined functions.**
+- `sensitive` بيخبّي من الـ CLI بس. `ephemeral` مابيتخزنش.
+- provisioner = آخر حل. فشله = **tainted**.
 
-!!! question "Trap: does `terraform import` (command) write configuration?"
-    No. Only `import` blocks with `plan -generate-config-out` generate HCL.
+**الـ state**
 
-!!! question "Trap: does `.terraform.lock.hcl` lock module versions?"
-    No — providers only.
+- JSON و plain text.
+- backend من غير variables ← `-backend-config`.
+- مش كل backend بيدعم locking. `force-unlock` للـ lock بتاعك بس.
+- workspaces: نفس الكود، state مختلف. `default` مابيتمسحش. local في `terraform.tfstate.d/`.
 
-## Practice questions
+**Modules و HCP**
 
-??? question "1. You need to create the replacement EC2 instance before the old one is destroyed. What do you use?"
-    `lifecycle { create_before_destroy = true }`.
+- `NAMESPACE/NAME/PROVIDER`، والـ private: `HOST/ORG/NAME/PROVIDER`. الـ repo: `terraform-<PROVIDER>-<NAME>`.
+- Organization ← Project ← Workspace. و VCS / CLI / API.
+- Policies **بعد plan وقبل apply**: advisory / soft / hard mandatory.
+- Terraform Enterprise = self-hosted + air-gapped.
 
-??? question "2. `TF_VAR_env=dev`, `terraform.tfvars` has `env = \"stage\"`, `prod.auto.tfvars` has `env = \"prod\"`. No CLI flags. Value of `var.env`?"
-    **prod** — `*.auto.tfvars` overrides `terraform.tfvars`, which overrides env vars.
+## 4. امتحان صغير
 
-??? question "3. Which block lets you warn about a failing health endpoint without failing the apply?"
-    A `check` block with an `assert`.
+جاوب من غير ما ترجع للدروس.
 
-??? question "4. A teammate's apply crashed and the S3 state lock remains. What command releases it?"
-    `terraform force-unlock LOCK_ID` — only once you're sure nobody else is running.
+<div class="mld-quiz" data-answer="1">
+<p class="q">1. عايز الـ replacement EC2 يتعمل قبل ما القديم يتمسح.</p>
+<button><code>depends_on</code></button>
+<button><code>lifecycle { create_before_destroy = true }</code></button>
+<button><code>replace_triggered_by</code></button>
+<p class="why">الـ default هو destroy ثم create.</p>
+</div>
 
-??? question "5. True/False: Marking an output `sensitive = true` prevents the value from being stored in state."
-    **False.** Use ephemeral values / write-only arguments to keep values out of state.
+<div class="mld-quiz" data-answer="2">
+<p class="q">2. <code>TF_VAR_env=dev</code>، <code>terraform.tfvars</code>: <code>stage</code>، <code>prod.auto.tfvars</code>: <code>prod</code>. مفيش flags. قيمة <code>var.env</code>؟</p>
+<button>dev</button>
+<button>stage</button>
+<button>prod</button>
+<p class="why"><code>*.auto.tfvars</code> بيغلب <code>terraform.tfvars</code> اللي بيغلب الـ env.</p>
+</div>
 
-??? question "6. How do you rename `aws_instance.web` to `aws_instance.app` without recreating it?"
-    Add a `moved { from = aws_instance.web  to = aws_instance.app }` block (or `terraform state mv`).
+<div class="mld-quiz" data-answer="0">
+<p class="q">3. أنهي block يحذّر لو الـ health endpoint وقع من غير ما يوقف الـ apply؟</p>
+<button><code>check</code></button>
+<button><code>postcondition</code></button>
+<button><code>validation</code></button>
+<p class="why"><code>check</code> + <code>assert</code> = warning بس.</p>
+</div>
 
-??? question "7. Which Sentinel enforcement level can be overridden by authorised users?"
-    **Soft mandatory.**
+<div class="mld-quiz" data-answer="2">
+<p class="q">4. apply زميلك وقع وساب lock على الـ S3 state. تفكه بإيه؟</p>
+<button><code>terraform state rm</code></button>
+<button><code>terraform apply -lock=false</code></button>
+<button><code>terraform force-unlock LOCK_ID</code></button>
+<p class="why">بعد ما تتأكد إن محدش شغال. <code>-lock=false</code> بتتجاهل الـ lock بس مابتشيلوش، وخطر.</p>
+</div>
 
-??? question "8. What's the module source for version `1.0.0` of module `vpc` for AWS in the private registry of org `acme` on HCP Terraform?"
-    `source = "app.terraform.io/acme/vpc/aws"` with `version = "1.0.0"`.
+<div class="mld-quiz" data-answer="1">
+<p class="q">5. <code>sensitive = true</code> على output بيمنع القيمة من التخزين في الـ state.</p>
+<button>True</button>
+<button>False</button>
+<p class="why">محتاج ephemeral أو write-only.</p>
+</div>
 
-??? question "9. Which command upgrades providers to the latest version allowed by the constraints?"
-    `terraform init -upgrade`.
+<div class="mld-quiz" data-answer="1">
+<p class="q">6. تغيّر <code>aws_instance.web</code> لـ <code>aws_instance.app</code> من غير recreate؟</p>
+<button><code>terraform apply -replace</code></button>
+<button><code>moved { from = aws_instance.web to = aws_instance.app }</code></button>
+<button><code>ignore_changes</code></button>
+<p class="why">أو <code>terraform state mv</code> بالطريقة القديمة.</p>
+</div>
 
-??? question "10. Which workflow runs a speculative plan automatically when a pull request is opened?"
-    The **VCS-driven** workflow in HCP Terraform.
+<div class="mld-quiz" data-answer="1">
+<p class="q">7. أنهي Sentinel level حد معاه صلاحية يقدر يعمله override؟</p>
+<button>Advisory</button>
+<button>Soft mandatory</button>
+<button>Hard mandatory</button>
+<p class="why">hard مفيش منه مهرب، و advisory أصلاً مابيوقفش.</p>
+</div>
 
-## Study resources
+<div class="mld-quiz" data-answer="1">
+<p class="q">8. module <code>vpc</code> لـ AWS نسخة 1.0.0 في الـ private registry بتاع org <code>acme</code>. الـ source؟</p>
+<button><code>acme/vpc/aws</code></button>
+<button><code>app.terraform.io/acme/vpc/aws</code></button>
+<button><code>git::https://app.terraform.io/acme/vpc?ref=1.0.0</code></button>
+<p class="why">الـ private registry بيبدأ بالـ hostname، والنسخة في <code>version = "1.0.0"</code>.</p>
+</div>
 
-- Official study path (004): <https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-study-004>
-- Official review / content list (004): <https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004>
-- Terraform docs: <https://developer.hashicorp.com/terraform/docs>
-- Do the [labs](15-labs.md) and use extra practice exams.
+<div class="mld-quiz" data-answer="1">
+<p class="q">9. تحدّث الـ providers لأحدث نسخة الـ constraints سامحة بيها.</p>
+<button><code>terraform get -update</code></button>
+<button><code>terraform init -upgrade</code></button>
+<button><code>terraform providers lock</code></button>
+<p class="why"><code>get -update</code> للـ modules بس، و <code>providers lock</code> بيسجل hashes.</p>
+</div>
+
+<div class="mld-quiz" data-answer="0">
+<p class="q">10. أنهي workflow بيشغّل speculative plan لوحده لما يتفتح pull request؟</p>
+<button>VCS-driven</button>
+<button>CLI-driven</button>
+<button>API-driven</button>
+<p class="why">الـ workspace متوصل بالـ repo.</p>
+</div>
+
+<div class="mld-quiz" data-answer="1">
+<p class="q">11. <code>terraform plan</code> بيكتب في الـ state؟</p>
+<button>أيوه دايماً</button>
+<button>لأ، بيعمل refresh في الذاكرة بس</button>
+<button>لو فيه drift بس</button>
+<p class="why">اللي بيكتب هو apply، حتى <code>apply -refresh-only</code>.</p>
+</div>
+
+<div class="mld-quiz" data-answer="2">
+<p class="q">12. فين الـ state بتاع workspace اسمه dev مع local backend؟</p>
+<button><code>terraform.tfstate</code></button>
+<button><code>.terraform/dev/terraform.tfstate</code></button>
+<button><code>terraform.tfstate.d/dev/terraform.tfstate</code></button>
+<p class="why">الـ <code>default</code> بس هو اللي في <code>terraform.tfstate</code>.</p>
+</div>
+
+## 5. خطة أسبوعين
+
+| أيام | إيه |
+|---|---|
+| 1–3 | 01–04 + Lab 0 |
+| 4–6 | 05–08 + Lab 1 و 2 |
+| 7–9 | 09–11 + Lab 3 و 5 و 7 |
+| 10–11 | 12–13، واعمل free account على HCP Terraform وجرّب الـ `cloud` block |
+| 12 | Practice exam، وارجع للي غلطت فيه |
+| 13 | الـ quizzes اللي في كل الدروس + [Cheat sheet](16-cheatsheet.md) |
+| 14 | الجزء 3 من الصفحة دي، ونام بدري |
+
+## Resources
+
+- [Study path (004)](https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-study-004) · [Review list (004)](https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004)
+
+Previous: [16 · Cheat sheet](16-cheatsheet.md) · Next: [18 · What changed](18-changes.md)

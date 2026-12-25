@@ -2,13 +2,35 @@
 tags:
   - Terraform
   - Terraform Associate
-  - IaC
-  - Cheat sheet
+  - Cheat Sheet
 ---
 
 # CLI Cheat Sheet
 
-## Setup & init
+!!! abstract "أهم 8 أوامر"
+    `init` · `fmt` · `validate` · `plan -out=tfplan` · `apply tfplan` · `state list` · `output -raw` · `destroy`
+
+## "عايز أعمل كذا"
+
+| عايز | الأمر |
+|---|---|
+| أبدأ project أو بعد clone | `terraform init` |
+| أحدّث الـ providers | `terraform init -upgrade` |
+| أشوف هيحصل إيه | `terraform plan` |
+| أنفذ بالظبط اللي راجعته | `terraform plan -out=tfplan` ثم `terraform apply tfplan` |
+| أعيد بناء سيرفر | `terraform apply -replace=ADDR` |
+| أعرف لو حد غيّر من بره | `terraform plan -refresh-only` |
+| أقبل التغيير ده في الـ state | `terraform apply -refresh-only` |
+| أدخّل حاجة معمولة بإيد | `import {}` + `plan -generate-config-out=x.tf` |
+| أغيّر اسم من غير مسح | `moved {}` |
+| أنسى حاجة من غير مسح | `removed {}` + `destroy = false` |
+| أنقل الـ state | `terraform init -migrate-state` |
+| أفك lock قديم بتاعي | `terraform force-unlock LOCK_ID` |
+| أجرّب function | `terraform console` |
+| أطلّع قيمة لـ script | `terraform output -raw NAME` |
+| أشوف logs | `TF_LOG=DEBUG terraform apply` |
+
+## Setup و init
 
 ```bash
 terraform -version
@@ -23,7 +45,7 @@ terraform providers lock -platform=linux_amd64 -platform=darwin_arm64
 terraform login                        # HCP Terraform token
 ```
 
-## Write & check
+## Write و check
 
 ```bash
 terraform fmt -recursive               # format
@@ -33,7 +55,7 @@ terraform console                      # test expressions
 terraform test                         # run *.tftest.hcl
 ```
 
-## Plan & apply
+## Plan و apply
 
 ```bash
 terraform plan
@@ -111,7 +133,7 @@ export TF_LOG_CORE=WARN      # core only
 unset TF_LOG TF_LOG_PATH
 ```
 
-## Deprecated → modern
+## القديم والجديد
 
 | Old | Use instead |
 |---|---|
@@ -166,3 +188,20 @@ lifecycle {
 var.name   local.name   data.TYPE.NAME.ATTR   module.NAME.OUTPUT
 path.module   terraform.workspace   self.ATTR   count.index   each.key
 ```
+
+## 10 أخطاء هتقابلك
+
+| الرسالة أو المشكلة | السبب | الحل |
+|---|---|---|
+| `Module not installed` | module جديد | `terraform init` |
+| `Error acquiring the state lock` | حد شغال، أو run وقع | استنى، أو `force-unlock` لو بتاعك |
+| `Saved plan is stale` | الـ state اتغير بعد الـ plan | plan جديد |
+| `Invalid for_each argument` | list من غير `toset`، أو key مش معروف وقت الـ plan | `toset()` أو keys ثابتة |
+| `Variables not allowed` | variable في الـ backend | `-backend-config` |
+| `No valid credential sources found` | الـ provider مش لاقي credentials | `AWS_PROFILE`، ومع HCP حطها في الـ workspace |
+| `Cycle:` | A محتاج B و B محتاج A | افصل resource لوحده (زي security group rules) |
+| `Instance cannot be destroyed` | `prevent_destroy` | شيلها لو قاصد |
+| الـ plan بيقول replace فجأة | attribute بيجبر replace | دوّر على `# forces replacement` |
+| كل plan فيه تغيير | `timestamp()` أو حد بيغيّر من بره | `ignore_changes` أو `plantimestamp()` |
+
+Previous: [15 · Labs](15-labs.md) · Next: [17 · Exam](17-exam.md)

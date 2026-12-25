@@ -9,68 +9,137 @@ tags:
 
 <span class="exam-tag">Obj 1a</span><span class="exam-tag">Obj 1b</span><span class="exam-tag">Obj 1c</span>
 
-## What is Infrastructure as Code (IaC)?
+!!! abstract "الدرس ده في 30 ثانية"
+    - **IaC** = الـ infrastructure بتاعتك مكتوبة في ملفات في Git، مش clicks في الـ console.
+    - Terraform **declarative**: إنت بتقول "عايز إيه"، وهو بيحسب "يعمل إيه".
+    - بيقارن 3 حاجات: الكود (اللي عايزه)، والـ **state** (اللي فاكره)، والواقع (اللي موجود).
+    - الـ **Core** مابيعرفش AWS ولا Azure. الـ **providers** هما اللي بيكلموا الـ APIs.
+    - هتشغّل أول project في آخر الدرس **من غير حساب cloud خالص**.
 
-**IaC** is managing and provisioning infrastructure (networks, VMs, load balancers, DNS, IAM, Kubernetes objects…) through **machine-readable configuration files** instead of manual console clicks or ad-hoc scripts. The files are versioned like application code.
+## 1. المشكلة اللي Terraform بيحلها
 
-### Benefits of IaC
+تخيّل إنك عملت سيرفر من الـ AWS console: 25 click. بعد شهرين المدير قال "اعمل زيه بالظبط للـ staging". فاكر اخترت إيه في الـ click رقم 14؟
 
-| Benefit | Why it matters |
+الـ **Infrastructure as Code** معناها إنك تكتب الـ networks والـ VMs والـ DNS والـ IAM في ملفات، وتعاملها زي أي كود: version، وreview، وتاريخ.
+
+### المميزات {#benefits-of-iac}
+
+| الميزة | ليه بتفرق معاك |
 |---|---|
-| **Speed** | Environments (dev / test / prod) are created by automation in minutes. |
-| **Consistency & repeatability** | Same code → same result every time; removes "snowflake" servers and human error. |
-| **Version control** | Code lives in Git: history, diff, review (pull requests), rollback. |
-| **Collaboration** | Teams review and share infrastructure like software. |
-| **Cost** | Less manual work; easy to destroy unused environments. |
-| **Security & compliance** | Configs can be scanned and checked by policy-as-code (Sentinel, OPA, tfsec/Trivy, Checkov) **before** deploy. |
-| **Documentation** | The code itself documents what exists. |
+| **Speed** | environment كاملة (dev / test / prod) في دقايق |
+| **Consistency** | نفس الكود = نفس النتيجة. مفيش سيرفر "مختلف شوية" محدش فاكر ليه |
+| **Version control** | مين غيّر إيه وإمتى وليه، وتقدر ترجع |
+| **Collaboration** | pull request على الـ firewall rule قبل ما تتفتح |
+| **Cost** | تمسح الـ test environment بالليل وترجعها الصبح |
+| **Security** | scan و policy (Sentinel, OPA, Trivy, Checkov) **قبل** الـ deploy |
+| **Documentation** | الكود نفسه بيقول إيه الموجود |
 
-### Declarative vs. imperative
+### Declarative ولا imperative؟
 
-- **Declarative** (Terraform, CloudFormation, Kubernetes manifests): you describe the **desired end state**; the tool works out how to get there.
-- **Imperative** (shell scripts, SDK calls): you write the **steps**.
+زي الفرق بين إنك تقول لسواق التاكسي **"وديني التحرير"** (declarative)، أو تقوله **"يمين، بعدين شمال، بعدين تاني إشارة"** (imperative).
 
-### Provisioning vs. configuration management
+| | Declarative | Imperative |
+|---|---|---|
+| بتكتب | النتيجة النهائية | الخطوات |
+| لو شغّلته مرتين | مفيش تغيير تاني مرة | ممكن يعمل سيرفر تاني! |
+| أمثلة | Terraform, CloudFormation, Kubernetes manifests | shell script, SDK calls |
 
-- **Provisioning tools** (Terraform, CloudFormation, Pulumi) create the infrastructure itself.
-- **Configuration management tools** (Ansible, Chef, Puppet, Salt) configure software *inside* existing servers.
-- They are often combined: Terraform creates the VM → cloud-init / Ansible configures it.
+### Provisioning ولا configuration management؟
 
-## What is Terraform?
+- **Provisioning** (Terraform, CloudFormation, Pulumi): بيبني الحاجة نفسها — السيرفر والشبكة.
+- **Configuration management** (Ansible, Chef, Puppet, Salt): بيظبط اللي **جوه** السيرفر.
+- غالباً مع بعض: Terraform يعمل الـ VM، و cloud-init أو Ansible يظبطها.
 
-- A source-available tool by **HashiCorp** (see licensing note below) for **building, changing and versioning** infrastructure safely and efficiently.
-- **Declarative**: you write the desired state; Terraform compares it to the real world and makes only the needed changes.
-- Uses its own language: **HCL** (HashiCorp Configuration Language). JSON syntax (`.tf.json`) is also supported.
-- Written in **Go**, shipped as a single binary.
-- **Platform-agnostic**: thousands of providers (AWS, Azure, GCP, Kubernetes, GitHub, Datadog, Cloudflare, vSphere…) — one workflow for all of them.
+## 2. Terraform بيفكر إزاي؟
 
-### Why Terraform?
+<div class="mld-stepper" data-interval="3800">
+<svg viewBox="0 0 720 250" role="img" aria-label="How Terraform decides what to change">
+<marker id="m011" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="30" y="90" width="170" height="80" rx="3"/><text class="vz-label" x="115" y="118" text-anchor="middle">Your code</text><text class="vz-sub" x="115" y="136" text-anchor="middle">2 servers</text><text class="vz-sub" x="115" y="154" text-anchor="middle">(desired)</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-app" x="275" y="90" width="170" height="80" rx="3"/><text class="vz-label" x="360" y="118" text-anchor="middle">State file</text><text class="vz-sub" x="360" y="136" text-anchor="middle">1 server</text><text class="vz-sub" x="360" y="154" text-anchor="middle">(what I remember)</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-kernel" x="520" y="90" width="170" height="80" rx="3"/><text class="vz-label" x="605" y="118" text-anchor="middle">Real cloud</text><text class="vz-sub" x="605" y="136" text-anchor="middle">1 server</text><text class="vz-sub" x="605" y="154" text-anchor="middle">(actual)</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="200,130 272,130" marker-end="url(#m011)"/></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="520,130 448,130" marker-end="url(#m011)"/></g>
+<g data-only="4"><text class="vz-label" x="360" y="50" text-anchor="middle">compare all three</text></g>
+<g data-step="5" class="keep"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="215" text-anchor="middle">Plan: 1 to add, 0 to change, 0 to destroy</text></g>
+<g data-step="6" class="keep"><polyline class="vz-arrow-accent vz-dash" points="115,170 115,235 605,235 605,173" marker-end="url(#m011)"/></g>
+</svg>
+<ol class="mld-captions">
+<li>إنت كتبت في الكود إنك عايز <b>سيرفرين</b>. دي الـ <b>desired state</b>.</li>
+<li>Terraform عنده ملف <b>state</b> فاكر فيه إنه عمل سيرفر واحد قبل كده.</li>
+<li>وبيسأل الـ cloud عن <b>الواقع</b>: لسه موجود؟ حد غيّر فيه حاجة؟</li>
+<li>بيقارن التلاتة ببعض. الخطوة دي اسمها <code>terraform plan</code>.</li>
+<li>النتيجة: ناقص سيرفر واحد. <b>يضيف واحد بس</b>، مش يعمل الاتنين من الأول.</li>
+<li><code>terraform apply</code> بينفذ الفرق ده بس، ويسجّله في الـ state.</li>
+</ol>
+</div>
 
-- **Multi-cloud & hybrid**: one language and workflow for every provider; you can mix providers in one configuration (e.g., create an AWS instance and a Cloudflare DNS record pointing to it).
-- **Service-agnostic**: not limited to clouds — SaaS, monitoring, VCS, databases.
-- **Plan before apply**: `terraform plan` is a dry run that shows exactly what will change.
-- **State tracking**: Terraform remembers what it created, so it can update or destroy precisely.
-- **Dependency graph**: creates independent resources in parallel and dependent ones in order.
-- **Reusable modules** and a public **Registry**.
-- Large community and ecosystem.
+### ليه Terraform بالذات؟ {#why-terraform}
 
-!!! info "Licensing & ecosystem (context)"
-    - Since **Terraform 1.6 (Aug 2023)** Terraform is released under the **Business Source License (BSL 1.1)**, not MPL. Using it to manage your own infrastructure is free; the license restricts building competing commercial products.
-    - The Linux Foundation fork **OpenTofu** continues under MPL 2.0 and is largely compatible.
-    - **IBM** completed its acquisition of HashiCorp in **February 2025**.
-    - *Terraform Cloud* was renamed **HCP Terraform** in 2024 (see [HCP Terraform](13-hcp-terraform.md)).
+- **Multi-cloud و hybrid**: لغة واحدة و workflow واحد. ممكن في نفس الكود تعمل سيرفر على AWS و DNS record على Cloudflare بيشاور عليه.
+- **Service-agnostic**: مش cloud بس — GitHub و Datadog و Kubernetes و databases.
+- **Plan قبل apply**: بتشوف اللي هيحصل قبل ما يحصل.
+- **Dependency graph**: بيعرف إن الـ subnet لازم تيجي بعد الـ VPC، وبيعمل المستقل **بالتوازي**.
+- **Modules** جاهزة على الـ public Registry.
 
-## Terraform editions
+!!! warning "Multi-cloud مش معناها كود واحد لكل الـ clouds"
+    الـ **workflow واللغة** واحدة، لكن `aws_instance` غير `azurerm_linux_virtual_machine`. لو نقلت من AWS لـ Azure هتكتب الـ resources من جديد. سؤال مشهور.
 
-| Edition | What it is |
+Terraform مكتوب بـ **Go**، و binary واحد، ولغته **HCL** (وبيقبل JSON في ملفات `.tf.json`).
+
+## 3. جواه إيه: Core و Plugins
+
+<div class="mld-stepper" data-interval="3600">
+<svg viewBox="0 0 720 270" role="img" aria-label="Terraform Core talks to plugins, plugins talk to APIs">
+<marker id="m012" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="20" y="100" width="120" height="70" rx="3"/><text class="vz-label" x="80" y="131.5" text-anchor="middle">Your code</text><text class="vz-sub" x="80" y="149.5" text-anchor="middle">*.tf</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-hw" x="205" y="80" width="150" height="110" rx="3"/><text class="vz-label" x="280" y="114.5" text-anchor="middle">Terraform Core</text><text class="vz-sub" x="280" y="132.5" text-anchor="middle">reads code + state</text><text class="vz-sub" x="280" y="150.5" text-anchor="middle">builds the graph</text><text class="vz-sub" x="280" y="168.5" text-anchor="middle">makes the plan</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="140,135 202,135" marker-end="url(#m012)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="420" y="40" width="150" height="60" rx="3"/><text class="vz-label" x="495" y="66.5" text-anchor="middle">AWS provider</text><text class="vz-sub" x="495" y="84.5" text-anchor="middle">hashicorp/aws</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="420" y="170" width="150" height="60" rx="3"/><text class="vz-label" x="495" y="196.5" text-anchor="middle">K8s provider</text><text class="vz-sub" x="495" y="214.5" text-anchor="middle">hashicorp/kubernetes</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow-accent vz-dash" points="355,115 417,72" marker-end="url(#m012)"/></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow-accent vz-dash" points="355,155 417,198" marker-end="url(#m012)"/></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="378" y="30" text-anchor="middle">gRPC</text></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-kernel" x="610" y="40" width="95" height="60" rx="3"/><text class="vz-label" x="657.5" y="75" text-anchor="middle">AWS API</text></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-kernel" x="610" y="170" width="95" height="60" rx="3"/><text class="vz-label" x="657.5" y="205" text-anchor="middle">K8s API</text></g>
+<g data-step="5" class="keep"><polyline class="vz-arrow" points="570,70 607,70" marker-end="url(#m012)"/></g>
+<g data-step="5" class="keep"><polyline class="vz-arrow" points="570,200 607,200" marker-end="url(#m012)"/></g>
+</svg>
+<ol class="mld-captions">
+<li>إنت بتكتب ملفات <code>.tf</code>.</li>
+<li><b>Terraform Core</b> (الـ binary نفسه) بيقرا الكود والـ state، ويبني الـ graph، ويطلع الـ plan. لكنه <b>مايعرفش</b> يعني إيه EC2.</li>
+<li>الـ <b>providers</b> برامج منفصلة بينزلها <code>terraform init</code>. كل واحد متخصص في API.</li>
+<li>الـ Core بيكلمهم بـ <b>RPC (gRPC)</b>: "اعملّي resource من النوع ده بالقيم دي".</li>
+<li>والـ provider هو اللي بيعمل الـ <b>authentication</b> ويكلم الـ API الحقيقي.</li>
+</ol>
+</div>
+
+زي المطعم: الـ **Core** هو الجرسون اللي بياخد الطلب ويرتّبه، والـ **providers** هما الطباخين — كل واحد شاطر في مطبخه.
+
+الـ plugins نوعين: **providers**، و **provisioners** المدمجة (`local-exec`, `remote-exec`, `file`) اللي بتشغّل أوامر على resource بعد إنشاؤه — [الدرس 08](08-provisioners.md).
+
+<div class="mld-quiz" data-answer="1">
+<p class="q">مين المسؤول عن الـ authentication مع AWS؟</p>
+<button>Terraform Core</button>
+<button>الـ AWS provider</button>
+<button>ملف الـ state</button>
+<p class="why">الـ Core مالوش أي علاقة بالـ clouds. الـ provider بيجهّز الـ API client وبيعمل الـ login وبيعرّف الـ resources.</p>
+</div>
+
+## 4. الإصدارات والرخصة
+
+| Edition | إيه هي |
 |---|---|
-| **Terraform CLI (Community Edition)** | Free binary you run locally / in CI. |
-| **HCP Terraform** (formerly Terraform Cloud) | HashiCorp-managed SaaS: remote runs, remote state, private registry, policies, team access. Has a free tier. |
-| **Terraform Enterprise** | Self-hosted distribution of HCP Terraform (supports air-gapped installs). |
+| **Terraform CLI** (Community) | الـ binary المجاني على جهازك أو في الـ CI |
+| **HCP Terraform** (كان اسمها Terraform Cloud لحد 2024) | SaaS من HashiCorp: remote runs، state، policies، teams. فيها free tier |
+| **Terraform Enterprise** | نفس HCP Terraform بس **self-hosted** عندك، وبتدعم air-gapped |
 
-## Installation
+!!! info "الرخصة في 3 سطور"
+    - من إصدار **1.6** (الإعلان كان أغسطس 2023) الرخصة بقت **BSL 1.1** مش open source. إنك تدير بيه الـ infrastructure بتاعتك: مجاني. الممنوع إنك تبيع منتج منافس.
+    - **OpenTofu** هو الـ fork الـ open source (MPL 2.0) تحت Linux Foundation، ومتوافق لحد كبير.
+    - **IBM** اشترت HashiCorp، والصفقة تمت في فبراير 2025.
 
-Download from <https://developer.hashicorp.com/terraform/install> (macOS, Windows, Linux, FreeBSD…).
+## 5. التسطيب
 
 === "macOS"
 
@@ -105,50 +174,86 @@ Download from <https://developer.hashicorp.com/terraform/install> (macOS, Window
     # or download the zip, extract terraform.exe and add its folder to PATH
     ```
 
-Verify and enable tab completion:
-
 ```bash
 terraform -version
 terraform -install-autocomplete
 ```
 
-!!! tip "Managing several versions"
-    Use **tfenv** or **tfswitch** to switch between Terraform versions per project.
+- أكتر من version على نفس الجهاز؟ استخدم **tfenv** أو **tfswitch**.
+- VS Code + الـ extension الرسمية **HashiCorp Terraform**: completion و validation و format on save.
 
-### Editor setup
+## 6. أول project، من غير cloud {#first-project}
 
-- **VS Code** + the official **HashiCorp Terraform** extension: syntax highlighting, validation, auto-completion, format on save (runs `terraform fmt`).
+`terraform_data` resource **مدمج جوه Terraform**: ليه lifecycle كامل (create / update / destroy) بس مابيعملش حاجة حقيقية. ممتاز للتجربة، وهنستخدمه طول الكورس.
 
-## Terraform architecture: Core & Plugins
+```hcl
+# main.tf
+variable "size" {
+  type    = string
+  default = "small"
+}
 
-Terraform is split into two parts that talk over **RPC (gRPC)**:
+resource "terraform_data" "server" {
+  input = "web-${var.size}"
+}
 
-```mermaid
-flowchart LR
-    U[You: .tf files] --> C[Terraform Core<br/>terraform binary]
-    S[(State)] <--> C
-    C -- RPC --> P1[Provider plugin<br/>hashicorp/aws]
-    C -- RPC --> P2[Provider plugin<br/>hashicorp/kubernetes]
-    P1 --> A1[AWS API]
-    P2 --> A2[Kubernetes API]
+output "server_name" {
+  value = terraform_data.server.output
+}
 ```
 
-**Terraform Core** — the statically-compiled Go binary (`terraform` CLI). Responsibilities:
+<div class="mld-term" data-title="أول init و apply" data-prompt="$">
+<pre class="cmd">terraform init</pre>
+<pre class="out">Initializing the backend...
+Initializing provider plugins...
+- terraform.io/builtin/terraform is built in to Terraform
+Terraform has been successfully initialized!</pre>
+<pre class="cmd">terraform apply</pre>
+<pre class="out">  # terraform_data.server will be created
+  + resource "terraform_data" "server" {
+      + id     = (known after apply)
+      + input  = "web-small"
+      + output = (known after apply)
+    }
+Plan: 1 to add, 0 to change, 0 to destroy.
+  Enter a value: yes
+terraform_data.server: Creation complete after 0s [id=e35cb12c-31d6-...]
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+server_name = "web-small"</pre>
+<pre class="cmd">terraform apply</pre>
+<pre class="note">شغّله تاني، من غير ما تغيّر حاجة</pre>
+<pre class="out">No changes. Your infrastructure matches the configuration.</pre>
+<pre class="cmd">terraform plan -var size=large</pre>
+<pre class="note">غيّر المقاس</pre>
+<pre class="out">  ~ resource "terraform_data" "server" {
+      ~ input  = "web-small" -&gt; "web-large"
+Plan: 0 to add, 1 to change, 0 to destroy.</pre>
+</div>
 
-- Reading and interpolating configuration files and modules (IaC)
-- Resource **state** management
-- Building the **resource dependency graph**
-- **Plan** execution
-- Communicating with plugins over RPC
+الـ apply التاني قال **No changes**. ده معنى الـ declarative، والكلمة الرسمية: **idempotent**.
 
-**Terraform Plugins** — separate Go executables started by Core:
+## Exercises
 
-- **Providers**: initialise API client libraries, **authenticate** with the platform, and define **resources and data sources** that map to services.
-- **Provisioners** (built-in: `local-exec`, `remote-exec`, `file`): run commands/scripts on a resource after creation or before destruction.
+??? question "1. زميلك عنده bash script بيعمل 3 سيرفرات بالـ AWS CLI. شغّله مرتين. حصل إيه؟ ولو كان Terraform؟"
+    الـ script imperative: هيعمل **6** سيرفرات. Terraform هيشوف في الـ state إن الـ 3 موجودين ويقول `No changes`.
+
+??? question "2. شغّل الـ project اللي فوق، وبعدين امسح الـ resource والـ output من الكود واعمل plan. متوقع إيه؟"
+    `Plan: 0 to add, 0 to change, 1 to destroy`. مسحت الحاجة من الكود = "مش عايزها" → Terraform هيمسحها. **مسح الكود = مسح الـ resource الحقيقي.**
+
+??? question "3. شركة شبكتها معزولة تماماً عن الإنترنت (air-gapped) وعايزة UI و policies. تختار أنهي edition؟"
+    **Terraform Enterprise**: نفس الـ HCP Terraform بس self-hosted وبتدعم الـ air-gapped installs.
 
 ## Quick recap
 
-- [x] IaC = infra described in versioned config files → speed, consistency, review, security scanning.
-- [x] Terraform is **declarative**, uses **HCL**, is **provider-agnostic**, and keeps **state**.
-- [x] Core (binary) ↔ RPC ↔ Plugins (providers/provisioners).
-- [x] Editions: CLI · HCP Terraform (SaaS) · Terraform Enterprise (self-hosted).
+- [x] IaC = infrastructure في ملفات versioned: سرعة، consistency، review، security scanning.
+- [x] Terraform declarative، لغته HCL، ومش مربوط بـ cloud معين.
+- [x] بيقارن الكود بالـ state بالواقع، وبينفذ **الفرق** بس.
+- [x] Core (الـ binary) ← RPC ← Providers ← APIs.
+- [x] CLI · HCP Terraform (SaaS) · Terraform Enterprise (self-hosted).
+
+## Resources
+
+- [What is Infrastructure as Code with Terraform?](https://developer.hashicorp.com/terraform/tutorials/aws-get-started/infrastructure-as-code) — HashiCorp
+- [Install Terraform](https://developer.hashicorp.com/terraform/install)
+
+Next: [02 · Providers](02-providers.md)

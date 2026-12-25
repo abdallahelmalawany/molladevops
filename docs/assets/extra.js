@@ -85,6 +85,19 @@ function mldIsolateRuns(block) {
     // brackets: keep them balanced
     while (count(run, /[(\[]/g) > count(run, /[)\]]/g) && /^[(\[]/.test(run)) { start++; run = text.slice(start, end); }
     while (count(run, /[)\]]/g) > count(run, /[(\[]/g) && /[)\]]$/.test(run)) { end--; run = text.slice(start, end); }
+    // "deprecated.)" -> the full stop goes with the bracket, outside the run
+    while (end > start && /[.,:;]/.test(text[end - 1])) end--;
+    // the "2. " of a numbered heading stays on the Arabic side
+    if (start === 0 && /^\d+\. /.test(text)) start = Math.min(end, text.indexOf(" ") + 1);
+    run = text.slice(start, end);
+    // a bracket that opens inside this run but closes later in the Arabic text starts a new run
+    if (count(run, /\(/g) > count(run, /\)/g)) {
+      var cut = start + run.lastIndexOf("(");
+      MLD_RUN.lastIndex = cut + 1;
+      end = cut;
+      while (end > start && /[\s.,:;!?\-–—=+]/.test(text[end - 1])) end--;
+      run = text.slice(start, end);
+    }
     if (end <= start) continue;
     if (!/[A-Za-z]/.test(run) && !/\d\s*[–\-\/.:x×]\s*\d/.test(run)) continue;  // lone numbers are fine
     runs.push([start, end]);
@@ -118,8 +131,13 @@ function mldFixBlockDir(el, rtlSection) {
   if (rtlSection === undefined) rtlSection = MLD_RTL_SECTIONS.indexOf(document.body.getAttribute("data-section")) !== -1;
   if (el.closest("pre, .highlight, .mermaid, .mld-term")) return;
   var text = mldOwnText(el);
+  // an all-English item in an Arabic list keeps its bullet on the same side as the others
+  if (rtlSection && el.tagName === "LI" && !MLD_ARABIC.test(text) && MLD_ARABIC.test(el.parentNode.textContent)) {
+    el.setAttribute("dir", "rtl"); mldIsolateRuns(el); return;
+  }
   if (!MLD_ARABIC.test(text)) { if (rtlSection && /[A-Za-z]/.test(text)) el.setAttribute("dir", "ltr"); return; }
-  if (mldArabicRatio(text) >= 0.3) { el.setAttribute("dir", "rtl"); mldIsolateRuns(el); }
+  // in an Arabic-first section any sentence with Arabic in it reads right to left
+  if (rtlSection || mldArabicRatio(text) >= 0.3) { el.setAttribute("dir", "rtl"); mldIsolateRuns(el); }
   else el.setAttribute("dir", "ltr");              // mostly English with a few Arabic words
 }
 window.mldFixBlock = function (el) { mldFixBlockDir(el); };

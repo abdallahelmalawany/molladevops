@@ -2,16 +2,21 @@
 tags:
   - Terraform
   - Terraform Associate
-  - IaC
+  - HCL
 ---
 
 # Expressions, Loops & Functions
 
 <span class="exam-tag">Obj 4d</span><span class="exam-tag">Obj 4e</span>
 
-## `count`
+!!! abstract "الدرس ده في 30 ثانية"
+    - `count = 3` = 3 نسخ بـ **أرقام** (`[0]`, `[1]`, `[2]`).
+    - `for_each` = نسخة لكل عنصر بـ **اسم** (`["dev"]`). أأمن لما الحاجات ليها هوية.
+    - `[for x in list : ...]` بيحوّل list، و `[*]` اختصار ليه.
+    - `condition ? a : b`، و `count = var.x ? 1 : 0` للتشغيل والإيقاف.
+    - `dynamic` بيولّد nested blocks. ومفيش functions من تأليفك.
 
-Create **N copies** of a resource (or module) from one block.
+## 1. `count` {#count}
 
 ```hcl
 resource "aws_instance" "web" {
@@ -20,14 +25,12 @@ resource "aws_instance" "web" {
   instance_type = "t3.micro"
 
   tags = {
-    Name = "web-${count.index}"        # web-0, web-1, web-2
+    Name = "web-${count.index}" # web-0, web-1, web-2
   }
 }
 ```
 
-- `count.index` starts at **0**.
-- Addresses: `aws_instance.web[0]`, `aws_instance.web[1]`…
-- Combine with a list to get distinct values:
+`count.index` بيبدأ من **0**. ومع list:
 
 ```hcl
 variable "env_names" {
@@ -43,7 +46,7 @@ resource "aws_instance" "env" {
 }
 ```
 
-- **Conditional creation** — the classic pattern:
+وأشهر استخدام — زرار on/off:
 
 ```hcl
 resource "aws_eip" "this" {
@@ -52,18 +55,13 @@ resource "aws_eip" "this" {
 }
 ```
 
-!!! warning "The problem with `count` + lists"
-    Resources are tracked by **index**. Removing `"dev"` from `["dev","prod","lab"]` shifts everything: `prod` moves from `[1]` to `[0]` → Terraform **replaces** resources you didn't mean to touch. Use `for_each` when items have identity.
-
-## `for_each`
-
-Create **one instance per element** of a **map** or **set of strings**. Instances are tracked by **key**, not index.
+## 2. `for_each` {#for_each}
 
 ```hcl
 # Set of strings
 resource "aws_iam_user" "accounts" {
   for_each = toset(["todd", "james", "alice", "dottie"])
-  name     = each.key                 # for a set, each.key == each.value
+  name     = each.key # for a set, each.key == each.value
 }
 
 # Map
@@ -76,8 +74,8 @@ variable "buckets" {
 
 resource "aws_s3_bucket" "this" {
   for_each = var.buckets
-  bucket   = "myco-${each.key}"       # each.key   → logs / website
-  tags     = { Access = each.value }  # each.value → private / public-read
+  bucket   = "myco-${each.key}"      # each.key   → logs / website
+  tags     = { Access = each.value } # each.value → private / public-read
 }
 
 output "user_arns" {
@@ -85,24 +83,77 @@ output "user_arns" {
 }
 ```
 
-- Addresses: `aws_iam_user.accounts["alice"]`.
-- A **list** is not accepted directly → wrap it with `toset()`.
-- Keys must be **known at plan time** (can't come from attributes of resources not yet created).
-- A block can use **`count` or `for_each`, not both**.
+- بياخد **map** أو **set of strings**. الـ list لازم تتلف بـ `toset()`.
+- في الـ set: `each.key == each.value`.
+- الـ keys لازم تكون **معروفة وقت الـ plan**. ماينفعش تبقى ID لسه مااتعملش.
+- يا `count` يا `for_each`، **مش الاتنين**. والاتنين شغالين على `module` كمان.
+
+## 3. ليه `for_each` أأمن؟ شوف بعينك
+
+عندك `["dev", "prod", "lab"]` وعايز تشيل `dev` بس.
+
+<div class="mld-stepper" data-interval="4200">
+<svg viewBox="0 0 720 300" role="img" aria-label="Removing the first item: count versus for_each">
+<marker id="m061" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><text class="vz-label" x="30" y="30" text-anchor="start">count</text></g>
+<g><text class="vz-label" x="30" y="175" text-anchor="start">for_each</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="30" y="45" width="140" height="50" rx="3"/><text class="vz-label" x="100" y="75" text-anchor="middle">[0]  dev</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="200" y="45" width="140" height="50" rx="3"/><text class="vz-label" x="270" y="75" text-anchor="middle">[1]  prod</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="370" y="45" width="140" height="50" rx="3"/><text class="vz-label" x="440" y="75" text-anchor="middle">[2]  lab</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="30" y="190" width="140" height="50" rx="3"/><text class="vz-label" x="100" y="220" text-anchor="middle">["dev"]</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="200" y="190" width="140" height="50" rx="3"/><text class="vz-label" x="270" y="220" text-anchor="middle">["prod"]</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="370" y="190" width="140" height="50" rx="3"/><text class="vz-label" x="440" y="220" text-anchor="middle">["lab"]</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-kernel" x="30" y="45" width="140" height="50" rx="3"/><text class="vz-label" x="100" y="75" text-anchor="middle">[0]  dev → prod</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-kernel" x="200" y="45" width="140" height="50" rx="3"/><text class="vz-label" x="270" y="75" text-anchor="middle">[1]  prod → lab</text></g>
+<g data-step="2" class="keep"><path d="M496 31L524 59M524 31L496 59" style="stroke:var(--vz-kernel-s);stroke-width:4;fill:none"/></g>
+<g data-step="2" class="keep"><text class="vz-label" style="fill:var(--vz-accent)" x="535" y="75" text-anchor="start">2 replaced</text></g>
+<g data-step="2" class="keep"><text class="vz-sub" x="535" y="95" text-anchor="start">1 destroyed</text></g>
+<g data-step="3" class="keep"><path d="M156 176L184 204M184 176L156 204" style="stroke:var(--vz-kernel-s);stroke-width:4;fill:none"/></g>
+<g data-step="3" class="keep"><text class="vz-label" style="fill:var(--vz-accent)" x="535" y="212" text-anchor="start">1 destroyed</text></g>
+<g data-step="3" class="keep"><text class="vz-sub" x="535" y="232" text-anchor="start">prod and lab: untouched</text></g>
+</svg>
+<ol class="mld-captions">
+<li>3 سيرفرات بكل طريقة. الـ count مرقّمهم، والـ for_each مسمّيهم.</li>
+<li>شلت <code>dev</code> من الـ list. كله اتزحزح: رقم 0 بقى prod ورقم 1 بقى lab. Terraform شايف إن <b>[0] و [1] اتغيروا</b> فهيعملهم replace، ويمسح [2]. الـ prod بتاعك وقع!</li>
+<li>الـ for_each شايف إن المفتاح <code>"dev"</code> بس هو اللي اختفى. بيمسحه هو <b>ومابيلمسش حد تاني</b>.</li>
+</ol>
+</div>
+
+ودي نتيجة حقيقية لما جربناها (الاتنين في نفس الـ project):
+
+<div class="mld-term" data-title="شيلنا dev من الـ list" data-prompt="$">
+<pre class="cmd">terraform plan -var 'names=["prod","lab"]'</pre>
+<pre class="out">  # terraform_data.c[0] must be replaced
+      ~ triggers_replace = "dev" -&gt; "prod"
+  # terraform_data.c[1] must be replaced
+      ~ triggers_replace = "prod" -&gt; "lab"
+  # terraform_data.c[2] will be destroyed
+  # (because index [2] is out of range for count)
+  # terraform_data.f["dev"] will be destroyed
+  # (because key ["dev"] is not in for_each map)
+Plan: 2 to add, 0 to change, 4 to destroy.</pre>
+<pre class="note">الـ count: 2 replace + 1 destroy. الـ for_each: مسح واحد بس</pre>
+</div>
 
 | | `count` | `for_each` |
 |---|---|---|
-| Input | number | map or set of strings |
-| Identifier | `count.index` | `each.key`, `each.value` |
-| Address | `res[0]` | `res["key"]` |
-| Removing a middle item | shifts & recreates others | only that item is destroyed |
-| Best for | N identical copies, on/off toggle | Distinct, named items |
+| بياخد | رقم | map أو set of strings |
+| جوه الـ block | `count.index` | `each.key`, `each.value` |
+| العنوان | `res[0]` | `res["key"]` |
+| تشيل من النص | الباقي بيتزحزح | اللي شلته بس |
+| استخدمه لـ | نسخ متطابقة، on/off | حاجات ليها أسماء |
 
-Both also work on **`module`** blocks.
+<div class="mld-quiz" data-answer="1">
+<p class="q">عندك list فيها أسماء users وعايز user لكل اسم. الأنسب؟</p>
+<button><code>count = length(var.users)</code></button>
+<button><code>for_each = toset(var.users)</code></button>
+<button><code>for_each = var.users</code></button>
+<p class="why">ليهم هوية → for_each. ومن غير <code>toset()</code> هيطلع error لأن for_each مابيقبلش list.</p>
+</div>
 
-## `for` expressions
+## 4. `for` expressions
 
-Transform one collection into another (like Python list/dict comprehensions).
+زي الـ list comprehension في Python:
 
 ```hcl
 locals {
@@ -124,12 +175,32 @@ locals {
 }
 ```
 
-- `[ ... ]` produces a **list/tuple**; `{ ... }` produces a **map/object**.
-- Iterating a map: `for k, v in var.map : ...`; a list: `for i, v in var.list : ...` (index, value).
+- `[ ]` = list، و `{ }` = map.
+- `if` في الآخر = filter.
+- `...` بعد القيمة = **group**: كل اللي ليهم نفس الـ key في list واحدة.
+- على map: `for k, v in var.map`. على list: `for i, v in var.list`.
 
-## Splat expressions `[*]`
+<div class="mld-term" data-title="terraform console" data-prompt="&gt;">
+<pre class="cmd">{ for n in ["alice","bob"] : n =&gt; length(n) }</pre>
+<pre class="out">{
+  "alice" = 5
+  "bob" = 3
+}</pre>
+<pre class="cmd">{ for s in [{e="dev",n="a"},{e="dev",n="b"},{e="prod",n="c"}] : s.e =&gt; s.n... }</pre>
+<pre class="out">{
+  "dev" = [
+    "a",
+    "b",
+  ]
+  "prod" = [
+    "c",
+  ]
+}</pre>
+</div>
 
-A short form of a `for` expression to collect one attribute from every element of a list.
+### Splat `[*]`
+
+اختصار لما عايز attribute واحد من الكل:
 
 ```hcl
 resource "aws_iam_user" "sys_adm" {
@@ -138,19 +209,19 @@ resource "aws_iam_user" "sys_adm" {
 }
 
 output "all_arns" {
-  value = aws_iam_user.sys_adm[*].arn          # list of 3 ARNs
+  value = aws_iam_user.sys_adm[*].arn # list of 3 ARNs
 }
 
 output "second_arn" {
-  value = aws_iam_user.sys_adm[1].arn          # sys_adm1
+  value = aws_iam_user.sys_adm[1].arn # sys_adm1
 }
 ```
 
-- `var.list[*].id` ≡ `[for o in var.list : o.id]`.
-- Splat works on **lists** (e.g., `count` resources). For `for_each` resources (maps), use `values(aws_x.y)[*].id` or a `for` expression.
-- Legacy form `aws_instance.web.*.id` still works but `[*]` is preferred.
+- `var.list[*].id` هي `[for o in var.list : o.id]`.
+- شغال على **lists** (يعني `count`). مع `for_each` النتيجة map: استخدم `values(aws_x.y)[*].id`.
+- الشكل القديم `web.*.id` لسه شغال، بس `[*]` هو المفضل.
 
-## Conditional expressions
+## 5. الشروط
 
 ```hcl
 condition ? true_value : false_value
@@ -165,25 +236,21 @@ resource "aws_instance" "app" {
 }
 
 resource "aws_instance" "bastion" {
-  count         = var.create_bastion ? 1 : 0     # create or not
+  count         = var.create_bastion ? 1 : 0 # create or not
   ami           = data.aws_ami.al2023.id
   instance_type = "t3.micro"
 }
 ```
 
-Both result values must be of a compatible type.
+القيمتين لازم يكونوا من نوع متوافق.
 
-### Operators
+**Operators:** حساب `+ - * / %` · مقارنة `== != < <= > >=` · منطق `&&` `||` `!`
 
-- **Arithmetic**: `+ - * / %`, unary `-`
-- **Comparison**: `== != < <= > >=`
-- **Logical**: `&&` (and), `||` (or), `!` (not)
+## 6. `dynamic` blocks
 
-## Dynamic blocks
+الـ `for_each` بيكرر **resource كامل**. الـ `dynamic` بيكرر **block جوه** الـ resource.
 
-Generate **repeated nested blocks** (e.g., `ingress`, `setting`) from a collection, instead of copy-pasting them.
-
-=== "Without dynamic block"
+=== "من غير dynamic"
 
     ```hcl
     resource "aws_security_group" "web" {
@@ -209,7 +276,7 @@ Generate **repeated nested blocks** (e.g., `ingress`, `setting`) from a collecti
     }
     ```
 
-=== "With dynamic block"
+=== "مع dynamic"
 
     ```hcl
     variable "ingress_ports" {
@@ -220,9 +287,9 @@ Generate **repeated nested blocks** (e.g., `ingress`, `setting`) from a collecti
     resource "aws_security_group" "web" {
       name = "web"
 
-      dynamic "ingress" {               # label = name of the nested block to generate
+      dynamic "ingress" { # label = name of the nested block to generate
         for_each = var.ingress_ports
-        iterator = port                 # optional; default iterator name = "ingress"
+        iterator = port # optional; default iterator name = "ingress"
         content {
           from_port   = port.value
           to_port     = port.value
@@ -233,19 +300,15 @@ Generate **repeated nested blocks** (e.g., `ingress`, `setting`) from a collecti
     }
     ```
 
-- `for_each`: collection to iterate (list, set, map).
-- `iterator`: temporary variable name; has `.key` and `.value`. **Defaults to the block label** (`ingress.value`).
-- `content {}`: body of each generated block.
-- Supported inside `resource`, `data`, `provider` and `provisioner` blocks. **Not** for meta-argument blocks such as `lifecycle`.
-- Overuse hurts readability — use when the list is truly variable.
+- `for_each`: list أو set أو map.
+- `iterator`: اسم المتغير. لو ماكتبتوش = **اسم الـ block** (`ingress.value`).
+- `content {}`: شكل كل block.
+- شغال جوه `resource`, `data`, `provider`, `provisioner`. **مش** مع `lifecycle`.
+- ماتستخدمهوش لـ 2 blocks ثابتين. النسخة المكتوبة أسهل في القراية.
 
-## Built-in functions
+## 7. Functions
 
-- Syntax: `name(arg1, arg2, ...)`, e.g. `max(1, 2, 3)` → `3`.
-- Terraform has **no user-defined functions**. Only built-ins (plus **provider-defined functions** since 1.8, called as `provider::<name>::<function>(...)`).
-- Test them in `terraform console`.
-
-### Most useful functions by category
+مفيش user-defined functions. الـ built-in بس، و **provider-defined functions** من 1.8: `provider::<name>::<function>(...)`.
 
 | Category | Functions (examples) |
 |---|---|
@@ -258,8 +321,6 @@ Generate **repeated nested blocks** (e.g., `ingress`, `setting`) from a collecti
 | **Hash & crypto** | `md5` · `sha256` · `filesha256` · `bcrypt` · `uuid` |
 | **IP network** | `cidrsubnet("10.0.0.0/16", 8, 2)`→`10.0.2.0/24` · `cidrhost` · `cidrnetmask` · `cidrsubnets` |
 | **Type conversion** | `tostring` · `tonumber` · `tobool` · `tolist` · `toset` · `tomap` · `try(expr, fallback)` · `can(expr)` · `sensitive()` · `nonsensitive()` |
-
-Examples:
 
 ```hcl
 locals {
@@ -282,14 +343,25 @@ locals {
   subnets = [for i in range(3) : cidrsubnet("10.0.0.0/16", 8, i)]
   # ["10.0.0.0/24", "10.0.1.0/24", "10.0.2.0/24"]
 
-  port = try(var.settings.port, 80)   # fallback if attribute missing
+  port = try(var.settings.port, 80) # fallback if attribute missing
 }
 ```
 
-!!! note "`lookup` vs index syntax"
-    `var.map["key"]` errors if the key is missing; `lookup(var.map, "key", default)` returns the default. `element()` wraps around (`element(["a","b"], 2)` → `"a"`), plain indexing `list[2]` errors.
+الفروق اللي بيسألوا فيها:
 
-## Comments
+| | لو العنصر مش موجود |
+|---|---|
+| `var.map["key"]` | error |
+| `lookup(var.map, "key", "x")` | يرجّع `"x"` |
+| `list[2]` | error |
+| `element(list, 2)` | **يلف** ويبدأ من الأول: `element(["a","b"], 2)` = `"a"` |
+| `try(expr, fallback)` | لو وقع ياخد الـ fallback |
+| `can(expr)` | `true` / `false` |
+
+!!! warning "`timestamp()`"
+    بتتغير **كل** run، فأي resource بيستخدمها هيبان متغيّر كل مرة. جرّب `plantimestamp()` أو `ignore_changes`.
+
+## 8. Comments
 
 ```hcl
 # single-line comment (preferred style — fmt keeps it)
@@ -298,11 +370,38 @@ locals {
    comment block */
 ```
 
+## Exercises
+
+جرّبهم في `terraform console` قبل ما تفتح الحل.
+
+??? question "1. من 10.0.0.0/16 طلّع 3 subnets من نوع /24."
+    ```hcl
+    [for i in range(3) : cidrsubnet("10.0.0.0/16", 8, i)]
+    # ["10.0.0.0/24", "10.0.1.0/24", "10.0.2.0/24"]
+    ```
+    الـ `8` = زوّد 8 bits على الـ prefix (16 + 8 = 24).
+
+??? question "2. عندك { web = 80, db = 5432, api = 8080 }. اطلع بأسماء اللي الـ port بتاعهم أكبر من 1000."
+    ```hcl
+    [for name, port in { web = 80, db = 5432, api = 8080 } : name if port > 1000]
+    # ["api", "db"]
+    ```
+    لاحظ الترتيب: الـ map بيتلف عليه **أبجدي بالـ key**.
+
+??? question "3. زوّد tags مشتركة على tags خاصة، والخاصة تكسب."
+    `merge(local.common_tags, var.extra_tags)` — اللي **في الآخر** يكسب: `merge({a=1,b=2},{b=3})` = `{a=1, b=3}`.
+
 ## Quick recap
 
-- [x] `count` → index-based (`[0]`), good for N copies / on-off toggles.
-- [x] `for_each` → key-based (`["key"]`), needs a **map or set**; use `toset()` for lists.
-- [x] `for` expressions: `[for x in list : f(x) if cond]`, `{for k, v in map : k => v}`.
-- [x] Splat `[*]` collects one attribute from a list.
-- [x] `cond ? a : b`; dynamic blocks generate nested blocks (`iterator` defaults to block label).
-- [x] No user-defined functions — only built-ins (and provider functions).
+- [x] `count` بالرقم، `for_each` بالاسم. الأسماء أأمن.
+- [x] `for_each` محتاج map أو set → `toset()`.
+- [x] `[for x in l : f(x) if cond]` و `{for k, v in m : k => v}` و `...` للـ grouping.
+- [x] `[*]` للـ lists بس.
+- [x] `dynamic` + `content`، والـ iterator الافتراضي اسم الـ block.
+- [x] `lookup` بـ default، و `element` بيلف.
+
+## Resources
+
+- [Expressions](https://developer.hashicorp.com/terraform/language/expressions) · [Functions](https://developer.hashicorp.com/terraform/language/functions) · [`for_each`](https://developer.hashicorp.com/terraform/language/meta-arguments/for_each)
+
+Previous: [05 · Variables](05-variables-outputs.md) · Next: [07 · Validation](07-validation-conditions.md)

@@ -2,27 +2,56 @@
 tags:
   - Terraform
   - Terraform Associate
-  - IaC
+  - HCL
 ---
 
 # Validation & Custom Conditions
 
-<span class="exam-tag">Obj 4g</span>
+<span class="exam-tag">Obj 4g · جديد في 004</span>
 
-!!! abstract "New in exam 004"
-    Custom conditions were not in the original course. They are now an exam objective.
+!!! abstract "الدرس ده في 30 ثانية"
+    - `validation` في الـ variable: بيرفض الـ **input** الغلط بدري.
+    - `precondition`: "قبل ما أعمل الحاجة دي، افتراضاتي صح؟"
+    - `postcondition`: "بعد ما عملتها، طلعت زي ما عايز؟"
+    - `check`: بيراقب و**بيحذّر بس**، مابيوقفش.
+    - التلاتة الأولانيين **error**. الـ `check` لوحده **warning**.
 
-Terraform offers several layers of checks:
+## 1. مين بيشتغل إمتى؟
 
-| Mechanism | Where | When it runs | On failure |
-|---|---|---|---|
-| **Type constraints** | `variable { type = ... }` | Early (plan) | Error |
-| **`validation` block** | `variable` (and `output` with precondition) | Plan, when the value is known | **Error**, run stops |
-| **`precondition`** | `lifecycle` of resource / data / output | Before the object is planned / applied | **Error** |
-| **`postcondition`** | `lifecycle` of resource / data | After the object is created/read | **Error** (downstream objects stop) |
-| **`check` block** | Top level | End of plan and apply | **Warning** only, run continues |
+زي المطار: **validation** = موظف الباب بيشوف التذكرة. **precondition** = التفتيش قبل الطيارة. **postcondition** = بتتأكد إن شنطتك وصلت. **check** = كاميرا بتصوّر ومابتمنعش حد.
 
-## Input variable validation
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 230" role="img" aria-label="When each check runs">
+<marker id="m071" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><polyline class="vz-arrow" points="30,150 695,150" marker-end="url(#m071)"/></g>
+<g><text class="vz-sub" x="120" y="175" text-anchor="middle">input</text></g>
+<g><text class="vz-sub" x="290" y="175" text-anchor="middle">plan</text></g>
+<g><text class="vz-sub" x="470" y="175" text-anchor="middle">create</text></g>
+<g><text class="vz-sub" x="630" y="175" text-anchor="middle">end of run</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="45" y="60" width="150" height="60" rx="3"/><text class="vz-label" x="120" y="86.5" text-anchor="middle">validation</text><text class="vz-sub" x="120" y="104.5" text-anchor="middle">error</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-app" x="215" y="60" width="150" height="60" rx="3"/><text class="vz-label" x="290" y="86.5" text-anchor="middle">precondition</text><text class="vz-sub" x="290" y="104.5" text-anchor="middle">error</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="395" y="60" width="150" height="60" rx="3"/><text class="vz-label" x="470" y="86.5" text-anchor="middle">postcondition</text><text class="vz-sub" x="470" y="104.5" text-anchor="middle">error</text></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-hw" x="565" y="60" width="130" height="60" rx="3"/><text class="vz-label" x="630" y="86.5" text-anchor="middle">check</text><text class="vz-sub" x="630" y="104.5" text-anchor="middle">warning only</text></g>
+</svg>
+<ol class="mld-captions">
+<li><b>validation</b>: على قيمة الـ variable نفسها، قبل أي حاجة.</li>
+<li><b>precondition</b>: قبل ما الـ resource يتعمل. لو وقعت، الـ resource مابيتعملش.</li>
+<li><b>postcondition</b>: بعد ما اتعمل أو اتقرا. لو وقعت، <b>اللي معتمد عليه</b> مابيتعملش (بس هو نفسه اتعمل خلاص!).</li>
+<li><b>check</b>: في آخر الـ plan والـ apply. فشله warning، والـ run بيكمل.</li>
+</ol>
+</div>
+
+| عايز… | استخدم |
+|---|---|
+| ترفض input غلط من المستخدم | `validation` |
+| تتأكد من data أو resource تاني قبل الإنشاء | `precondition` |
+| تضمن صفة في الحاجة اللي اتعملت | `postcondition` |
+| تراقب من غير ما توقف | `check` |
+| قاعدة على الشركة كلها ("مفيش public S3") | Policy: Sentinel / OPA — [الدرس 13](13-hcp-terraform.md#policies) |
+
+(و الـ `type` نفسه أول خط دفاع: string مكان number بيقع على طول.)
+
+## 2. `validation`
 
 ```hcl
 variable "server_ami" {
@@ -46,22 +75,46 @@ variable "env" {
 variable "cidr" {
   type = string
   validation {
-    condition     = can(cidrhost(var.cidr, 0))     # can() → true if expression succeeds
+    condition     = can(cidrhost(var.cidr, 0)) # can() → true if expression succeeds
     error_message = "cidr must be a valid IPv4 CIDR block."
   }
 }
 ```
 
-- `condition` must evaluate to `true`/`false`; `error_message` is a full sentence.
-- You can have **multiple** `validation` blocks per variable.
-- Since **Terraform 1.9**, a condition can also reference **other variables, locals and data sources** (before 1.9 only the variable itself).
+<div class="mld-term" data-title="validation بترفض" data-prompt="$">
+<pre class="cmd">terraform plan -var env=test</pre>
+<pre class="out">Error: Invalid value for variable
+  on main.tf line 1:
+   1: variable "env" {
+    │ var.env is "test"
+env must be dev, staging or prod.
+This was checked by the validation rule at main.tf:3,3-13.</pre>
+</div>
 
-!!! bug "Fixed from the course"
-    The course example used `substr(var.server_ami, 0, 3) == "ami-"` — a 3-character substring can never equal the 4-character `"ami-"`. Correct is `substr(..., 0, 4)` (or `startswith(var.server_ami, "ami-")`).
+- `condition` لازم تطلع `true` أو `false`، و `error_message` جملة كاملة مفهومة.
+- ينفع أكتر من `validation` للـ variable الواحد.
+- من **1.9** الشرط يقدر يشاور على variables و locals و data تانية. قبل كده على الـ variable نفسه بس.
 
-## Preconditions and postconditions
+!!! bug "غلطة مشهورة (كانت في الكورس الأصلي)"
+    `substr(var.server_ami, 0, 3) == "ami-"` عمرها ما هتبقى true: 3 حروف مش هيساووا 4. الصح `substr(..., 0, 4)` أو أبسط: `startswith(var.server_ami, "ami-")`.
 
-Placed in a `lifecycle` block (resources/data) or directly in an `output`.
+### `can` و `try`
+
+الاتنين بيمسكوا الـ error بدل ما يوقفك:
+
+- `can(expr)` بترجّع true/false → مناسبة للـ `condition`.
+- `try(expr, default)` بترجّع القيمة أو البديل.
+
+<div class="mld-term" data-title="terraform console" data-prompt="&gt;">
+<pre class="cmd">can(cidrhost("10.0.0.0/33", 0))</pre>
+<pre class="out">false</pre>
+<pre class="cmd">try({a=1}.port, 80)</pre>
+<pre class="out">80</pre>
+</div>
+
+## 3. `precondition` و `postcondition`
+
+مكانهم جوه `lifecycle` (في resource أو data)، أو جوه `output` على طول (precondition بس).
 
 ```hcl
 data "aws_ami" "app" {
@@ -101,12 +154,18 @@ output "api_url" {
 }
 ```
 
-- `self` is available in **postconditions** to refer to the resource's own attributes.
-- Use **preconditions** for *assumptions* about inputs, **postconditions** for *guarantees* about results.
+- `self` = الـ resource نفسه، وشغالة في الـ **postcondition** بس (قبل الإنشاء مفيش self أصلاً).
+- precondition = **افتراض**. postcondition = **ضمان**.
 
-## `check` blocks (Terraform 1.5+)
+<div class="mld-quiz" data-answer="2">
+<p class="q">عايز تتأكد إن السيرفر أخد public DNS بعد ما اتعمل. إيه الأنسب؟</p>
+<button><code>validation</code></button>
+<button><code>precondition</code> بـ <code>self.public_dns</code></button>
+<button><code>postcondition</code> بـ <code>self.public_dns != ""</code></button>
+<p class="why">الـ DNS مش معروف قبل الإنشاء. لازم بعده، و <code>self</code> متاحة في الـ postcondition.</p>
+</div>
 
-Continuous validation of your infrastructure that **doesn't block** the run — failures appear as **warnings**. Can contain a **scoped data source** that is only used for the check.
+## 4. `check` (1.5+)
 
 ```hcl
 check "website_health" {
@@ -121,22 +180,58 @@ check "website_health" {
 }
 ```
 
-- Runs at the end of every `plan` and `apply`.
-- In HCP Terraform, **health assessments** re-run checks on a schedule (continuous validation).
+جواه ممكن تحط **scoped data source** مخصوص للـ check (زي طلب HTTP هنا).
 
-## Choosing the right tool
+جربنا check على اسم مش مطابق للـ convention. لاحظ إن الـ apply **كمّل**:
 
-| You want to… | Use |
-|---|---|
-| Reject bad user input | `validation` in the `variable` |
-| Verify assumptions about data/other resources before creating | `precondition` |
-| Guarantee a property of the created object | `postcondition` |
-| Monitor something without failing the run | `check` block |
-| Enforce org-wide rules (e.g., "no public S3") | Policy as code: Sentinel / OPA in HCP Terraform |
+<div class="mld-term" data-title="check بيحذّر ومابيوقفش" data-prompt="$">
+<pre class="cmd">terraform apply -auto-approve -var env=dev</pre>
+<pre class="out">terraform_data.web: Creation complete after 0s
+Warning: Check block assertion failed
+  17:     condition     = startswith(terraform_data.web.output, "app-")
+    │ terraform_data.web.output is "web-dev"
+Server name should start with app-.
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.</pre>
+</div>
+
+في HCP Terraform، الـ **health assessments** بتعيد تشغيل الـ checks كل فترة (continuous validation).
+
+## Exercises
+
+??? question "1. اكتب validation لـ variable اسمه port: رقم بين 1024 و 65535."
+    ```hcl
+    variable "port" {
+      type = number
+      validation {
+        condition     = var.port >= 1024 && var.port <= 65535
+        error_message = "port must be between 1024 and 65535."
+      }
+    }
+    ```
+
+??? question "2. max_size لازم يكون أكبر من أو يساوي min_size. ينفع بـ validation؟"
+    أيوه، من **1.9**: `condition = var.max_size >= var.min_size` جوه `variable "max_size"`. قبل 1.9 كنت هتحتاج precondition.
+
+??? question "3. الـ postcondition وقعت. السيرفر موجود ولا لأ؟"
+    **موجود** ومتسجل في الـ state. الـ postcondition مابتمسحش، بس بتوقف اللي بعده وبتطلع error.
+
+<div class="mld-quiz" data-answer="2">
+<p class="q">أنهي واحدة بتطلع warning والـ run بيكمل؟</p>
+<button><code>validation</code></button>
+<button><code>postcondition</code></button>
+<button><code>check</code></button>
+<p class="why"><code>check</code> هي الوحيدة. الباقي كله error.</p>
+</div>
 
 ## Quick recap
 
-- [x] `validation` → variables; **error**.
-- [x] `precondition` / `postcondition` → inside `lifecycle` (or output); **error**; `self` in postconditions.
-- [x] `check` + `assert` → top-level; **warning only**.
-- [x] `can(expr)` / `try(expr, default)` are handy inside conditions.
+- [x] `validation` على الـ variables.
+- [x] `precondition` / `postcondition` جوه `lifecycle`، و `self` في الـ post بس.
+- [x] `check` + `assert` على الـ top level، warning بس.
+- [x] `can()` للشروط، `try()` للقيم البديلة.
+
+## Resources
+
+- [Custom conditions](https://developer.hashicorp.com/terraform/language/expressions/custom-conditions) · [`check` blocks](https://developer.hashicorp.com/terraform/language/checks)
+
+Previous: [06 · Expressions](06-expressions-functions.md) · Next: [08 · Provisioners](08-provisioners.md)

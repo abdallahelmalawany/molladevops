@@ -2,31 +2,87 @@
 tags:
   - Terraform
   - Terraform Associate
-  - IaC
+  - Best Practices
 ---
 
 # Team Workflow & Best Practices
 
-## Why keep Terraform code in a VCS repo?
+!!! abstract "الدرس ده في 30 ثانية"
+    - الكود في **Git**. الـ state في **remote backend بـ lock**. الاتنين دول عمرهم ما يتلخبطوا.
+    - محدش يعمل apply من جهازه على prod. الـ **pipeline** هي اللي بتعمل.
+    - الـ PR فيه الـ **plan**، واللي بيتنفذ هو **نفس الـ plan** اللي اتراجع.
+    - commit لـ `.terraform.lock.hcl`، و ignore لـ `.terraform/` و `*.tfstate`.
 
-- **Collaboration**: everyone works on the same code, with reviews (pull/merge requests).
-- **Protection**: code isn't lost when a laptop dies; full history and rollback.
-- **Automation**: CI/CD pipelines run `fmt`, `validate`, `plan` on every change.
+## 1. رحلة أي تغيير
 
-**Right approach for teams:** configuration in **Git**, state in a **remote backend** with **locking**.
+<div class="mld-stepper" data-interval="3200">
+<svg viewBox="0 0 720 230" role="img" aria-label="A change going through the pipeline">
+<marker id="m141" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="10" y="80" width="100" height="60" rx="3"/><text class="vz-label" x="60" y="106.5" text-anchor="middle">Branch</text><text class="vz-sub" x="60" y="124.5" text-anchor="middle">edit .tf</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-hw" x="135" y="80" width="120" height="60" rx="3"/><text class="vz-label" x="195" y="98" text-anchor="middle">CI checks</text><text class="vz-sub" x="195" y="116" text-anchor="middle">fmt, validate</text><text class="vz-sub" x="195" y="134" text-anchor="middle">scan</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="110,110 132,110" marker-end="url(#m141)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="280" y="80" width="110" height="60" rx="3"/><text class="vz-label" x="335" y="106.5" text-anchor="middle">plan</text><text class="vz-sub" x="335" y="124.5" text-anchor="middle">tfplan file</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="255,110 277,110" marker-end="url(#m141)"/></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-shell" x="415" y="80" width="130" height="60" rx="3"/><text class="vz-label" x="480" y="106.5" text-anchor="middle">Human review</text><text class="vz-sub" x="480" y="124.5" text-anchor="middle">reads the plan</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="390,110 412,110" marker-end="url(#m141)"/></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-kernel" x="570" y="80" width="135" height="60" rx="3"/><text class="vz-label" x="637.5" y="106.5" text-anchor="middle">Merge, apply</text><text class="vz-sub" x="637.5" y="124.5" text-anchor="middle">same tfplan</text></g>
+<g data-step="5" class="keep"><polyline class="vz-arrow" points="545,110 567,110" marker-end="url(#m141)"/></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="480" y="185" text-anchor="middle">Z to destroy? why?</text></g>
+</svg>
+<ol class="mld-captions">
+<li>branch جديد وتعدّل.</li>
+<li>الـ CI: <code>fmt -check</code>، <code>validate</code>، و scan بـ TFLint / Trivy / Checkov.</li>
+<li><code>plan -out=tfplan</code>، والنتيجة تتحط في الـ PR.</li>
+<li>حد تاني يراجع <b>الـ plan</b> مش الكود بس.</li>
+<li>بعد الـ merge: <code>apply tfplan</code>. نفس اللي اتراجع بالظبط.</li>
+</ol>
+</div>
 
-## Challenges with Git repos — and fixes
+مثال GitLab CI:
 
-| Challenge | Fix |
-|---|---|
-| Credentials in code get pushed | Keep secrets out of code (env vars, profiles, Vault, OIDC). Add credential files to `.gitignore`. |
-| State file contains secrets | Store state in a secure remote backend, **never** in Git. |
-| Huge `.terraform/` folder | Ignore it — it's re-created by `terraform init`. |
-| Two people applying at once | Remote backend with state locking / HCP Terraform. |
+```yaml
+stages: [validate, plan, apply]
 
-## `.gitignore` for Terraform
+default:
+  image: hashicorp/terraform:1.12
+  before_script:
+    - terraform init -input=false
 
-Based on GitHub's official template (<https://github.com/github/gitignore/blob/main/Terraform.gitignore>):
+validate:
+  stage: validate
+  script:
+    - terraform fmt -check -recursive
+    - terraform validate
+
+plan:
+  stage: plan
+  script:
+    - terraform plan -input=false -out=tfplan
+  artifacts:
+    paths: [tfplan]     # contains secrets — keep artifacts private & short-lived
+
+apply:
+  stage: apply
+  script:
+    - terraform apply -input=false tfplan
+  when: manual
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+```
+
+!!! warning "خد بالك"
+    الـ `tfplan` artifact ممكن يكون فيه secrets. خليه private وعمره قصير. والمثال ده بيعمل plan تاني على الـ main بعد الـ merge، فراجعه قبل ما تدوس على الـ manual apply.
+
+## 2. إيه يدخل Git وإيه لأ
+
+| | commit؟ | ليه |
+|---|---|---|
+| `*.tf` | أيوه | الكود |
+| `.terraform.lock.hcl` | **أيوه** | نفس الـ provider versions للكل |
+| `dev.tfvars` من غير أسرار | أيوه | مقاسات وأسماء |
+| `.terraform/` | لأ | كبير، و `init` بيرجّعه |
+| `*.tfstate*` | **لأ أبداً** | فيه أسرار |
+| `tfplan` | لأ | ممكن فيه أسرار |
 
 ```gitignore
 # Local .terraform directories
@@ -59,98 +115,96 @@ terraform.rc
 tfplan
 ```
 
-!!! tip "Do commit"
-    **`.terraform.lock.hcl`** — so everyone uses the same provider versions.
-    Commit **non-secret** `.tfvars` (e.g., `dev.tfvars` with sizes and names) if you remove `*.tfvars` from the ignore list or name them explicitly with `!dev.tfvars`.
+الـ template ده بيتجاهل `*.tfvars` كلها. لو عندك واحد من غير أسرار، استثنيه: `!dev.tfvars`.
 
-## CI/CD pipeline pattern
+<div class="mld-quiz" data-answer="1">
+<p class="q">الـ <code>.terraform.lock.hcl</code> في الـ <code>.gitignore</code> عند زميلك. إيه المشكلة؟</p>
+<button>ولا حاجة، <code>init</code> هيعمله تاني</button>
+<button>كل واحد والـ CI ممكن ياخدوا provider version مختلفة</button>
+<button>الـ state هيضيع</button>
+<p class="why">من غيره كل <code>init</code> بياخد أحدث نسخة مسموحة. "شغال عندي" هتبقى جملة يومية.</p>
+</div>
 
-```mermaid
-flowchart LR
-    PR[Merge request] --> F[fmt -check]
-    F --> V[validate]
-    V --> L[tflint / trivy / checkov]
-    L --> P[plan -out=tfplan]
-    P --> R[Review plan in MR]
-    R --> M[Merge to main]
-    M --> A[apply tfplan]
+## 3. شكل الـ project
+
+```text
+infra/
+├── modules/
+│   ├── network/
+│   └── app/
+└── envs/
+    ├── dev/          # root module: backend + provider + calls modules
+    ├── staging/
+    └── prod/
 ```
 
-Example GitLab CI job (simplified):
+كل environment ليها فولدر و backend و credentials. غلطة في dev مستحيل تلمس prod.
 
-```yaml
-stages: [validate, plan, apply]
+## 4. Checklist
 
-default:
-  image: hashicorp/terraform:1.12
-  before_script:
-    - terraform init -input=false
+**الكود**
 
-validate:
-  stage: validate
-  script:
-    - terraform fmt -check -recursive
-    - terraform validate
+- [ ] `fmt` و `validate` أوتوماتيك (VS Code أو pre-commit).
+- [ ] مفيش قيم hard-coded: variables و locals و data sources.
+- [ ] الأسماء snake_case، ومن غير تكرار النوع: `aws_instance.web` مش `aws_instance.web_instance`.
+- [ ] `main.tf`, `variables.tf`, `outputs.tf`, `providers.tf` / `versions.tf`.
+- [ ] `description` و `type` لكل variable، و `description` لكل output.
+- [ ] `for_each` بدل `count` للحاجات اللي ليها أسماء.
+- [ ] functions و dynamic بالمعقول. القراية أهم.
 
-plan:
-  stage: plan
-  script:
-    - terraform plan -input=false -out=tfplan
-  artifacts:
-    paths: [tfplan]     # contains secrets — keep artifacts private & short-lived
+**Modules و versions**
 
-apply:
-  stage: apply
-  script:
-    - terraform apply -input=false tfplan
-  when: manual
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-```
-
-## Best-practices checklist
-
-**Code**
-
-- [ ] Host code in Git; review every change through pull/merge requests.
-- [ ] Run `terraform fmt` and `terraform validate` (VS Code extension or pre-commit hooks).
-- [ ] Avoid hard-coding: use variables, locals and data sources (e.g., look up AMIs).
-- [ ] Follow a **naming convention** (snake_case names; don't repeat the type: `aws_instance.web`, not `aws_instance.web_instance`).
-- [ ] Standard files: `main.tf`, `variables.tf`, `outputs.tf`, `providers.tf`/`versions.tf`.
-- [ ] Add `description` (and `type`) to every variable and output.
-- [ ] Use functions, `for_each`, dynamic blocks — but keep code readable.
-- [ ] Prefer `for_each` over `count` for named items.
-
-**Modules**
-
-- [ ] DRY: reuse code with modules; call them from root modules per environment.
-- [ ] Write a **README** for each module with inputs and outputs (tool: `terraform-docs`).
-- [ ] Pin module versions (`version` / `?ref=`).
-
-**Versions**
-
-- [ ] Constrain Terraform (`required_version`) and providers (`~>`).
-- [ ] Commit `.terraform.lock.hcl`.
+- [ ] كود متكرر = module، ومعاه README (`terraform-docs` بيولّده).
+- [ ] pin للـ modules (`version` / `?ref=`) والـ providers (`~>`) و `required_version`.
+- [ ] commit للـ lock file.
 
 **State**
 
-- [ ] Remote, encrypted, versioned backend with **locking**.
-- [ ] Separate state per environment / component (small blast radius).
-- [ ] Never edit state by hand — use `terraform state`, `moved`, `removed`, `import` blocks.
-- [ ] Back up state (bucket versioning; HCP Terraform keeps history).
+- [ ] remote و encrypted و versioned و بـ lock.
+- [ ] state صغير لكل component و environment.
+- [ ] ماتعدّلوش بإيدك: `moved`, `removed`, `import`, `terraform state`.
 
 **Security**
 
-- [ ] No credentials in code; use roles/OIDC/dynamic credentials.
-- [ ] Mark secrets `sensitive`; prefer `ephemeral` + write-only arguments.
-- [ ] Scan code (Trivy, Checkov) and enforce policy (Sentinel/OPA).
-- [ ] Least-privilege IAM for the identity running Terraform.
+- [ ] OIDC أو roles، و least privilege للي بيشغّل Terraform.
+- [ ] `ephemeral` + write-only للأسرار، و `sensitive` لو مش متاح.
+- [ ] scan (Trivy, Checkov) و policy (Sentinel / OPA).
 
-**Operations**
+**التشغيل**
 
-- [ ] Automate plan/apply in a **CI/CD pipeline**; apply the reviewed plan file.
-- [ ] Use `-var-file` per environment (`dev.tfvars`, `prod.tfvars`).
-- [ ] Bring manually-created resources under management with **import**.
-- [ ] Protect critical resources with `prevent_destroy`.
-- [ ] Use `-target` only in emergencies.
-- [ ] Detect drift regularly (`plan -detailed-exitcode` on a schedule, or HCP health assessments).
+- [ ] apply من الـ pipeline بالـ plan المتراجع.
+- [ ] `-var-file` لكل environment.
+- [ ] أي حاجة اتعملت بإيد تتعملها import.
+- [ ] `prevent_destroy` على الـ databases والـ state bucket.
+- [ ] `-target` للطوارئ بس.
+- [ ] drift check كل يوم: `plan -detailed-exitcode`.
+
+## Exercises
+
+??? question "1. راجع: الـ team حاطط الـ state في Git \"علشان الكل يشوفه\". قول 3 مشاكل."
+    1. أسرار plain text في الـ history للأبد.
+    2. مفيش lock: اتنين يعملوا apply مع بعض.
+    3. اللي نسي يعمل pull هيشتغل على state قديم وممكن يعمل نسخ مكررة.
+
+??? question "2. اكتب pre-commit hook بسيط."
+    ```bash
+    #!/usr/bin/env bash
+    # .git/hooks/pre-commit
+    set -e
+    terraform fmt -check -recursive
+    terraform validate
+    ```
+    (لازم `init` يكون اتعمل قبله، و `chmod +x` على الملف.)
+
+## Quick recap
+
+- [x] الكود في Git، والـ state في remote backend.
+- [x] PR → checks → plan → review → apply لنفس الـ plan.
+- [x] lock file: commit. و `.terraform/` و state و plans: ignore.
+- [x] فولدر و state لكل environment.
+
+## Resources
+
+- [Recommended practices](https://developer.hashicorp.com/terraform/cloud-docs/recommended-practices) · [Style guide](https://developer.hashicorp.com/terraform/language/style) · [GitHub's Terraform.gitignore](https://github.com/github/gitignore/blob/main/Terraform.gitignore)
+
+Previous: [13 · HCP Terraform](13-hcp-terraform.md) · Next: [15 · Labs](15-labs.md)

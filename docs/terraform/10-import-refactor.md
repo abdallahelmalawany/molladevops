@@ -2,20 +2,56 @@
 tags:
   - Terraform
   - Terraform Associate
-  - IaC
+  - State
 ---
 
 # Import & Refactoring
 
 <span class="exam-tag">Obj 7a</span><span class="exam-tag">Obj 6d</span>
 
-## Importing existing infrastructure
+!!! abstract "الدرس ده في 30 ثانية"
+    - حاجة معمولة بإيد وعايز تديرها بالكود؟ **`import` block** (1.5+).
+    - `plan -generate-config-out=file.tf` بيكتب لك الكود.
+    - غيّرت اسم resource؟ **`moved`** علشان مايتمسحش ويتعمل تاني.
+    - عايز Terraform ينسى حاجة من غير ما يمسحها؟ **`removed`**.
+    - عايز تعيد بناء حاجة؟ **`apply -replace=ADDR`** (مش `taint`).
 
-Bring resources created **outside Terraform** (console, scripts, other tools) under Terraform management. After import they are in the state file and managed like any other resource.
+## 1. تختار إيه؟
 
-### Option 1 — `import` block (recommended, Terraform 1.5+)
+| المهمة | الطريقة الحديثة | القديمة |
+|---|---|---|
+| حاجة موجودة تدخل تحت الإدارة | `import` block | `terraform import` |
+| تعيد البناء | `apply -replace=ADDR` | `terraform taint` |
+| تغيّر الاسم أو المكان | `moved` | `terraform state mv` |
+| تنسى من غير مسح | `removed` + `destroy = false` | `terraform state rm` |
+| تقبل تغيير من بره | `apply -refresh-only` | `terraform refresh` |
 
-Declarative, reviewed in `plan`, can import **many resources at once**, works in CI and HCP Terraform.
+الفرق الأساسي: الطرق الحديثة **مكتوبة في الكود** و**بتبان في الـ plan**، فالـ team يراجعها في الـ PR. القديمة بتغيّر الـ state على طول من ورا الكل.
+
+## 2. Import
+
+<div class="mld-stepper" data-interval="3600">
+<svg viewBox="0 0 720 242" role="img" aria-label="Importing an existing server">
+<marker id="m101" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-kernel" x="510" y="80" width="180" height="70" rx="3"/><text class="vz-label" x="600" y="111.5" text-anchor="middle">AWS</text><text class="vz-sub" x="600" y="129.5" text-anchor="middle">i-0abcd  (made by hand)</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="30" y="80" width="180" height="70" rx="3"/><text class="vz-label" x="120" y="103" text-anchor="middle">import block</text><text class="vz-sub" x="120" y="121" text-anchor="middle">to = aws_instance.legacy</text><text class="vz-sub" x="120" y="139" text-anchor="middle">id = i-0abcd</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-hw" x="270" y="20" width="180" height="60" rx="3"/><text class="vz-label" x="360" y="38" text-anchor="middle">generated.tf</text><text class="vz-sub" x="360" y="56" text-anchor="middle">resource block, written</text><text class="vz-sub" x="360" y="74" text-anchor="middle">for you</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow-accent vz-dash" points="507,95 453,60" marker-end="url(#m101)"/></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="210,100 267,60" marker-end="url(#m101)"/></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-app" x="270" y="140" width="180" height="60" rx="3"/><text class="vz-label" x="360" y="166.5" text-anchor="middle">state</text><text class="vz-sub" x="360" y="184.5" text-anchor="middle">legacy = i-0abcd</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="210,130 267,165" marker-end="url(#m101)"/></g>
+<g data-only="5"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="225" text-anchor="middle">goal: plan says "1 to import, 0 to change"</text></g>
+</svg>
+<ol class="mld-captions">
+<li>حد عمل سيرفر من الـ console من سنة. Terraform مايعرفوش.</li>
+<li>تكتب <code>import</code> block: ده الـ ID الحقيقي، وده الاسم اللي عايزه في الكود.</li>
+<li><code>plan -generate-config-out</code> بيقرا السيرفر ويكتب لك الـ resource block. <b>راجعه ونضّفه</b>.</li>
+<li><code>apply</code> بيسجّله في الـ state. السيرفر نفسه <b>مااتلمسش</b>.</li>
+<li>نجحت لما الـ plan يقول import وصفر تغييرات. لو فيه change، كودك مش مطابق للواقع.</li>
+</ol>
+</div>
+
+### الطريقة الحديثة: `import` block
 
 ```hcl
 # imports.tf
@@ -36,29 +72,36 @@ terraform plan      # shows: aws_instance.legacy will be imported
 terraform apply     # import happens during apply
 ```
 
-- `id` format depends on the resource type (see the "Import" section at the bottom of each resource's Registry docs).
-- After a successful import you **may delete** the `import` block (or keep it as a record — it's a no-op once imported).
-- Since **1.6**, `id` can be an expression (variables etc.). Since **1.7**, `import` supports **`for_each`**:
+- شكل الـ `id` بيختلف من resource للتاني. هتلاقيه في آخر صفحة الـ resource على الـ Registry تحت **Import**.
+- بعد ما يتم، امسح الـ `import` block أو سيبه — مش هيعمل حاجة تاني.
+- من 1.6 الـ `id` ينفع expression، ومن 1.7 فيه `for_each`:
 
 ```hcl
 import {
-  for_each = var.bucket_names          # set of strings
+  for_each = var.bucket_names # set of strings
   to       = aws_s3_bucket.this[each.key]
   id       = each.key
 }
 ```
 
-#### Generate the configuration automatically
-
-Write only the `import` block (no resource block), then:
+والكود يتكتب لوحده (الملف لازم **مايكونش موجود**):
 
 ```bash
 terraform plan -generate-config-out=generated.tf
 ```
 
-Terraform writes HCL for the imported resources into `generated.tf` (file must not exist yet). **Review and clean it up** — it may include computed or conflicting arguments — then `terraform apply`.
+<div class="mld-term" data-title="import بيبان في الـ plan" data-prompt="$">
+<pre class="cmd">terraform plan -generate-config-out=gen.tf</pre>
+<pre class="out">terraform_data.imported: Preparing import... [id=abc-123]
+  # terraform_data.imported will be imported
+  # (config will be generated)
+    resource "terraform_data" "imported" {
+        id = "abc-123"
+    }
+Plan: 1 to import, 0 to add, 0 to change, 0 to destroy.</pre>
+</div>
 
-### Option 2 — `terraform import` command (legacy)
+### القديمة: `terraform import`
 
 ```bash
 terraform import aws_instance.legacy i-0abcd1234ef567890
@@ -66,21 +109,25 @@ terraform import 'aws_iam_user.users["alice"]' alice
 terraform import module.vpc.aws_vpc.this vpc-0a1b2c3d
 ```
 
-- You **must write the resource block first** — the command only updates **state**, it doesn't generate code.
-- One resource per command, writes to state immediately with no plan review.
-- Still supported, but `import` blocks are preferred.
-
 | | `import` block | `terraform import` |
 |---|---|---|
-| Since | 1.5 | early versions |
-| Reviewed in plan | Yes | No (immediate state change) |
-| Multiple resources | Yes (`for_each`, many blocks) | One per command |
-| Generate config | Yes (`-generate-config-out`) | No |
-| Works in HCP Terraform VCS workflow | Yes | No (CLI only) |
+| من | 1.5 | زمان |
+| بيبان في الـ plan | أيوه | لأ، بيغيّر الـ state فوراً |
+| أكتر من واحد | أيوه | واحد في كل أمر |
+| بيكتب الكود | أيوه، بـ `-generate-config-out` | **لأ، لازم تكتب الـ block الأول** |
+| مع VCS workflow في HCP | أيوه | لأ |
 
-## Forcing replacement — `-replace` (replaces `taint`)
+<div class="mld-quiz" data-answer="1">
+<p class="q">شغّلت <code>terraform import aws_instance.web i-0abc</code> ومفيش <code>resource "aws_instance" "web"</code> في الكود. النتيجة؟</p>
+<button>هيكتب الكود لوحده</button>
+<button>error، لازم الـ resource block يتكتب الأول</button>
+<button>هيعمل سيرفر جديد</button>
+<p class="why">الأمر القديم بيحدّث الـ **state** بس وبيحتاج block موجود. اللي بيكتب HCL هو <code>plan -generate-config-out</code> مع <code>import</code> block.</p>
+</div>
 
-When an object is degraded/damaged (or someone changed it by hand and you want a clean rebuild):
+## 3. `-replace` بدل `taint`
+
+حد دخل على السيرفر ولخبطه بإيده، وعايزه نضيف من جديد:
 
 ```bash
 terraform plan  -replace="aws_instance.web[0]"
@@ -88,16 +135,30 @@ terraform apply -replace="aws_instance.web[0]"
 ```
 
 !!! warning "Deprecated: `terraform taint` / `untaint`"
-    `terraform taint ADDR` marked a resource in state as tainted so the **next** apply would recreate it. It's deprecated since **v0.15.2** because it changes state without a plan and could affect teammates' runs.
-    Use **`terraform apply -replace=ADDR`** — you see the replacement in the plan before it happens.
+    من **0.15.2**. كان بيعلّم الـ resource في الـ state على طول، فأول زميل يعمل apply يتفاجئ إن السيرفر بيتمسح. الـ `-replace` بتوريك ده في الـ plan الأول.
 
-    A resource still becomes **tainted automatically** if creation fails partway (e.g., a creation-time provisioner fails). `terraform untaint ADDR` removes that mark.
+    الـ resource لسه ممكن يبقى **tainted لوحده** لو الإنشاء وقع في النص (زي provisioner فشل). `terraform untaint ADDR` بيشيل العلامة.
 
-## Refactoring without destroying
+## 4. `moved`: غيّرت الاسم بس (1.1+)
 
-### `moved` blocks (1.1+)
+غيّرت `aws_instance.web` لـ `aws_instance.app` في الكود. بالنسبة لك rename. بالنسبة لـ Terraform: **web اختفى و app جديد ظهر**.
 
-Rename a resource or move it into a module **without destroy/recreate**. Declarative, reviewed in plan — preferred over `terraform state mv`.
+<div class="mld-term" data-title="من غير moved، وبعدين معاه" data-prompt="$">
+<pre class="cmd">terraform plan</pre>
+<pre class="note">غيّرنا الاسم من web لـ app في الكود</pre>
+<pre class="out">  # terraform_data.app will be created
+  # terraform_data.web will be destroyed
+  # (because terraform_data.web is not in configuration)
+Plan: 1 to add, 0 to change, 1 to destroy.</pre>
+<pre class="cmd">cat moved.tf</pre>
+<pre class="out">moved {
+  from = terraform_data.web
+  to   = terraform_data.app
+}</pre>
+<pre class="cmd">terraform plan</pre>
+<pre class="out">  # terraform_data.web has moved to terraform_data.app
+Plan: 0 to add, 0 to change, 0 to destroy.</pre>
+</div>
 
 ```hcl
 # Renamed aws_instance.web → aws_instance.app
@@ -119,11 +180,9 @@ moved {
 }
 ```
 
-Keep `moved` blocks for a while (especially in shared modules) so every caller gets migrated.
+سيب الـ `moved` blocks فترة، خصوصاً في module بيستخدمه غيرك، علشان الكل يعدّي عليها.
 
-### `removed` blocks (1.7+) {#removed-blocks}
-
-Stop managing a resource **without destroying** it — the declarative version of `terraform state rm`.
+## 5. `removed`: انساه بس ماتمسحوش (1.7+) {#removed}
 
 ```hcl
 # Delete the resource "aws_instance.legacy" block from code and add:
@@ -131,26 +190,56 @@ removed {
   from = aws_instance.legacy
 
   lifecycle {
-    destroy = false     # forget it, keep the real instance
+    destroy = false # forget it, keep the real instance
   }
 }
 ```
 
-With `destroy = true` (or deleting the block without `removed`), Terraform destroys the object.
+امسح الـ `resource` block وحط ده مكانه. لو `destroy = true`، أو مسحت الـ block من غير `removed`، **هيتمسح فعلاً**.
 
-## Summary table
+<div class="mld-quiz" data-answer="1">
+<p class="q">فريق تاني هياخد إدارة الـ database. عايز تشيلها من الـ project من غير ما تتمسح. تعمل إيه؟</p>
+<button>تمسح الـ resource block وتعمل apply</button>
+<button>تمسح الـ block وتحط <code>removed</code> بـ <code>destroy = false</code></button>
+<button><code>prevent_destroy = true</code></button>
+<p class="why">مسح الـ block لوحده = destroy للـ database! و <code>prevent_destroy</code> بتمنع بـ error بس مابتخرجهاش من الـ state.</p>
+</div>
 
-| Task | Modern way | Legacy way |
-|---|---|---|
-| Bring existing resource under management | `import` block | `terraform import` |
-| Rebuild a resource | `apply -replace=ADDR` | `terraform taint` |
-| Rename / move address | `moved` block | `terraform state mv` |
-| Stop managing (keep the real object) | `removed` block + `destroy = false` | `terraform state rm` |
-| Accept out-of-band changes into state | `apply -refresh-only` | `terraform refresh` |
+## Exercises
+
+??? question "1. نقلت `aws_s3_bucket.logs` جوه module اسمه logging واسمه هناك `this`. اكتب الـ block."
+    ```hcl
+    moved {
+      from = aws_s3_bucket.logs
+      to   = module.logging.aws_s3_bucket.this
+    }
+    ```
+
+??? question "2. حوّلت من count لـ for_each على users = [\"alice\",\"bob\"]. إزاي محدش يتمسح؟"
+    ```hcl
+    moved {
+      from = aws_iam_user.users[0]
+      to   = aws_iam_user.users["alice"]
+    }
+    moved {
+      from = aws_iam_user.users[1]
+      to   = aws_iam_user.users["bob"]
+    }
+    ```
+    واتأكد إن الـ plan بيقول `0 to destroy`.
+
+??? question "3. عملت import والـ plan بيقول `1 to import, 1 to change`. تعمل apply؟"
+    اقرا الـ change الأول. الكود مختلف عن الواقع، والـ apply هيغيّر السيرفر الحقيقي. عدّل الكود لحد ما يبقى `0 to change`، إلا لو قاصد.
 
 ## Quick recap
 
-- [x] `import { to = ..., id = ... }` + `plan -generate-config-out=file.tf`.
-- [x] `terraform import` needs the resource block written first; state-only.
-- [x] `taint` → deprecated; use `-replace`.
-- [x] `moved` = rename without recreate; `removed` = forget without destroy.
+- [x] `import { to, id }` + `plan -generate-config-out=file.tf`.
+- [x] `terraform import` القديم: state بس، والـ block يتكتب الأول.
+- [x] `-replace` بدل `taint`.
+- [x] `moved` = rename من غير مسح. `removed` = نسيان من غير مسح.
+
+## Resources
+
+- [Import](https://developer.hashicorp.com/terraform/language/import) · [Refactoring with `moved`](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)
+
+Previous: [09 · State](09-state-backends.md) · Next: [11 · Modules](11-modules.md)

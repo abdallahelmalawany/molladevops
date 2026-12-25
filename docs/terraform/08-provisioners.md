@@ -2,30 +2,55 @@
 tags:
   - Terraform
   - Terraform Associate
-  - IaC
+  - Provisioners
 ---
 
 # Provisioners & `terraform_data`
 
-!!! warning "Provisioners are a last resort"
-    HashiCorp recommends avoiding provisioners when possible: they are not modelled in the plan, depend on network/SSH access, and can't be fully tracked in state. Prefer:
+!!! abstract "الدرس ده في 30 ثانية"
+    - provisioner = "بعد ما تعمل الـ resource، شغّل الأمر ده".
+    - 3 أنواع: `local-exec` (على جهازك)، `remote-exec` (جوه السيرفر)، `file` (ينسخ).
+    - بيشتغل **مرة واحدة وقت الإنشاء**. لو وقع → الـ resource يبقى **tainted**.
+    - **آخر حل.** الأحسن `user_data` أو image جاهزة بـ Packer أو Ansible.
+    - `terraform_data` هي البديل المدمج لـ `null_resource`.
 
-    - **`user_data` / cloud-init** (EC2), custom images built with **Packer**
-    - Provider-native resources (e.g., `aws_s3_object` instead of `aws s3 cp`)
-    - Configuration management (Ansible) triggered from your pipeline
+## 1. ليه آخر حل؟
 
-## What provisioners do
+الـ `plan` مايقدرش يقولك الـ script هيعمل إيه، ومحتاج شبكة و SSH، ولو الـ script اتغير Terraform **مش هيشغّله تاني**. يعني بتخسر أحسن ميزة في Terraform.
 
-Run actions on the **local machine** or a **remote machine** to prepare an object for service (e.g., install NGINX after an EC2 instance is created). They are declared **inside a resource block**.
+| عايز | بدل الـ provisioner |
+|---|---|
+| تسطّب حاجة على EC2 | `user_data` / cloud-init |
+| نفس البرامج على سيرفرات كتير | image جاهزة بـ **Packer** |
+| ترفع ملف على S3 | `aws_s3_object` بدل `aws s3 cp` |
+| إعدادات معقدة | Ansible من الـ pipeline |
 
-Built-in provisioners: **`local-exec`**, **`remote-exec`**, **`file`**.
+## 2. مين بيشتغل فين؟
 
-!!! warning "Removed"
-    Vendor provisioners `chef`, `puppet`, `salt-masterless`, `habitat` were **removed in Terraform 0.15**.
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 250" role="img" aria-label="local-exec, remote-exec and file">
+<marker id="m081" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="30" y="80" width="190" height="90" rx="3"/><text class="vz-label" x="125" y="121.5" text-anchor="middle">Your machine</text><text class="vz-sub" x="125" y="139.5" text-anchor="middle">runs terraform</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="500" y="80" width="190" height="90" rx="3"/><text class="vz-label" x="595" y="121.5" text-anchor="middle">EC2 instance</text><text class="vz-sub" x="595" y="139.5" text-anchor="middle">just created</text></g>
+<g data-only="2"><polyline class="vz-arrow-accent vz-dash" points="90,80 90,35 180,35 180,78" marker-end="url(#m081)"/></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="240" y="40" text-anchor="start">local-exec: runs right here</text></g>
+<g data-only="3"><polyline class="vz-arrow-accent vz-dash" points="220,110 497,110" marker-end="url(#m081)"/></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="98" text-anchor="middle">remote-exec over SSH / WinRM</text></g>
+<g data-only="4"><polyline class="vz-arrow-accent vz-dash" points="220,145 497,145" marker-end="url(#m081)"/></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="168" text-anchor="middle">file: copies app.conf</text></g>
+<g data-only="5"><path d="M676 66L704 94M704 66L676 94" style="stroke:var(--vz-kernel-s);stroke-width:4;fill:none"/></g>
+<g data-only="5"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="225" text-anchor="middle">script failed: resource is TAINTED, next apply rebuilds it</text></g>
+</svg>
+<ol class="mld-captions">
+<li>إنت بتشغّل Terraform من جهازك (أو من الـ CI)، والسيرفر لسه مولود.</li>
+<li><b>local-exec</b> بيشتغل على الجهاز اللي عليه Terraform. مابيلمسش السيرفر.</li>
+<li><b>remote-exec</b> بيدخل السيرفر بـ SSH أو WinRM. محتاج <code>connection</code> block.</li>
+<li><b>file</b> بينسخ ملفات بنفس الـ connection.</li>
+<li>الأمر رجّع exit code غير صفر؟ السيرفر بيتعلّم <b>tainted</b>، والـ apply الجاي هيمسحه ويعمله من جديد.</li>
+</ol>
+</div>
 
-## `local-exec`
-
-Runs a command on the machine **running Terraform**.
+### `local-exec`
 
 ```hcl
 resource "aws_instance" "web" {
@@ -39,16 +64,13 @@ resource "aws_instance" "web" {
 }
 ```
 
-!!! tip
-    Inside a provisioner, refer to the parent resource with **`self`** (e.g., `self.private_ip`), not `aws_instance.web.private_ip` — direct references to the parent can cause cycle errors.
+جوه الـ provisioner نادي الـ resource بـ **`self`**. لو كتبت `aws_instance.web.private_ip` جوه نفسه ممكن يعمل cycle error.
 
-## `remote-exec` and `connection`
-
-Runs commands **on the created resource** over **SSH** (Linux) or **WinRM** (Windows). Needs a `connection` block.
+### `remote-exec` + `connection`
 
 ```hcl
 resource "aws_instance" "web" {
-  ami                    = data.aws_ami.al2023.id   # Amazon Linux 2023
+  ami                    = data.aws_ami.al2023.id # Amazon Linux 2023
   instance_type          = "t3.micro"
   key_name               = "ec2_key"
   vpc_security_group_ids = [aws_security_group.ssh_http.id]
@@ -70,12 +92,10 @@ resource "aws_instance" "web" {
 }
 ```
 
-!!! warning "Updated from the course"
-    The course used `amazon-linux-extras install nginx1`, which only exists on **Amazon Linux 2** (end of support **30 June 2026**). On **Amazon Linux 2023** use `dnf`.
+!!! warning "Amazon Linux 2 ولا 2023؟"
+    `amazon-linux-extras` كان في Amazon Linux 2 بس، وده الدعم بتاعه خلص 30 يونيو 2026. على **AL2023** استخدم `dnf`.
 
-## `file`
-
-Copies files/directories from the local machine to the remote resource (uses the same `connection`).
+### `file`
 
 ```hcl
 provisioner "file" {
@@ -84,18 +104,14 @@ provisioner "file" {
 }
 ```
 
-## When provisioners run
+## 3. إمتى بيشتغلوا؟
 
-### Creation-time (default)
-
-- Run **only when the resource is created** — not on updates.
-- If a creation-time provisioner **fails**, the resource is marked **tainted** → it will be **destroyed and recreated** on the next apply.
-
-### Destroy-time — `when = destroy`
-
-- Run **before** the resource is destroyed.
-- If it fails, Terraform errors and re-runs it on the next apply → make destroy provisioners **idempotent**.
-- Can only reference `self`, `count.index` and `each.key`.
+| | Creation-time (الافتراضي) | Destroy-time |
+|---|---|---|
+| تكتبه | عادي | `when = destroy` |
+| بيشتغل | **مرة واحدة** بعد الإنشاء، مش مع الـ update | **قبل** المسح |
+| لو وقع | الـ resource يبقى **tainted** | error، وبيتعاد الـ apply الجاي — فخليه idempotent |
+| يقدر يشاور على | أي حاجة | `self`, `count.index`, `each.key` بس |
 
 ```hcl
 provisioner "local-exec" {
@@ -104,12 +120,7 @@ provisioner "local-exec" {
 }
 ```
 
-### Failure behaviour — `on_failure`
-
-| Value | Behaviour |
-|---|---|
-| `fail` (default) | Error, stop, **taint** the resource (creation-time). |
-| `continue` | Ignore the error and continue. |
+عايز تتجاهل الفشل؟ `on_failure = continue` (الافتراضي `fail`):
 
 ```hcl
 provisioner "local-exec" {
@@ -118,19 +129,41 @@ provisioner "local-exec" {
 }
 ```
 
-## `terraform_data` (replaces `null_resource`)
+شوف الـ taint بيحصل:
 
-A built-in resource (Terraform **1.4+**, no provider needed) that follows the normal resource lifecycle but **creates nothing** in the cloud. Uses:
+<div class="mld-term" data-title="provisioner وقع" data-prompt="$">
+<pre class="cmd">terraform apply -auto-approve</pre>
+<pre class="out">terraform_data.prov: Creating...
+terraform_data.prov (local-exec): Executing: ["/bin/sh" "-c" "echo created &gt;&gt; log.txt; exit 1"]
+Error: local-exec provisioner error
+Error running command 'echo created &gt;&gt; log.txt; exit 1': exit status 1.</pre>
+<pre class="cmd">terraform plan</pre>
+<pre class="out">  # terraform_data.prov is tainted, so it must be replaced
+-/+ resource "terraform_data" "prov" {
+Plan: 1 to add, 0 to change, 1 to destroy.</pre>
+</div>
 
-- Run provisioners not tied to a real resource (scripts, Ansible playbooks).
-- `triggers_replace`: re-run when a value changes.
-- Store an arbitrary value (`input` → `output`) to use with `replace_triggered_by`.
+<div class="mld-quiz" data-answer="1">
+<p class="q">غيّرت الأوامر جوه <code>remote-exec</code> وعملت <code>apply</code>. إيه اللي هيحصل؟</p>
+<button>الأوامر الجديدة هتشتغل على السيرفر</button>
+<button>ولا حاجة، <code>No changes</code></button>
+<button>السيرفر هيتعمل replace</button>
+<p class="why">creation-time provisioner بيشتغل وقت الإنشاء بس، ومش متسجل في الـ state. علشان يشتغل تاني: <code>-replace</code> أو <code>terraform_data</code> بـ <code>triggers_replace</code>.</p>
+</div>
+
+## 4. `terraform_data` {#terraform_data}
+
+مدمجة من **1.4**، من غير provider. ليها 3 استخدامات:
+
+1. تشيل provisioner مش تبع resource معين.
+2. **`triggers_replace`**: لما القيمة دي تتغير، اعمل replace (وشغّل الـ provisioner تاني).
+3. `input` → `output`: تخزن قيمة وتستخدمها مع `replace_triggered_by`.
 
 ```hcl
 resource "terraform_data" "ansible" {
   triggers_replace = [
     aws_instance.web.id,
-    filesha256("playbook.yml"),     # re-run when the playbook changes
+    filesha256("playbook.yml"), # re-run when the playbook changes
   ]
 
   provisioner "local-exec" {
@@ -139,8 +172,10 @@ resource "terraform_data" "ansible" {
 }
 ```
 
+كده الـ playbook بيتشغّل لما **السيرفر** يتغير أو **الملف نفسه** يتغير (`filesha256`).
+
 !!! warning "Legacy: `null_resource`"
-    Older code uses `null_resource` from the `hashicorp/null` provider with a `triggers` map. It still works, but `terraform_data` is the built-in replacement — no extra provider download.
+    هتشوفها في أكواد قديمة، من provider اسمه `hashicorp/null` ومعاها `triggers`. لسه شغالة، بس `terraform_data` مش محتاجة تنزيل provider.
 
     ```hcl
     resource "null_resource" "example" {
@@ -149,10 +184,31 @@ resource "terraform_data" "ansible" {
     }
     ```
 
+## Exercises
+
+??? question "1. خلي command يشتغل كل مرة قيمة var.app_version تتغير."
+    ```hcl
+    resource "terraform_data" "deploy" {
+      triggers_replace = var.app_version
+      provisioner "local-exec" {
+        command = "./deploy.sh ${var.app_version}"
+      }
+    }
+    ```
+
+??? question "2. الـ remote-exec بيقع بـ timeout على سيرفر لسه مولود. 3 أسباب؟"
+    الـ security group قافل 22، أو مفيش public IP (والـ `host` غلط)، أو الـ `user` / الـ key غلط (`ec2-user` على Amazon Linux، `ubuntu` على Ubuntu).
+
 ## Quick recap
 
-- [x] `local-exec` (local machine), `remote-exec` (target via SSH/WinRM + `connection`), `file`.
-- [x] Default = creation-time; failure ⇒ resource **tainted**.
-- [x] `when = destroy` runs before destroy; `on_failure = continue | fail`.
-- [x] Use `self` inside provisioners.
-- [x] `terraform_data` replaces `null_resource`. Provisioners = last resort.
+- [x] `local-exec` عندك · `remote-exec` هناك + `connection` · `file` ينسخ.
+- [x] بيشتغل وقت الإنشاء بس. فشل = **tainted**.
+- [x] `when = destroy` · `on_failure = continue`.
+- [x] `self` جوه الـ provisioner.
+- [x] `terraform_data` + `triggers_replace` بدل `null_resource`.
+
+## Resources
+
+- [Provisioners](https://developer.hashicorp.com/terraform/language/provisioners) · [`terraform_data`](https://developer.hashicorp.com/terraform/language/resources/terraform-data)
+
+Previous: [07 · Validation](07-validation-conditions.md) · Next: [09 · State & backends](09-state-backends.md)

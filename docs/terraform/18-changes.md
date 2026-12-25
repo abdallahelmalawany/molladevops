@@ -2,84 +2,69 @@
 tags:
   - Terraform
   - Terraform Associate
-  - IaC
-  - What's new
+  - Changelog
 ---
 
 # What Changed vs. the Course
 
-The original course slides (written for Terraform ~1.5 and the **003** exam) were reorganised, rewritten and updated. This page lists every correction, removal and addition so you know what differs from the PDF.
+الـ PDF الأصلي كان على Terraform 1.5 تقريباً وامتحان **003**. دي كل حاجة اتشالت أو اتصلحت أو اتزوّدت، علشان لو رجعت للـ PDF ماتتلخبطش.
 
-## Removed or replaced (deprecated / outdated)
+## 1. قديم واتبدّل
 
-| In the course | Status today | Now in these notes |
+| في الكورس | الحالة دلوقتي | البديل |
 |---|---|---|
-| "Terraform Cloud" | Renamed **HCP Terraform** (2024) | [HCP Terraform](13-hcp-terraform.md) |
-| `terraform taint` | Deprecated since 0.15.2 | `terraform apply -replace=ADDR` |
-| `terraform refresh` | Deprecated | `terraform apply -refresh-only` |
-| `null_resource` (null provider) | Superseded (1.4) | `terraform_data` |
-| S3 backend `dynamodb_table` locking | Deprecated (1.11) | `use_lockfile = true` |
-| `backend "remote"` for Terraform Cloud | Legacy | `cloud {}` block |
-| `aws_eip { vpc = true }` | Deprecated in AWS provider v5 | `domain = "vpc"` |
-| AWS provider `~> 4.0` in examples | Old major version | `~> 6.0` |
-| `amazon-linux-extras install nginx1` | Amazon Linux 2 only (EOL 30 Jun 2026) | `dnf install` on Amazon Linux 2023 |
-| `#!bin/bash` in capstone user data | Typo | `#!/bin/bash` |
-| ETCD listed as a backend | `etcd`/`etcdv3` backends removed in 1.3 | Current backend list |
-| `required_version = "<0.11"` example | Pre-1.0 | `>= 1.12.0` |
-| `aws_instance.web.*.public_ip` | Legacy splat | `aws_instance.web[*].public_ip` |
-| Exam **003** info (57 Q, PSI) | 003 retired | **004** exam page |
-| webgraphviz.com for graphs | Third-party site, unreliable | Graphviz `dot -Tsvg` locally |
-| Terraform Cloud pricing tiers link | Changed | Current pricing page link |
+| Terraform Cloud | اتغير اسمها (2024) | [HCP Terraform](13-hcp-terraform.md) |
+| `terraform taint` | deprecated من 0.15.2 | `apply -replace=ADDR` |
+| `terraform refresh` | deprecated | `apply -refresh-only` |
+| `null_resource` | فيه بديل مدمج (1.4) | `terraform_data` |
+| S3 `dynamodb_table` | deprecated (1.11) | `use_lockfile = true` |
+| `backend "remote"` | legacy | `cloud {}` |
+| `aws_eip { vpc = true }` | deprecated في AWS v5 | `domain = "vpc"` |
+| AWS provider `~> 4.0` | major قديم | `~> 6.0` |
+| `amazon-linux-extras` | Amazon Linux 2 بس (EOL 30 يونيو 2026) | `dnf` على AL2023 |
+| ETCD كـ backend | اتشال من 1.3 | القايمة الحالية |
+| `required_version = "<0.11"` | قبل 1.0 | `>= 1.12.0` |
+| `web.*.public_ip` | legacy splat | `web[*].public_ip` |
+| امتحان 003 | اتقفل | [004](17-exam.md) |
+| webgraphviz.com | موقع خارجي | `dot -Tsvg` عندك |
 
-## Corrected statements
+## 2. معلومات اتصلحت
 
-| Course said | Correct version |
+| الكورس قال | الصح |
 |---|---|
-| Terraform is "open source" | Source-available under **BSL 1.1** since 1.6; OpenTofu is the open-source fork |
-| Provider tiers: Official, **Verified**, Community, Archived | Official, **Partner**, Community, Archived |
-| "Verified modules are always maintained by HashiCorp" | Partner/verified modules are maintained by the **partner**, reviewed by HashiCorp |
-| Workspaces keep "configurations in separate directories" | CLI workspaces share **one** configuration; only **state** is separated |
-| Terraform loads files "in alphabetical order" | All `.tf` files are merged into one configuration; order doesn't matter |
-| Validation example `substr(var.server_ami, 0, 3) == "ami-"` | Must be `substr(..., 0, 4)` (or `startswith`) |
-| Reserved variable names list (6 names) | Also `version` and `locals` |
-| Variable precedence list without defaults/CLI note | Full list incl. defaults (lowest) and `-var`/`-var-file` (highest) |
-| `Prevent_destroy` | Arguments are case-sensitive: `prevent_destroy` |
-| Capstone: both servers print "server *1*" | Script prints the real hostname and AZ |
+| Terraform "open source" | BSL 1.1 من 1.6. الـ open source هو OpenTofu |
+| Provider tier اسمه Verified | بقى **Partner** |
+| Verified modules بتصينها HashiCorp | بتصينها **الشركة الشريكة**، و HashiCorp بتراجعها |
+| الـ workspaces في فولدرات منفصلة | نفس الكود، والـ **state** بس منفصل |
+| الملفات بتتقري "أبجدي" | كلها بتتدمج، والترتيب مش فارق |
+| `substr(var.server_ami, 0, 3) == "ami-"` | `substr(..., 0, 4)` أو `startswith` |
+| 6 أسماء محجوزة | وكمان `version` و `locals` |
+| Precedence ناقصة | كاملة، من `default` لحد `-var` |
+| `Prevent_destroy` | حروف صغيرة: `prevent_destroy` |
+| `#!bin/bash` في الـ capstone | `#!/bin/bash` |
+| السيرفرين بيطبعوا "server 1" | بيطبعوا الـ hostname والـ AZ الحقيقيين |
 
-## Added (missing from the course)
+## 3. زيادات مش في الكورس
 
-**Language & configuration**
+- **اللغة**: `for`، `optional()`، `object` / `tuple`، `nullable`، كل الـ lifecycle، custom conditions، provider functions (1.8)، cross-variable validation (1.9).
+- **الـ workflow**: `console`، `test`، `providers lock`، `-detailed-exitcode`، `TF_LOG_CORE` / `PROVIDER`.
+- **الـ state**: partial backend config، جدول الـ drift، `moved` (1.1)، `removed` (1.7)، `import` بـ `for_each` (1.7).
+- **الأسرار**: ephemeral (1.10)، write-only (1.11)، Vault، OIDC.
+- **HCP Terraform**: projects، execution modes، variable sets، run tasks، OPA، health assessments، Stacks.
+- **التطبيق**: حلول لكل الـ labs، Lab 0 من غير cloud، CI/CD، quizzes.
 
-- `for` expressions, `optional()` object attributes, `object`/`tuple` types, `nullable`
-- Full **lifecycle** options: `replace_triggered_by`, preconditions/postconditions
-- **Custom conditions**: `precondition`, `postcondition`, `check` blocks <span class="exam-tag">Obj 4g</span>
-- Cross-variable validation (1.9)
-- Provider-defined functions (1.8), more built-in functions (`templatefile`, `try`, `can`, `cidrsubnet`…)
-- String directives and heredocs
-- `self`, `path.module`, `terraform.workspace` references
+## 4. بعد 1.12: إيه اللي نزل؟
 
-**Workflow & state**
+الامتحان على 1.12، والأحدث وقت الكتابة (ديسمبر 2026) هو **1.17**. دي أهم حاجة في كل إصدار:
 
-- More CLI flags: `-detailed-exitcode`, `-lock-timeout`, `-parallelism`, `-reconfigure`, `-migrate-state`, `-backend-config`
-- `terraform console`, `terraform test` (1.6), `terraform providers lock`, `state replace-provider`, `output -raw/-json`
-- `TF_LOG_CORE`, `TF_LOG_PROVIDER`, `TF_LOG=JSON`, `crash.log`
-- **Drift** handling table <span class="exam-tag">Obj 6d</span>
-- Partial backend configuration & state migration
-- **`moved`** (1.1) and **`removed`** (1.7) blocks; `import` with `for_each` (1.7)
+| Version | الجديد |
+|---|---|
+| **1.13** (أغسطس 2025) | أمر `terraform stacks` |
+| **1.14** (نوفمبر 2025) | `terraform query` بيدوّر على resources موجودة، و `action` blocks |
+| **1.15** (أبريل 2026) | variables و locals في `source` و `version` بتوع الـ module، و `deprecated` للـ variables والـ outputs |
+| **1.16** (أغسطس 2026) | `import` جوه الـ modules، و `destroy = false` في الـ `lifecycle` |
+| **1.17** (أكتوبر 2026) | variables في الـ provider requirements، و `-minimal-refresh` |
 
-**Security**
+من الـ [release notes](https://github.com/hashicorp/terraform/releases). الحاجات دي **مش في امتحان 004**.
 
-- **Ephemeral variables/outputs/resources** (1.10) and **write-only arguments** (1.11) <span class="exam-tag">Obj 4h</span>
-- Vault provider examples (data source vs. ephemeral)
-- OIDC / dynamic provider credentials, code scanning tools
-
-**HCP Terraform**
-
-- **Projects** and workspace organisation <span class="exam-tag">Obj 8c</span>
-- VCS / CLI / API workflows, execution modes, agents
-- Variable sets, run triggers, run tasks, OPA, health assessments, no-code modules, Stacks, `tfe_outputs`
-- `terraform login` and the `cloud` block
-
-**Practice**
-
-- Solution sketches for all assignments, a new remote-state lab, CI/CD pipeline example, `.gitignore` template, cheat sheet, practice questions.
+Previous: [17 · Exam](17-exam.md)

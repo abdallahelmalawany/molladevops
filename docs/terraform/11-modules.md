@@ -2,19 +2,23 @@
 tags:
   - Terraform
   - Terraform Associate
-  - IaC
+  - Modules
 ---
 
 # Modules & Registry
 
 <span class="exam-tag">Obj 5a–5d</span>
 
-## What is a module?
+!!! abstract "الدرس ده في 30 ثانية"
+    - **module** = أي فولدر فيه ملفات `.tf`. اللي بتشغّل منه = **root**، واللي بيتنادى = **child**.
+    - الدخول بـ `variable`، والخروج بـ `output`: `module.NAME.OUTPUT`. مفيش أي طريق تاني.
+    - `version` شغالة مع **registry modules بس**. الـ Git بـ `?ref=v1.2.0`.
+    - أي تغيير في `source` = `terraform init` تاني.
+    - الـ lock file **مابيغطيش** الـ modules.
 
-- A **module** = a set of `.tf` / `.tf.json` files in **one directory**. Every Terraform configuration is a module.
-- The directory where you run Terraform is the **root module**.
-- A module called from another module is a **child module**.
-- Modules are the main way to **package and reuse** configuration (DRY), enforce standards, and hide complexity.
+## 1. الفكرة
+
+زي **function** أو قالب كيك: بتكتب الـ VPC مرة واحدة صح، وتناديها لـ dev و staging و prod بمقاسات مختلفة.
 
 ```text
 project1/                 ← root module
@@ -28,11 +32,31 @@ modules/
 └── sg/
 ```
 
-## Calling a module
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 270" role="img" aria-label="One module, three environments">
+<marker id="m111" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="285" y="20" width="160" height="70" rx="3"/><text class="vz-label" x="365" y="43" text-anchor="middle">modules/server</text><text class="vz-sub" x="365" y="61" text-anchor="middle">variables.tf</text><text class="vz-sub" x="365" y="79" text-anchor="middle">main.tf, outputs.tf</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="40" y="170" width="170" height="70" rx="3"/><text class="vz-label" x="125" y="201.5" text-anchor="middle">dev</text><text class="vz-sub" x="125" y="219.5" text-anchor="middle">size = small</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="280" y="170" width="170" height="70" rx="3"/><text class="vz-label" x="365" y="201.5" text-anchor="middle">staging</text><text class="vz-sub" x="365" y="219.5" text-anchor="middle">size = medium</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="520" y="170" width="170" height="70" rx="3"/><text class="vz-label" x="605" y="201.5" text-anchor="middle">prod</text><text class="vz-sub" x="605" y="219.5" text-anchor="middle">size = large</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="125,170 320,93" marker-end="url(#m111)"/></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="365,170 365,93" marker-end="url(#m111)"/></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="605,170 410,93" marker-end="url(#m111)"/></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="262" text-anchor="middle">fix a bug once, all three get it</text></g>
+</svg>
+<ol class="mld-captions">
+<li>كتبت الـ module مرة واحدة: مدخلات، و resources، ومخرجات.</li>
+<li>عندك 3 <b>root modules</b>، كل واحد environment.</li>
+<li>كل واحد بينادي نفس الـ module بقيم مختلفة.</li>
+<li>لقيت مشكلة؟ صلّحها في مكان واحد.</li>
+</ol>
+</div>
+
+## 2. تنادي module
 
 ```hcl
 module "web_server" {
-  source = "../../modules/ec2"     # required
+  source = "../../modules/ec2" # required
 
   # input variables of the child module
   instance_type = "t3.large"
@@ -40,20 +64,34 @@ module "web_server" {
 }
 ```
 
-Arguments of a `module` block:
-
-| Argument | Notes |
+| Argument | ملاحظة |
 |---|---|
-| `source` | **Required.** Where the module lives (see sources below). |
-| `version` | Version constraint — **only for registry modules**. |
-| `<input> = value` | Values for the child's input variables. |
-| `count` / `for_each` | Multiple instances of the module (0.13+). |
-| `providers` | Pass (aliased) providers to the child. |
-| `depends_on` | Explicit dependency on other resources/modules. |
+| `source` | **إجباري** |
+| `version` | للـ **registry** بس |
+| `<input> = value` | قيم الـ variables بتاعة الـ child |
+| `count` / `for_each` | أكتر من نسخة |
+| `providers` | تبعت aliased provider |
+| `depends_on` | اعتماد صريح |
 
-After adding or changing a module `source`, run **`terraform init`** (or `terraform get`) to download it into `.terraform/modules/`.
+نسيت `init`؟ هيقولك:
 
-## Module sources <span class="exam-tag">Obj 5a</span>
+<div class="mld-term" data-title="module جديد محتاج init" data-prompt="$">
+<pre class="cmd">terraform plan</pre>
+<pre class="out">Error: Module not installed
+This module is not yet installed. Run "terraform init" to install all modules
+required by this configuration.</pre>
+<pre class="cmd">terraform init</pre>
+<pre class="out">Initializing modules...
+- web in modules/server</pre>
+<pre class="cmd">terraform apply -auto-approve</pre>
+<pre class="out">module.web.terraform_data.this: Creation complete after 0s</pre>
+</div>
+
+لاحظ العنوان: `module.web.terraform_data.this`.
+
+## 3. الـ source بييجي منين؟
+
+<span class="exam-tag">Obj 5a</span>
 
 | Source | Example |
 |---|---|
@@ -68,8 +106,6 @@ After adding or changing a module `source`, run **`terraform init`** (or `terraf
 | **S3 bucket** | `source = "s3::https://s3-eu-west-1.amazonaws.com/bucket/vpc.zip"` |
 | **GCS bucket** | `source = "gcs::https://www.googleapis.com/storage/v1/modules/foomodule.zip"` |
 
-Git options:
-
 ```hcl
 # Specific branch, tag or commit with ?ref=
 module "vpc" {
@@ -82,27 +118,56 @@ module "consul" {
 }
 ```
 
-By default Git sources use the repository's **default branch (HEAD)**. Pin with `ref` (tag or commit SHA) for reproducibility.
+- `?ref=` = branch أو tag أو commit. و `//` = فولدر جوه الـ repo.
+- من غير `ref` هياخد الـ default branch — يعني كودك ممكن يتغير من غير ما تلمسه. **ثبّته.**
+- الـ local path **لازم** يبدأ بـ `./` أو `../`، وإلا Terraform هيفتكره registry module.
 
-## Variable scope in modules <span class="exam-tag">Obj 5b</span>
+<div class="mld-quiz" data-answer="1">
+<p class="q"><code>source = "modules/vpc"</code> (من غير نقطة). ليه بيقع؟</p>
+<button>لازم path كامل من الـ root</button>
+<button>Terraform بيعتبره registry address مش local path</button>
+<button>محتاج <code>version</code></button>
+<p class="why"><code>./modules/vpc</code> هي اللي بتقوله إنه local.</p>
+</div>
 
-- A child module **can't see** the parent's variables, locals or resources — and vice versa. Everything must be passed explicitly:
-    - **Parent → child**: as module **input arguments** (child's `variable` blocks).
-    - **Child → parent**: through the child's **`output`** blocks, read as `module.<NAME>.<OUTPUT>`.
-- Don't hard-code environment-specific values in a child module; expose them as **variables with sensible defaults**.
-- Values set in the module block **override** the child's defaults.
-- Use **locals** inside the child for values callers must **not** be able to change.
+## 4. الـ scope: صندوق مقفول
+
+<span class="exam-tag">Obj 5b</span>
+
+الـ child **مابيشوفش** أي variable أو local أو resource عند الأب، والعكس.
+
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 230" role="img" aria-label="Variable scope between root and child">
+<marker id="m112" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><rect x="20" y="30" width="280" height="170" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="30" y="48">root module</text></g>
+<g><rect x="420" y="30" width="280" height="170" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="430" y="48">child module</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="45" y="65" width="105" height="50" rx="3"/><text class="vz-label" x="97.5" y="95" text-anchor="middle">var.env</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="545" y="65" width="130" height="50" rx="3"/><text class="vz-label" x="610" y="95" text-anchor="middle">var.env ???</text></g>
+<g data-only="1"><path d="M346 76L374 104M374 76L346 104" style="stroke:var(--vz-kernel-s);stroke-width:4;fill:none"/></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow-accent vz-dash" points="300,90 417,90" marker-end="url(#m112)"/></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="75" text-anchor="middle">input</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow-accent vz-dash" points="420,160 303,160" marker-end="url(#m112)"/></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="148" text-anchor="middle">output</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="545" y="135" width="130" height="46" rx="3"/><text class="vz-label" x="610" y="163" text-anchor="middle">output id</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="45" y="135" width="200" height="46" rx="3"/><text class="vz-label" x="145" y="163" text-anchor="middle">module.web.id</text></g>
+</svg>
+<ol class="mld-captions">
+<li>الأب عنده <code>var.env</code>، والـ child مابيشوفهاش خالص. حتى لو بنفس الاسم!</li>
+<li>لازم تبعتها صراحةً: <code>module "web" { env = var.env }</code>، والـ child يعرّف <code>variable "env"</code>.</li>
+<li>والعكس: الـ child يعمل <code>output</code>، والأب يقراه بـ <code>module.web.id</code>.</li>
+</ol>
+</div>
 
 === "Child: modules/ec2/main.tf"
 
     ```hcl
     variable "instance_type" {
       type    = string
-      default = "t3.micro"            # caller can override
+      default = "t3.micro" # caller can override
     }
 
     locals {
-      ami_owner = "amazon"            # caller can NOT override
+      ami_owner = "amazon" # caller can NOT override
     }
 
     data "aws_ami" "al2023" {
@@ -129,80 +194,79 @@ By default Git sources use the repository's **default branch (HEAD)**. Pin with 
     ```hcl
     module "ec2" {
       source        = "../modules/ec2"
-      instance_type = "t3.large"      # overrides default
+      instance_type = "t3.large" # overrides default
     }
 
     output "web_id" {
-      value = module.ec2.instance_id  # module.<name>.<output>
+      value = module.ec2.instance_id # module.<name>.<output>
     }
     ```
 
-!!! example "Child module outputs as inputs"
+- اللي عايز الناس تغيّره: `variable` بـ default معقول.
+- اللي عايز **تقفله**: `local`.
 
-    ```hcl
-    module "sg" {
-      source = "../modules/sg"
-    }
+ومخرجات module تدخل لغيره:
 
-    resource "aws_instance" "app" {
-      ami                    = data.aws_ami.al2023.id
-      instance_type          = "t3.micro"
-      vpc_security_group_ids = [module.sg.sg_id]   # child must declare output "sg_id"
-    }
-    ```
+```hcl
+module "sg" {
+  source = "../modules/sg"
+}
 
-## Terraform Registry
+resource "aws_instance" "app" {
+  ami                    = data.aws_ami.al2023.id
+  instance_type          = "t3.micro"
+  vpc_security_group_ids = [module.sg.sg_id] # child must declare output "sg_id"
+}
+```
 
-<https://registry.terraform.io> — public **providers** and **modules**.
+<div class="mld-quiz" data-answer="2">
+<p class="q">عايز تقرا private IP لسيرفر جوه module اسمه <code>web</code>. الـ child مش عامل output ليه. تعمل إيه؟</p>
+<button><code>module.web.aws_instance.this.private_ip</code></button>
+<button><code>aws_instance.this.private_ip</code></button>
+<button>تزوّد <code>output "private_ip"</code> في الـ child، وتقراها <code>module.web.private_ip</code></button>
+<p class="why">مفيش أي طريقة للأب يوصل لـ resource جوه الـ child. الـ outputs هي الباب الوحيد.</p>
+</div>
 
-- Registry module address: **`<NAMESPACE>/<NAME>/<PROVIDER>`**, e.g. `hashicorp/consul/aws`, `terraform-aws-modules/vpc/aws`.
-- Modules are backed by public **GitHub repositories**; versions come from Git **tags** (semantic versioning).
-- **Partner** (verified) modules are maintained by third-party vendors and reviewed by HashiCorp.
-- The Registry auto-generates docs: inputs, outputs, dependencies, resources, examples.
+## 5. Terraform Registry
+
+[registry.terraform.io](https://registry.terraform.io) فيه providers و modules جاهزة. العنوان: **`<NAMESPACE>/<NAME>/<PROVIDER>`**.
 
 ```hcl
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
   version = "~> 6.0"
 
-  name            = "main"
-  cidr            = "10.0.0.0/16"
-  azs             = ["us-east-1a", "us-east-1b"]
-  private_subnets = ["10.0.1.0/24", "10.0.2.0/24"]
-  public_subnets  = ["10.0.101.0/24", "10.0.102.0/24"]
+  name               = "main"
+  cidr               = "10.0.0.0/16"
+  azs                = ["us-east-1a", "us-east-1b"]
+  private_subnets    = ["10.0.1.0/24", "10.0.2.0/24"]
+  public_subnets     = ["10.0.101.0/24", "10.0.102.0/24"]
   enable_nat_gateway = true
 }
 ```
 
-!!! note "Correction to the course"
-    Verified/partner modules are **not** maintained by HashiCorp — they're maintained by the partner company. HashiCorp maintains modules under its own namespace.
+- وراها **GitHub repos** عامة، والـ versions هي الـ Git tags.
+- الـ **Partner** modules بتصينها **الشركة الشريكة** (و HashiCorp راجعتها)، مش HashiCorp نفسها.
+- الـ docs بتتولّد لوحدها: inputs, outputs, dependencies, resources.
 
-## Module versions <span class="exam-tag">Obj 5d</span>
+## 6. الـ versions
 
-- `version` works **only** for modules from a **registry** (public or private).
-- For Git sources use `?ref=<tag>`; local paths have no versions.
-- Always **pin** external modules to avoid surprise changes. `version` is optional but strongly recommended.
-- `terraform init -upgrade` fetches the newest version that matches the constraint.
-- Module versions are **not** recorded in `.terraform.lock.hcl`.
+<span class="exam-tag">Obj 5d</span>
 
-```hcl
-module "iam" {
-  source  = "terraform-aws-modules/iam/aws"
-  version = "~> 6.0"
-}
-```
+| نوع الـ source | تثبّت النسخة إزاي |
+|---|---|
+| Registry (public أو private) | `version = "~> 6.0"` |
+| Git | `?ref=v1.4.0` |
+| Local path | مفيش، هو نفس الـ repo |
 
-## Publishing modules to the public registry
+- `version` اختيارية بس **اكتبها دايماً**.
+- `init -upgrade` بيجيب أحدث نسخة مسموحة.
+- الـ versions دي **مش** في `.terraform.lock.hcl`.
 
-Requirements:
+!!! note "بعد 1.12"
+    في 1.12 (نسخة الامتحان) `source` و `version` لازم يكونوا نص ثابت. من **1.15** بقى مسموح variables و locals فيهم.
 
-- Public **GitHub** repository named **`terraform-<PROVIDER>-<NAME>`** (e.g., `terraform-aws-vpc`).
-- Repository **description** (used as the short description).
-- **Standard module structure** (below).
-- At least one **semantic version tag**, e.g. `v1.0.0` or `1.0.0`.
-- Sign in to the registry with GitHub and select the repo. New tags are published automatically (webhook).
-
-### Standard module structure
+## 7. تنشر module
 
 ```text
 terraform-aws-vpc/
@@ -223,12 +287,18 @@ terraform-aws-vpc/
         └── main.tf
 ```
 
-Minimal structure = root module files (`main.tf`, `variables.tf`, `outputs.tf`) + `README.md`.
+علشان ينزل على الـ public Registry:
 
-## Private registry
+- repo عام على **GitHub** اسمه **`terraform-<PROVIDER>-<NAME>`** (زي `terraform-aws-vpc`).
+- عليه description، وماشي على الشكل اللي فوق.
+- tag واحد على الأقل بـ semantic version (`v1.0.0` أو `1.0.0`).
+- تدخل الـ Registry بـ GitHub وتختاره. أي tag جديد بيتنشر لوحده.
 
-- **HCP Terraform** includes a **private registry** to share modules (and providers) inside an organization. **Terraform Enterprise** also supports sharing across organizations.
-- Source format adds a hostname: **`<HOSTNAME>/<ORGANIZATION>/<NAME>/<PROVIDER>`**.
+أقل حاجة: `main.tf` و `variables.tf` و `outputs.tf` و `README.md`.
+
+### Private registry
+
+جوه HCP Terraform و Terraform Enterprise. العنوان بيزيد عليه الـ hostname: **`<HOSTNAME>/<ORG>/<NAME>/<PROVIDER>`**.
 
 ```hcl
 module "s3_webapp" {
@@ -240,14 +310,47 @@ module "s3_webapp" {
 }
 ```
 
-- Authenticate the CLI with `terraform login` (stores an API token in `~/.terraform.d/credentials.tfrc.json`).
-- HCP Terraform also offers **no-code modules**: users provision a module from the UI without writing HCL.
+- الـ CLI يدخل بـ `terraform login` (الـ token في `~/.terraform.d/credentials.tfrc.json`).
+- فيه كمان **no-code modules**: حد يعمل infrastructure من الـ UI من غير ما يكتب HCL.
+
+## Exercises
+
+??? question "1. جرّب من غير cloud: module اسمه server بياخد size ويرجّع name، ونادي عليه لـ dev و prod بـ for_each."
+    ```hcl
+    # modules/server/main.tf
+    variable "size" { type = string }
+    resource "terraform_data" "this" {
+      input = "server-${var.size}"
+    }
+    output "name" {
+      value = terraform_data.this.output
+    }
+    ```
+    ```hcl
+    # main.tf
+    module "server" {
+      source   = "./modules/server"
+      for_each = { dev = "small", prod = "large" }
+      size     = each.value
+    }
+    output "names" {
+      value = { for env, m in module.server : env => m.name }
+    }
+    ```
+
+??? question "2. اكتب source لـ module في فولدر modules/db جوه repo خاص على GitHub (org اسمها acme)، نسخة v2.1.0، بـ SSH."
+    `source = "git::ssh://git@github.com/acme/infra-modules.git//modules/db?ref=v2.1.0"`
 
 ## Quick recap
 
-- [x] Root module = where you run Terraform; child modules are called with `module {}`.
-- [x] Sources: local, registry, private registry, GitHub, Bitbucket, Git, HTTP, S3, GCS.
-- [x] `version` only for registry modules; Git → `?ref=`; local paths → none.
-- [x] Pass data in with arguments, out with outputs: `module.NAME.OUTPUT`.
-- [x] Locals in a child = values callers can't override.
-- [x] Publish: `terraform-<PROVIDER>-<NAME>` repo on GitHub + semver tag + standard structure.
+- [x] root = اللي بتشغّله. child = اللي بتناديه.
+- [x] `./` للـ local، `NS/NAME/PROVIDER` للـ registry، `HOST/ORG/NAME/PROVIDER` للـ private، `git::...//dir?ref=tag`.
+- [x] `version` للـ registry بس.
+- [x] الدخول بـ arguments والخروج بـ outputs.
+- [x] النشر: `terraform-<PROVIDER>-<NAME>` + semver tag.
+
+## Resources
+
+- [Modules](https://developer.hashicorp.com/terraform/language/modules) · [Module sources](https://developer.hashicorp.com/terraform/language/modules/sources) · [Publish modules](https://developer.hashicorp.com/terraform/registry/modules/publish)
+
+Previous: [10 · Import](10-import-refactor.md) · Next: [12 · Secrets](12-secrets-security.md)
