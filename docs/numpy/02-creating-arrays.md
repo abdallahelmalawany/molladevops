@@ -6,7 +6,13 @@ tags:
 
 # Creating Arrays
 
-## From Python sequences
+!!! abstract "الدرس ده في 30 ثانية"
+    - من list: `np.array`. جاهزة: `zeros` · `ones` · `full` · `eye`.
+    - **`arange`**: بتحدد **الخطوة**، والنهاية **مش** داخلة.
+    - **`linspace`**: بتحدد **العدد**، والنهاية **داخلة**.
+    - عشوائي: `rng = np.random.default_rng(42)`.
+
+## 1. من Python
 
 ```python
 import numpy as np
@@ -21,9 +27,9 @@ c.dtype            # -> dtype('float32')
 np.array([1, 2.5]) # -> array([1. , 2.5])   (upcast to float64)
 ```
 
-`np.asarray(x)` converts **without copying** when `x` is already a matching ndarray; `np.array(x)` copies by default (`copy=None` copies only if needed).
+عندك array جاهز؟ `np.asarray(x)` مابينسخش. و `np.array(x)` بينسخ.
 
-## Filled arrays
+## 2. مليانة بحاجة
 
 ```python
 import numpy as np
@@ -44,7 +50,28 @@ np.full_like(x, 9)
 np.empty_like(x)
 ```
 
-## Ranges and grids
+!!! warning "`np.empty` مش أصفار"
+    بتاخد memory زي ما هي بالزبالة اللي فيها. سريعة، بس لازم تملاها كلها بعدها.
+
+الـ shape **tuple**: `np.zeros((2, 3))`. لو كتبت `np.zeros(2, 3)` هيفتكر الـ 3 دي dtype ويطلع error.
+
+## 3. `arange` ولا `linspace`؟
+
+<div class="mld-stepper" data-interval="3200">
+<svg viewBox="0 0 720 240" role="img" aria-label="arange versus linspace">
+<marker id="m021" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><text class="vz-label vz-mono" x="30" y="45" text-anchor="start">np.arange(0, 1, 0.25)</text></g>
+<g><text class="vz-label vz-mono" x="30" y="150" text-anchor="start">np.linspace(0, 1, 5)</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="30" y="60" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="65" y="82" text-anchor="middle">0</text><rect class="vz-box vz-shell" x="103" y="60" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="138" y="82" text-anchor="middle">0.25</text><rect class="vz-box vz-shell" x="176" y="60" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="211" y="82" text-anchor="middle">0.5</text><rect class="vz-box vz-shell" x="249" y="60" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="284" y="82" text-anchor="middle">0.75</text></g>
+<g data-step="1" class="keep"><text class="vz-label" style="fill:var(--vz-accent)" x="420" y="84" text-anchor="start">step = 0.25, stop excluded</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-app" x="30" y="165" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="65" y="187" text-anchor="middle">0</text><rect class="vz-box vz-app" x="103" y="165" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="138" y="187" text-anchor="middle">0.25</text><rect class="vz-box vz-app" x="176" y="165" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="211" y="187" text-anchor="middle">0.5</text><rect class="vz-box vz-app" x="249" y="165" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="284" y="187" text-anchor="middle">0.75</text><rect class="vz-box vz-kernel" x="322" y="165" width="70" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="357" y="187" text-anchor="middle">1</text></g>
+<g data-step="2" class="keep"><text class="vz-label" style="fill:var(--vz-accent)" x="420" y="189" text-anchor="start">5 points, stop included</text></g>
+</svg>
+<ol class="mld-captions">
+<li><b>arange</b>: "امشي 0.25 كل مرة، وقف <b>قبل</b> الـ 1".</li>
+<li><b>linspace</b>: "عايز 5 نقط من 0 <b>لحد</b> 1".</li>
+</ol>
+</div>
 
 ```python
 import numpy as np
@@ -62,10 +89,17 @@ xs                        # -> array([[0, 1, 2], [0, 1, 2]])
 ys                        # -> array([[0, 0, 0], [1, 1, 1]])
 ```
 
-!!! tip "`arange` vs `linspace`"
-    Use `arange` for **integer steps**; use `linspace` when you know the **number of points** — floating-point steps in `arange` can give an unexpected length because of rounding.
+مع كسور استخدم `linspace`. الـ `arange` بالكسور ممكن يديك عنصر زيادة أو ناقص بسبب الـ rounding.
 
-## Random arrays (preview)
+<div class="mld-quiz" data-answer="1">
+<p class="q"><code>np.arange(0, 10, 2)</code> فيها كام عنصر؟</p>
+<button>6</button>
+<button>5</button>
+<button>10</button>
+<p class="why">0, 2, 4, 6, 8. الـ 10 مش داخلة.</p>
+</div>
+
+## 4. عشوائي
 
 ```python
 import numpy as np
@@ -76,9 +110,9 @@ rng.integers(0, 10, size=5)            # ints in [0, 10)
 rng.normal(loc=0, scale=1, size=(3,))  # Gaussian
 ```
 
-Details in [Random Numbers](09-random.md).
+التفاصيل في [الدرس 09](09-random.md).
 
-## From functions and other sources
+## 5. طرق تانية
 
 ```python
 import numpy as np
@@ -96,9 +130,7 @@ np.repeat([1, 2], 3)        # -> array([1, 1, 1, 2, 2, 2])
 np.tile([1, 2], 3)          # -> array([1, 2, 1, 2, 1, 2])
 ```
 
-Loading from files (`np.loadtxt`, `np.genfromtxt`, `np.load`) is covered in [File I/O](10-io-interop.md).
-
-## Summary table
+`repeat` بيكرر **كل عنصر**، و `tile` بيكرر **الكل**. ومن ملفات: [الدرس 10](10-io-interop.md).
 
 | Function | Creates |
 |---|---|
@@ -112,9 +144,31 @@ Loading from files (`np.loadtxt`, `np.genfromtxt`, `np.load`) is covered in [Fil
 | `np.fromfunction`, `np.fromiter` | From a function / iterator |
 | `rng.random`, `rng.integers`, `rng.normal` | Random values |
 
+## Exercises
+
+??? question "1. اعمل 5×5 كلها 7 من نوع float32."
+    ```python
+    import numpy as np
+    a = np.full((5, 5), 7, dtype=np.float32)
+    a.dtype          # -> dtype('float32')
+    ```
+
+??? question "2. 100 نقطة من 0 لـ 2π علشان ترسم sin."
+    ```python
+    import numpy as np
+    x = np.linspace(0, 2 * np.pi, 100)
+    x.size           # -> 100
+    ```
+
+??? question "3. نفس شكل ونوع `x` بس أصفار."
+    `np.zeros_like(x)`.
+
 ## Quick recap
 
-- [x] `np.array` from lists; dtype is inferred or given with `dtype=`.
-- [x] `zeros/ones/full/empty` (+ `_like`), `eye`, `diag`.
-- [x] `arange(start, stop, step)` excludes stop; `linspace(start, stop, num)` includes it.
-- [x] Use `np.random.default_rng()` for random arrays.
+- [x] `array` / `asarray`. و `zeros` `ones` `full` `empty` ومعاهم `_like`.
+- [x] `arange` = خطوة. `linspace` = عدد.
+- [x] الـ shape دايماً tuple.
+
+## Resources
+
+- [Array creation](https://numpy.org/doc/stable/user/basics.creation.html)

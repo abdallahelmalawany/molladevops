@@ -7,13 +7,16 @@ tags:
 
 # Exercises with Solutions
 
-Try each exercise first, then open the solution. Every solution runs on NumPy 2.5.
+!!! abstract "إزاي تستفيد"
+    - اكتب الحل **قبل** ما تفتحه. حتى لو غلط.
+    - حليت 20 من 25 من غير مساعدة؟ إنت جاهز لـ pandas.
+    - كل الحلول شغّلناها على NumPy 2.5.
 
-## Basics
+## الأساس
 
-**1.** Create a 1-D array of the integers 10 to 49.
+**1.** اعمل array من 10 لحد 49.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -21,18 +24,18 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     a.size            # -> 40
     ```
 
-**2.** Create a 3×3 matrix with values 0–8.
+**2.** matrix 3×3 من 0 لـ 8.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
     np.arange(9).reshape(3, 3)
     ```
 
-**3.** Create a 5×5 array of zeros with 1s on the border.
+**3.** 5×5 أصفار، والحواف 1. *(تلميح: ابدأ بـ ones وصفّر الجوه.)*
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -41,9 +44,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     int(z.sum())      # -> 16
     ```
 
-**4.** Reverse an array and find the indices of non-zero elements of `[1, 2, 0, 0, 4, 0]`.
+**4.** اقلب array، وهات أماكن العناصر اللي مش صفر في `[1, 2, 0, 0, 4, 0]`.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -52,9 +55,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     np.nonzero(a)[0]  # -> array([0, 1, 4])
     ```
 
-**5.** Create an 8×8 checkerboard of 0s and 1s.
+**5.** رقعة شطرنج 8×8 من 0 و 1. *(تلميح: مجموع الصف والعمود % 2.)*
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -63,11 +66,11 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     # alternative: np.tile([[0, 1], [1, 0]], (4, 4))
     ```
 
-## Indexing & masks
+## Indexing و masks
 
-**6.** From `x = np.arange(20)`, select the even numbers greater than 5.
+**6.** من `np.arange(20)`: الزوجي اللي أكبر من 5.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -75,9 +78,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     x[(x % 2 == 0) & (x > 5)]   # -> array([ 6,  8, 10, 12, 14, 16, 18])
     ```
 
-**7.** Replace all negative values in an array with 0 **without** a loop, and count how many were replaced.
+**7.** بدّل كل السالب بصفر من غير loop، وعدّ كام واحد اتبدّل.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -87,9 +90,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     n_neg, a          # -> (3, array([3, 0, 4, 0, 9, 0]))
     ```
 
-**8.** Get the diagonal and the anti-diagonal of a 4×4 matrix.
+**8.** القطر الرئيسي والعكسي لـ 4×4.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -98,9 +101,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     np.diag(np.fliplr(m)) # -> array([ 3,  6,  9, 12])
     ```
 
-**9.** Swap rows 0 and 2 of a matrix.
+**9.** بدّل الصف 0 مع الصف 2.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -109,11 +112,11 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     m[0]                  # -> array([6, 7, 8])
     ```
 
-## Operations & broadcasting
+## Broadcasting
 
-**10.** Normalise each **row** of a matrix so it sums to 1.
+**10.** خلّي مجموع كل **صف** = 1. *(تلميح: keepdims.)*
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -121,9 +124,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     m / m.sum(axis=1, keepdims=True)   # -> array([[0.25, 0.75], [0.5 , 0.5 ]])
     ```
 
-**11.** Standardise each **column** of a matrix (mean 0, std 1).
+**11.** standardise كل **عمود**: mean 0 و std 1.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -132,9 +135,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     np.allclose(Z.mean(axis=0), 0), np.allclose(Z.std(axis=0), 1)   # -> (True, True)
     ```
 
-**12.** Build a multiplication table 1–9 using broadcasting.
+**12.** جدول ضرب 1–9 بـ broadcasting.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -142,9 +145,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     t[6, 7]               # -> np.int64(56)   7 x 8
     ```
 
-**13.** Compute the pairwise Euclidean distance matrix for 5 random 2-D points without loops.
+**13.** المسافات بين 5 نقط عشوائية من غير loops. *(تلميح: `p[:, None, :] - p[None, :, :]`)*
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -153,11 +156,11 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     d.shape, np.allclose(np.diag(d), 0)   # -> ((5, 5), True)
     ```
 
-## Statistics & sorting
+## إحصاء وترتيب
 
-**14.** For a 2-D array, find the column with the highest mean and the row index of each column's maximum.
+**14.** العمود صاحب أعلى متوسط، ومكان أكبر قيمة في كل عمود.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -166,9 +169,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     m.argmax(axis=0)               # -> array([2, 0, 1])
     ```
 
-**15.** Find the 3 largest values in an array and their indices, largest first.
+**15.** أكبر 3 قيم وأماكنهم، من الكبير للصغير. *(تلميح: argsort.)*
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -177,9 +180,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     idx, a[idx]           # -> (array([2, 5, 4]), array([9, 8, 7]))
     ```
 
-**16.** Count the occurrences of each value in `[1, 2, 2, 3, 3, 3]` and return the most frequent value.
+**16.** أكتر قيمة متكررة في `[1, 2, 2, 3, 3, 3]`.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -187,9 +190,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     int(vals[counts.argmax()])     # -> 3
     ```
 
-**17.** Fill NaNs in each column with that column's mean.
+**17.** املا الـ NaN بمتوسط العمود. *(تلميح: nanmean + where.)*
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -201,9 +204,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
 
 ## Reshaping
 
-**18.** Convert a batch of 10 images `(10, 28, 28)` into a feature matrix `(10, 784)` and back.
+**18.** 10 صور `(10, 28, 28)` لـ `(10, 784)` والعكس.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -212,9 +215,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     flat.shape, flat.reshape(-1, 28, 28).shape   # -> ((10, 784), (10, 28, 28))
     ```
 
-**19.** Split an array of 10 samples into 3 nearly equal folds (k-fold style).
+**19.** قسّم 10 samples على 3 folds.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -222,11 +225,11 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     [len(f) for f in folds]   # -> [4, 3, 3]
     ```
 
-## Linear algebra & ML
+## Linear algebra و ML
 
-**20.** Solve: `x + 2y + z = 8`, `2x + y + 3z = 13`, `x + y + z = 6`.
+**20.** حل: `x + 2y + z = 8` و `2x + y + 3z = 13` و `x + y + z = 6`.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -235,9 +238,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     np.linalg.solve(A, b).round(6)   # -> array([1., 2., 3.])
     ```
 
-**21.** Implement a numerically stable softmax for a batch `(n, k)` and check rows sum to 1.
+**21.** softmax ثابت لـ batch، واتأكد إن كل صف مجموعه 1. *(تلميح: اطرح الـ max الأول.)*
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -249,9 +252,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     np.allclose(p.sum(axis=1), 1)    # -> True
     ```
 
-**22.** One-hot encode `[0, 2, 1]` with 3 classes, then compute accuracy of predictions `[0, 1, 1]`.
+**22.** one-hot لـ `[0, 2, 1]`، وبعدين accuracy لـ `[0, 1, 1]`.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -261,9 +264,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     float((pred == Y.argmax(axis=1)).mean())   # -> 0.6666666666666666
     ```
 
-**23.** Fit `y = a·x + b` with `np.linalg.lstsq` on noisy data where `a = 2`, `b = -1`.
+**23.** لاقي a و b في `y = a·x + b` بـ `lstsq` (الحقيقي 2 و −1).
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -275,9 +278,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     round(float(a)), round(float(b))   # -> (2, -1)
     ```
 
-**24.** Compute a 3-point moving average without loops.
+**24.** moving average على 3 نقط من غير loop.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np
@@ -285,9 +288,9 @@ Try each exercise first, then open the solution. Every solution runs on NumPy 2.
     np.convolve(x, np.ones(3) / 3, mode="valid")   # -> array([2., 3., 4.])
     ```
 
-**25.** Given scores `(n_samples, n_classes)`, return the top-2 class indices per sample.
+**25.** أحسن 2 classes لكل sample.
 
-??? success "Solution"
+??? success "الحل"
 
     ```python
     import numpy as np

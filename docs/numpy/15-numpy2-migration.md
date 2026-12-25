@@ -7,9 +7,13 @@ tags:
 
 # NumPy 2 Migration
 
-NumPy **2.0** (June 2024) was the first major release since 2006. Many tutorials, books and courses still use NumPy 1.x code that now fails or warns. This page lists what changed so you can read old code and write current code.
+!!! abstract "الدرس ده في 30 ثانية"
+    - NumPy **2.0** (يونيو 2024) كسر كود قديم كتير. أغلب الشروحات على النت لسه NumPy 1.
+    - أغلب المشاكل **أسماء اتشالت**: `np.float_`, `np.NaN`, `np.product`.
+    - صلّح كله بأمر واحد: `ruff check --select NPY201 --fix .`
+    - `np.float32(3) + 3.0` بقى **float32** (كان float64).
 
-## Release timeline
+## 1. الإصدارات
 
 | Version | Date | Highlights |
 |---|---|---|
@@ -20,9 +24,14 @@ NumPy **2.0** (June 2024) was the first major release since 2006. Many tutorials
 | **2.4** | Dec 2025 | `casting="same_value"`, typing/introspection improvements, Python 3.11–3.14 |
 | **2.5** | Jun 2026 | `sort(..., descending=True)`, pattern matching on arrays, N-D polynomial evaluators; removed `numpy.distutils`, `np.row_stack`; Python 3.12–3.14 |
 
-Check your version: `python -c "import numpy; print(numpy.__version__)"`.
+```bash
+pip install ruff
+ruff check --select NPY201 --fix .
+```
 
-## 1. Removed aliases & functions
+الأول شغّل `ruff`، وبعدين الـ tests، وبعدين شوف الباقي.
+
+## 2. أسماء اتشالت
 
 | Removed | Replacement |
 |---|---|
@@ -45,18 +54,9 @@ Check your version: `python -c "import numpy; print(numpy.__version__)"`.
 | `np.row_stack` (removed in 2.5) | `np.vstack` |
 | `numpy.distutils` (removed in 2.5) | meson / setuptools / scikit-build |
 
-Deprecated (replace now): `np.in1d` → `np.isin`, `np.trapz` → `np.trapezoid`, `np.fix` → `np.trunc`, `np.char.*` → `np.strings.*`, assigning `arr.shape`/`arr.dtype` → `reshape`/`view`.
+Deprecated (غيّرها من دلوقتي): `in1d` ← `isin` · `trapz` ← `trapezoid` · `fix` ← `trunc` · `np.char` ← `np.strings` · `a.shape = ...` ← `reshape`.
 
-Automatic fixing: the **Ruff** linter rule `NPY201` rewrites most of these.
-
-```bash
-pip install ruff
-ruff check --select NPY201 --fix .
-```
-
-## 2. Type promotion — NEP 50
-
-Python scalars (`int`, `float`, `complex`) are now **"weak"**: they adapt to the array's dtype instead of upcasting it. NumPy scalars keep their precision.
+## 3. الـ promotion
 
 ```python
 import numpy as np
@@ -66,10 +66,36 @@ import numpy as np
 (np.array([100], dtype=np.uint8) + 200)         # -> array([44], dtype=uint8)   overflow wraps
 ```
 
-!!! warning
-    `np.uint8(100) + 200` can now **overflow** (or raise for out-of-range Python ints such as `np.uint8(1) + 300`). Cast explicitly when mixing small integer dtypes with large values.
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 210" role="img" aria-label="Python scalars are weak in NumPy 2">
+<marker id="m151" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="30" y="60" width="180" height="60" rx="3"/><text class="vz-label" x="120" y="95" text-anchor="middle">float32 array</text></g>
+<g data-step="1" class="keep"><text class="vz-label" x="240" y="97" text-anchor="middle">+</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="270" y="60" width="120" height="60" rx="3"/><text class="vz-label" x="330" y="86.5" text-anchor="middle">3.0</text><text class="vz-sub" x="330" y="104.5" text-anchor="middle">Python float</text></g>
+<g data-only="2"><rect class="vz-box vz-kernel" x="470" y="60" width="200" height="60" rx="3"/><text class="vz-label" x="570" y="86.5" text-anchor="middle">NumPy 1: scalars</text><text class="vz-sub" x="570" y="104.5" text-anchor="middle">float64, sometimes</text></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="170" text-anchor="middle">depended on the value!</text></g>
+<g data-only="3"><rect class="vz-box vz-app" x="470" y="60" width="200" height="60" rx="3"/><text class="vz-label" x="570" y="86.5" text-anchor="middle">NumPy 2</text><text class="vz-sub" x="570" y="104.5" text-anchor="middle">float32, always</text></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="170" text-anchor="middle">the Python number adapts to the array</text></g>
+</svg>
+<ol class="mld-captions">
+<li>array بـ float32، ورقم Python عادي.</li>
+<li>زمان: النتيجة كانت بتعتمد على <b>القيمة</b>. مفاجآت.</li>
+<li>دلوقتي: النوع بيعتمد على الأنواع بس. الرقم بيتأقلم.</li>
+</ol>
+</div>
 
-## 3. `copy` keyword
+!!! warning "integers صغيرة"
+    `np.uint8(100) + 200` ممكن يلف أو يطلع error. حوّل لنوع أكبر بإيدك.
+
+<div class="mld-quiz" data-answer="1">
+<p class="q">بعد الـ upgrade الـ model بقى نتايجه مختلفة شوية. احتمال كبير إن…</p>
+<button>الداتا اتغيرت</button>
+<button>حسابات كانت بتطلع float64 وبقت float32</button>
+<button>الـ seed اتغير</button>
+<p class="why">قارن الـ dtypes في كل خطوة. محتاج دقة؟ <code>.astype(np.float64)</code> صراحةً.</p>
+</div>
+
+## 4. `copy=`
 
 ```python
 import numpy as np
@@ -81,18 +107,13 @@ c = np.array(a, copy=None)        # copy only if needed
 # np.array(a, copy=False) now raises ValueError if a copy would be required
 ```
 
-## 4. Default integer on Windows
+## 5. حاجات تانية
 
-The default integer is now **64-bit on all 64-bit platforms** (Windows used 32-bit `long` before). `np.array([1, 2]).dtype` is `int64` everywhere.
+- الـ default int بقى **64-bit على Windows** كمان.
+- `np.core` بقى private. و `np.lib` فيه submodules بس.
+- الـ exceptions في `numpy.exceptions`.
 
-## 5. Namespace clean-up
-
-- `np.core` → private `np._core`; import from `np` directly.
-- `np.lib` only contains submodules (`np.lib.stride_tricks`, `np.lib.npyio`, `np.lib.array_utils`…).
-- Exceptions live in `numpy.exceptions` (`AxisError`, `ComplexWarning`…).
-- `np.char.chararray` / `np.char.array` are deprecated → plain arrays with string dtypes.
-
-## 6. New features worth using
+## 6. جديد يستاهل
 
 | Feature | Example |
 |---|---|
@@ -104,23 +125,25 @@ The default integer is now **64-bit on all 64-bit platforms** (Windows used 32-b
 | Pattern matching | `match arr: case [x, y]: ...` (2.5) |
 | Free-threaded Python | NumPy works on `python3.13t` / `python3.14t` |
 
-```python
-import numpy as np
+## Exercises
 
-match np.array([10, 20]):
-    case [x, y]:
-        result = int(x + y)
-result                                     # -> 30
-```
+??? question "1. صلّح: `x = np.array([1.5, np.NaN]).astype(np.float_); np.product(x)`"
+    ```python
+    import numpy as np
+    x = np.array([1.5, np.nan]).astype(np.float64)
+    np.prod(x)            # -> np.float64(nan)
+    ```
 
-## 7. Pickles & compiled extensions
-
-- NumPy 2 reads 1.26 pickles and vice versa (older versions can't read 2.x pickles).
-- Packages with compiled extensions must be **rebuilt** for NumPy 2 (new ABI). If you see `ImportError: numpy.core.multiarray failed to import` or "module compiled against NumPy 1.x", upgrade the dependent package (pandas, scikit-learn, etc.) or pin `numpy<2` temporarily.
+??? question "2. مكتبة قديمة بتقول: A module that was compiled using NumPy 1.x cannot be run in NumPy 2."
+    الـ package مبني على الـ ABI القديم. حدّثه. مفيش نسخة أحدث؟ `pip install "numpy<2"` في environment لوحده.
 
 ## Quick recap
 
-- [x] Replace removed aliases (`np.float_`, `np.NaN`, `np.product`…); run `ruff --select NPY201`.
-- [x] NEP 50: Python scalars don't upcast arrays; watch small-int overflow.
-- [x] `np.asarray` instead of `copy=False`; default int is int64 everywhere.
-- [x] Use `np.strings`, `StringDType`, `descending=True`, Array API functions.
+- [x] `ruff --select NPY201 --fix`.
+- [x] `np.nan`, `np.inf`, `np.float64`, `np.prod`.
+- [x] Python scalars ضعيفة.
+- [x] `asarray` بدل `array(copy=False)`.
+
+## Resources
+
+- [NumPy 2.0 migration guide](https://numpy.org/doc/stable/numpy_2_0_migration_guide.html) · [Release notes](https://numpy.org/doc/stable/release.html)

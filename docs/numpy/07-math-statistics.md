@@ -6,7 +6,35 @@ tags:
 
 # Math, Statistics & Sorting
 
-## Aggregations and the `axis` argument
+!!! abstract "الدرس ده في 30 ثانية"
+    - الـ `axis` اللي بتكتبه هو اللي **بيختفي**. (2, 3) و `sum(axis=0)` ← (3,).
+    - NumPy `std` بيقسم على **n**، و pandas على **n−1**. عايزهم زي بعض؟ `ddof=1`.
+    - فيه NaN؟ `nanmean` و `nansum`.
+    - Top-k: `argsort` أو `argpartition` (أسرع).
+
+## 1. الـ axis
+
+<div class="mld-stepper" data-interval="3000">
+<svg viewBox="0 0 720 260" role="img" aria-label="sum over axis 0 and axis 1">
+<marker id="m071" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><rect class="vz-box vz-hw" x="60" y="50" width="56" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="88" y="72" text-anchor="middle">1</text><rect class="vz-box vz-hw" x="119" y="50" width="56" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="147" y="72" text-anchor="middle">2</text><rect class="vz-box vz-hw" x="178" y="50" width="56" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="206" y="72" text-anchor="middle">3</text><rect class="vz-box vz-hw" x="60" y="87" width="56" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="88" y="109" text-anchor="middle">4</text><rect class="vz-box vz-hw" x="119" y="87" width="56" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="147" y="109" text-anchor="middle">5</text><rect class="vz-box vz-hw" x="178" y="87" width="56" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="206" y="109" text-anchor="middle">6</text></g>
+<g data-only="1"><polyline class="vz-arrow-accent vz-dash" points="88,125 88,160" marker-end="url(#m071)"/></g>
+<g data-only="1"><polyline class="vz-arrow-accent vz-dash" points="147,125 147,160" marker-end="url(#m071)"/></g>
+<g data-only="1"><polyline class="vz-arrow-accent vz-dash" points="206,125 206,160" marker-end="url(#m071)"/></g>
+<g data-only="1"><rect class="vz-box vz-app" x="60" y="165" width="56" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="88" y="187" text-anchor="middle">5</text><rect class="vz-box vz-app" x="119" y="165" width="56" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="147" y="187" text-anchor="middle">7</text><rect class="vz-box vz-app" x="178" y="165" width="56" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="206" y="187" text-anchor="middle">9</text></g>
+<g data-only="1"><text class="vz-label" style="fill:var(--vz-accent)" x="470" y="100" text-anchor="middle">axis=0: rows disappear</text></g>
+<g data-only="1"><text class="vz-sub" x="470" y="122" text-anchor="middle">one value per column, (3,)</text></g>
+<g data-only="2"><polyline class="vz-arrow-accent vz-dash" points="237,67 275,67" marker-end="url(#m071)"/></g>
+<g data-only="2"><polyline class="vz-arrow-accent vz-dash" points="237,104 275,104" marker-end="url(#m071)"/></g>
+<g data-only="2"><rect class="vz-box vz-app" x="280" y="50" width="56" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="308" y="72" text-anchor="middle">6</text><rect class="vz-box vz-app" x="280" y="87" width="56" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="308" y="109" text-anchor="middle">15</text></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="530" y="100" text-anchor="middle">axis=1: columns disappear</text></g>
+<g data-only="2"><text class="vz-sub" x="530" y="122" text-anchor="middle">one value per row, (2,)</text></g>
+</svg>
+<ol class="mld-captions">
+<li><b>axis=0</b>: اجمع لتحت. الصفوف اختفت.</li>
+<li><b>axis=1</b>: اجمع بالعرض. الأعمدة اختفت.</li>
+</ol>
+</div>
 
 ```python
 import numpy as np
@@ -27,15 +55,15 @@ m.argmax(axis=1)      # -> array([2, 2])           column index of max in each r
 np.unravel_index(m.argmax(), m.shape)   # -> (np.int64(1), np.int64(2))
 ```
 
-```mermaid
-flowchart LR
-    A["axis=0<br/>↓ down the rows<br/>result per column"] --- B["axis=1<br/>→ across columns<br/>result per row"]
-```
+<div class="mld-quiz" data-answer="0">
+<p class="q"><code>X</code> شكلها (1000 طالب, 5 مواد). متوسط كل **مادة**؟</p>
+<button><code>X.mean(axis=0)</code></button>
+<button><code>X.mean(axis=1)</code></button>
+<button><code>X.mean()</code></button>
+<p class="why">عايز 5 أرقام، يعني الـ 1000 هي اللي تختفي.</p>
+</div>
 
-!!! tip "Remember"
-    The `axis` you pass is the one that **disappears**. `(2, 3).sum(axis=0)` → shape `(3,)`.
-
-## Statistics
+## 2. إحصاء
 
 ```python
 import numpy as np
@@ -61,7 +89,12 @@ np.histogram([1, 2, 2, 3, 3, 3], bins=3)
 np.bincount([0, 1, 1, 3])  # -> array([1, 2, 0, 1])   counts of non-negative ints
 ```
 
-## Missing values (NaN-aware functions)
+!!! warning "ليه pandas بيديك رقم مختلف؟"
+    `np.std` = population (`ddof=0`). و `df.std()` = sample (`ddof=1`). مش bug.
+
+## 3. NaN
+
+واحد بس بيبوّظ الكل:
 
 ```python
 import numpy as np
@@ -76,9 +109,7 @@ x[~np.isnan(x)]     # -> array([1., 3.])     drop missing
 np.where(np.isnan(x), 0.0, x)   # -> array([1., 0., 3.])   fill missing
 ```
 
-Also: `nanmin`, `nanstd`, `nanvar`, `nanmedian`, `nanpercentile`, `nanargmax`.
-
-## Cumulative & difference
+## 4. تراكمي
 
 ```python
 import numpy as np
@@ -92,10 +123,9 @@ np.gradient([1.0, 4.0, 9.0, 16.0])   # -> array([3., 4., 6., 7.])
 np.trapezoid([1, 2, 3])        # -> np.float64(4.0)   numerical integral
 ```
 
-!!! warning "Renamed"
-    `np.trapz` → **`np.trapezoid`**, `np.product` → `np.prod`, `np.cumproduct` → `np.cumprod`, `np.alltrue`/`np.sometrue` → `np.all`/`np.any`.
+أسماء اتغيرت: `trapz` ← `trapezoid` · `product` ← `prod` · `cumproduct` ← `cumprod` · `alltrue` ← `all`.
 
-## Logic tests
+## 5. أسئلة نعم ولا
 
 ```python
 import numpy as np
@@ -109,7 +139,33 @@ np.count_nonzero(a)   # -> 2
 np.isin(a, [0, 5])    # -> array([False,  True,  True])
 ```
 
-## Sorting & searching
+الحيلة: `(a > 2).sum()` = **كام** واحد. و `.mean()` = **نسبتهم**. لأن True = 1.
+
+## 6. ترتيب وبحث
+
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 250" role="img" aria-label="argsort gives positions, not values">
+<marker id="m072" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="60" y="40" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="90" y="62" text-anchor="middle">3</text><rect class="vz-box vz-hw" x="123" y="40" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="153" y="62" text-anchor="middle">1</text><rect class="vz-box vz-hw" x="186" y="40" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="216" y="62" text-anchor="middle">2</text><rect class="vz-box vz-hw" x="249" y="40" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="279" y="62" text-anchor="middle">5</text><rect class="vz-box vz-hw" x="312" y="40" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="342" y="62" text-anchor="middle">4</text></g>
+<g data-step="1" class="keep"><text class="vz-sub" x="400" y="62" text-anchor="start">a</text></g>
+<g data-step="1" class="keep"><text class="vz-sub" x="90" y="95" text-anchor="middle">0</text></g>
+<g data-step="1" class="keep"><text class="vz-sub" x="153" y="95" text-anchor="middle">1</text></g>
+<g data-step="1" class="keep"><text class="vz-sub" x="216" y="95" text-anchor="middle">2</text></g>
+<g data-step="1" class="keep"><text class="vz-sub" x="279" y="95" text-anchor="middle">3</text></g>
+<g data-step="1" class="keep"><text class="vz-sub" x="342" y="95" text-anchor="middle">4</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-app" x="60" y="115" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="90" y="137" text-anchor="middle">1</text><rect class="vz-box vz-app" x="123" y="115" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="153" y="137" text-anchor="middle">2</text><rect class="vz-box vz-app" x="186" y="115" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="216" y="137" text-anchor="middle">3</text><rect class="vz-box vz-app" x="249" y="115" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="279" y="137" text-anchor="middle">4</text><rect class="vz-box vz-app" x="312" y="115" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="342" y="137" text-anchor="middle">5</text></g>
+<g data-step="2" class="keep"><text class="vz-sub" x="400" y="137" text-anchor="start">np.sort(a): the values</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="60" y="175" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="90" y="197" text-anchor="middle">1</text><rect class="vz-box vz-shell" x="123" y="175" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="153" y="197" text-anchor="middle">2</text><rect class="vz-box vz-shell" x="186" y="175" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="216" y="197" text-anchor="middle">0</text><rect class="vz-box vz-shell" x="249" y="175" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="279" y="197" text-anchor="middle">4</text><rect class="vz-box vz-shell" x="312" y="175" width="60" height="34" rx="3"/><text class="vz-label vz-mono" style="font-size:14px" x="342" y="197" text-anchor="middle">3</text></g>
+<g data-step="3" class="keep"><text class="vz-sub" x="400" y="197" text-anchor="start">np.argsort(a): where they were</text></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="238" text-anchor="middle">names[np.argsort(a)] sorts names by score</text></g>
+</svg>
+<ol class="mld-captions">
+<li>درجات.</li>
+<li><b>sort</b>: الدرجات مترتبة، بس مين صاحبها؟</li>
+<li><b>argsort</b>: أصغر واحدة كانت في مكان 1، وبعدها 2...</li>
+<li>استخدمها ترتب <b>أي array تاني</b> بنفس الترتيب.</li>
+</ol>
+</div>
 
 ```python
 import numpy as np
@@ -138,7 +194,7 @@ people = np.array([[25, 170], [30, 160], [25, 150]])
 people[np.lexsort((people[:, 1], people[:, 0]))]  # sort by col 0, then col 1
 ```
 
-### Top-k pattern (ML)
+### Top-k
 
 ```python
 import numpy as np
@@ -150,7 +206,17 @@ topk_idx                      # -> array([3, 1])
 scores[topk_idx]              # -> array([0.9, 0.7])
 ```
 
-## Set operations
+مليون score وعايز أحسن 10؟ `argpartition` مابيرتبش الباقي فأسرع.
+
+<div class="mld-quiz" data-answer="1">
+<p class="q"><code>a.sort()</code> بترجّع إيه؟</p>
+<button>array مترتب</button>
+<button><code>None</code>، ورتّبت <code>a</code> نفسها</button>
+<button>indices</button>
+<p class="why"><code>b = a.sort()</code> هتلاقي b بـ None. عايز نسخة؟ <code>np.sort(a)</code>.</p>
+</div>
+
+## 7. Sets و rounding
 
 ```python
 import numpy as np
@@ -162,10 +228,6 @@ np.setdiff1d(a, b)      # -> array([1, 2])
 np.setxor1d(a, b)       # -> array([1, 2, 5])
 ```
 
-Use `np.isin` (not the deprecated `np.in1d`).
-
-## Rounding
-
 ```python
 import numpy as np
 
@@ -176,10 +238,29 @@ np.ceil(x)         # -> array([-1., -0.,  1.,  2.,  3.])
 np.trunc(x)        # -> array([-1., -0.,  0.,  1.,  2.])   toward zero (np.fix is deprecated)
 ```
 
+`np.round(0.5)` = 0 و `np.round(1.5)` = 2. التقريب **لأقرب زوجي**، مش غلطة.
+
+## Exercises
+
+??? question "1. كام في المية من القيم NaN؟"
+    `np.isnan(x).mean() * 100`
+
+??? question "2. اسم أشطر 2."
+    ```python
+    import numpy as np
+    names = np.array(["ali", "mona", "sara"])
+    score = np.array([70, 95, 88])
+    names[np.argsort(score)[::-1][:2]]     # -> array(['mona', 'sara'], dtype='<U4')
+    ```
+
 ## Quick recap
 
-- [x] Reductions take `axis` (the axis that disappears) and `keepdims`.
-- [x] `mean/median/std/var/percentile`; `ddof=1` for sample std.
-- [x] `nan*` functions ignore NaN.
-- [x] `sort` (copy) vs `.sort()` (in place); `argsort`, `descending=True` (2.5+), `partition` for top-k.
-- [x] `unique(return_counts=True)`, `isin`, set ops; `round` is half-to-even.
+- [x] الـ axis بيختفي.
+- [x] `ddof=1` علشان تبقى زي pandas.
+- [x] `nan*` functions.
+- [x] `sort` نسخة، `.sort()` في مكانها، `argsort` أماكن.
+- [x] mask `.sum()` عدد، `.mean()` نسبة.
+
+## Resources
+
+- [Statistics](https://numpy.org/doc/stable/reference/routines.statistics.html) · [Sorting](https://numpy.org/doc/stable/reference/routines.sort.html)

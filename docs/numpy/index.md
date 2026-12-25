@@ -6,54 +6,32 @@ tags:
 
 # NumPy
 
-**NumPy** (Numerical Python) is the foundation of the Python data & ML stack: a fast **N-dimensional array** (`ndarray`) plus vectorised math, linear algebra, random numbers and I/O. pandas, scikit-learn, SciPy, Matplotlib, PyTorch and TensorFlow all build on — or interoperate with — NumPy arrays.
+الأساس اللي تحت pandas و scikit-learn و PyTorch. لو فهمت الـ **shapes** والـ **broadcasting** هنا، نص مشاكل الـ ML عندك اتحلت.
 
-!!! note "Version baseline"
-    Written for **NumPy 2.5** (current release line, Python 3.12–3.14). Every example on these pages was executed against NumPy 2.5.4. Names removed in NumPy 2.x (`np.float_`, `np.NaN`, `np.row_stack`…) appear only in :material-alert: *Removed / Deprecated* boxes — see [NumPy 2 Migration](15-numpy2-migration.md).
+الشرح **مصري + English**، وكل درس فيه ملخص 30 ثانية، ورسم للـ arrays بيتحرك خطوة خطوة، و quizzes وتمارين. **كل مثال فيه `# ->` اتشغّل فعلاً على NumPy 2.5 والنتيجة اتأكدنا منها.**
 
-Comments like `# -> array([1, 2, 3])` show the result of the line.
+## الدروس
 
-## Learning path
+| # | الدرس | فيه إيه |
+|---|---|---|
+| 01 | [Introduction](01-introduction.md) | ليه أسرع من الـ list |
+| 02 | [Creating arrays](02-creating-arrays.md) | `arange` ضد `linspace` |
+| 03 | [Shape & dtypes](03-dtypes-attributes.md) | الـ memory، والـ overflow الصامت |
+| 04 | [Indexing & views](04-indexing-slicing.md) | masks، وليه الـ slice بيغيّر الأصل |
+| 05 | [ufuncs & broadcasting](05-ufuncs-broadcasting.md) | **أهم درس** |
+| 06 | [Reshaping](06-reshaping.md) | reshape و stack و transpose |
+| 07 | [Math & statistics](07-math-statistics.md) | الـ axis اللي بيختفي |
+| 08 | [Linear algebra](08-linear-algebra.md) | `@` و regression و PCA |
+| 09 | [Random numbers](09-random.md) | seeds و shuffling |
+| 10 | [Files & interop](10-io-interop.md) | `.npy` و memmap و PyTorch |
+| 11 | [Performance](11-performance.md) | تسرّع الكود |
+| 12 | [NumPy for ML](12-numpy-for-ml.md) | gradient descent من الصفر |
+| 13 | [Exercises](13-exercises.md) | 25 تمرين |
+| 14 | [Cheat sheet](14-cheatsheet.md) | "عايز أعمل كذا" + errors |
+| 15 | [NumPy 2 migration](15-numpy2-migration.md) | كود قديم مش شغال؟ |
 
-```mermaid
-flowchart LR
-    A[Intro & setup] --> B[Creating arrays]
-    B --> C[dtypes & attributes]
-    C --> D[Indexing & slicing]
-    D --> E[Operations, ufuncs, broadcasting]
-    E --> F[Reshaping & combining]
-    F --> G[Math & statistics]
-    G --> H[Linear algebra]
-    H --> I[Random]
-    I --> J[I/O & interop]
-    J --> K[Performance]
-    K --> L[NumPy for ML]
-    L --> M[Exercises]
-```
+مستعجل؟ **01 ← 04 ← 05 ← 07 ← 12**.
 
-## Pages
+## Resources
 
-| # | Page | Level |
-|---|------|-------|
-| 1 | [Introduction & Setup](01-introduction.md) | Beginner |
-| 2 | [Creating Arrays](02-creating-arrays.md) | Beginner |
-| 3 | [Array Attributes & dtypes](03-dtypes-attributes.md) | Beginner |
-| 4 | [Indexing, Slicing, Views & Copies](04-indexing-slicing.md) | Beginner → Intermediate |
-| 5 | [Operations, ufuncs & Broadcasting](05-ufuncs-broadcasting.md) | Intermediate |
-| 6 | [Reshaping, Stacking & Splitting](06-reshaping.md) | Intermediate |
-| 7 | [Math, Statistics & Sorting](07-math-statistics.md) | Intermediate |
-| 8 | [Linear Algebra](08-linear-algebra.md) | Intermediate |
-| 9 | [Random Numbers](09-random.md) | Intermediate |
-| 10 | [File I/O & Interoperability](10-io-interop.md) | Intermediate |
-| 11 | [Performance & Memory](11-performance.md) | Advanced |
-| 12 | [NumPy for Machine Learning](12-numpy-for-ml.md) | Applied |
-| 13 | [Exercises with Solutions](13-exercises.md) | Practice |
-| 14 | [Cheat Sheet](14-cheatsheet.md) | Quick review |
-| 15 | [NumPy 2 Migration](15-numpy2-migration.md) | Reference |
-
-## Useful links
-
-- Official docs: <https://numpy.org/doc/stable/>
-- Absolute beginner's guide: <https://numpy.org/doc/stable/user/absolute_beginners.html>
-- API reference: <https://numpy.org/doc/stable/reference/>
-- Release notes: <https://numpy.org/doc/stable/release.html>
+- [NumPy docs](https://numpy.org/doc/stable/) · [User guide](https://numpy.org/doc/stable/user/) · [NumPy tutorials](https://numpy.org/numpy-tutorials/)

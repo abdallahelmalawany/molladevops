@@ -222,24 +222,24 @@ nav:
   - NumPy:
       - numpy/index.md
       - Basics:
-          - Introduction & Setup: numpy/01-introduction.md
-          - Creating Arrays: numpy/02-creating-arrays.md
-          - Attributes & dtypes: numpy/03-dtypes-attributes.md
-          - Indexing, Slicing & Views: numpy/04-indexing-slicing.md
+          - "01 · Introduction": numpy/01-introduction.md
+          - "02 · Creating arrays": numpy/02-creating-arrays.md
+          - "03 · Shape & dtypes": numpy/03-dtypes-attributes.md
+          - "04 · Indexing & views": numpy/04-indexing-slicing.md
       - Core Operations:
-          - ufuncs & Broadcasting: numpy/05-ufuncs-broadcasting.md
-          - Reshaping & Stacking: numpy/06-reshaping.md
-          - Math, Statistics & Sorting: numpy/07-math-statistics.md
-          - Linear Algebra: numpy/08-linear-algebra.md
-          - Random Numbers: numpy/09-random.md
-      - Advanced & Applied:
-          - File I/O & Interop: numpy/10-io-interop.md
-          - Performance & Memory: numpy/11-performance.md
-          - NumPy for Machine Learning: numpy/12-numpy-for-ml.md
-      - Practice & Reference:
-          - Exercises with Solutions: numpy/13-exercises.md
-          - Cheat Sheet: numpy/14-cheatsheet.md
-          - NumPy 2 Migration: numpy/15-numpy2-migration.md
+          - "05 · ufuncs & broadcasting": numpy/05-ufuncs-broadcasting.md
+          - "06 · Reshaping": numpy/06-reshaping.md
+          - "07 · Math & statistics": numpy/07-math-statistics.md
+          - "08 · Linear algebra": numpy/08-linear-algebra.md
+          - "09 · Random numbers": numpy/09-random.md
+      - Applied:
+          - "10 · Files & interop": numpy/10-io-interop.md
+          - "11 · Performance": numpy/11-performance.md
+          - "12 · NumPy for ML": numpy/12-numpy-for-ml.md
+      - Practice:
+          - "13 · Exercises": numpy/13-exercises.md
+          - "14 · Cheat sheet": numpy/14-cheatsheet.md
+          - "15 · NumPy 2 migration": numpy/15-numpy2-migration.md
   - pandas:
       - pandas/index.md
       - Basics:

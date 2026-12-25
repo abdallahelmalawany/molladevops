@@ -7,9 +7,13 @@ tags:
 
 # NumPy for Machine Learning
 
-How everyday ML operations look in pure NumPy — the mental model behind scikit-learn, PyTorch and TensorFlow.
+!!! abstract "الدرس ده في 30 ثانية"
+    - `X` = (samples, features)، و `y` = (samples,).
+    - المتوسط والـ std من الـ **train بس**، وطبّقهم على الـ test. غير كده = **leakage**.
+    - Training = كرر: توقّع ← احسب الغلط ← حرّك الأوزان عكسه.
+    - لو فهمت الصفحة دي، PyTorch هيبقى نفس الكلام + GPU + gradients أوتوماتيك.
 
-## Data as arrays
+## 1. شكل الداتا
 
 | Data | Typical shape |
 |---|---|
@@ -20,7 +24,7 @@ How everyday ML operations look in pure NumPy — the mental model behind scikit
 | Time series | `(n, timesteps, features)` |
 | Text (token IDs) | `(n, seq_len)` |
 
-## Train / test split
+## 2. Train / test split
 
 ```python
 import numpy as np
@@ -37,7 +41,30 @@ y_train, y_test = y[train_idx], y[test_idx]
 X_train.shape, X_test.shape          # -> ((80, 3), (20, 3))
 ```
 
-## Feature scaling
+## 3. Scaling
+
+<div class="mld-stepper" data-interval="3600">
+<svg viewBox="0 0 720 240" role="img" aria-label="Fit on train, apply to both">
+<marker id="m121" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="30" y="40" width="160" height="60" rx="3"/><text class="vz-label" x="110" y="75" text-anchor="middle">train</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="30" y="150" width="160" height="60" rx="3"/><text class="vz-label" x="110" y="185" text-anchor="middle">test</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-hw" x="290" y="40" width="170" height="60" rx="3"/><text class="vz-label" x="375" y="75" text-anchor="middle">mean, std</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="190,70 287,70" marker-end="url(#m121)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="550" y="40" width="150" height="60" rx="3"/><text class="vz-label" x="625" y="75" text-anchor="middle">train scaled</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="460,70 547,70" marker-end="url(#m121)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="550" y="150" width="150" height="60" rx="3"/><text class="vz-label" x="625" y="185" text-anchor="middle">test scaled</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="440,100 547,165" marker-end="url(#m121)"/></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="190,180 547,180" marker-end="url(#m121)"/></g>
+<g data-only="4"><path d="M226 111L254 139M254 111L226 139" style="stroke:var(--vz-kernel-s);stroke-width:4;fill:none"/></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="340" y="228" text-anchor="middle">never compute them from the test set</text></g>
+</svg>
+<ol class="mld-captions">
+<li>عندك train و test.</li>
+<li>احسب المتوسط والـ std من <b>الـ train بس</b>.</li>
+<li>واستخدم نفس الرقمين على الاتنين.</li>
+<li>حسبتهم من الكل؟ الـ model شاف معلومة من الـ test. النتيجة هتبان أحسن من الحقيقة.</li>
+</ol>
+</div>
 
 ```python
 import numpy as np
@@ -57,10 +84,15 @@ mn, mx = X_train.min(axis=0), X_train.max(axis=0)
 X_train_mm = (X_train - mn) / (mx - mn)
 ```
 
-!!! warning "Data leakage"
-    Compute statistics (mean, std, min, max) on the **training set only**, then reuse them for validation/test data.
+<div class="mld-quiz" data-answer="1">
+<p class="q">عملت scaling على الداتا كلها وبعدين split. المشكلة؟</p>
+<button>بطيء</button>
+<button>data leakage</button>
+<button>مفيش</button>
+<p class="why">متوسط الـ test دخل في التدريب. دايماً: split ← fit على train ← transform.</p>
+</div>
 
-## Encoding
+## 4. Encoding
 
 ```python
 import numpy as np
@@ -78,7 +110,9 @@ classes                                       # -> array(['bird', 'cat', 'dog'],
 codes                                         # -> array([1, 2, 1, 0])
 ```
 
-## Activation & loss functions
+`np.eye(3)[labels]`: كل label بياخد الصف بتاعه من الـ identity matrix. حيلة حلوة.
+
+## 5. Activations و losses
 
 ```python
 import numpy as np
@@ -110,7 +144,34 @@ np.isclose(softmax(np.array([[1.0, 2.0, 3.0]])).sum(), 1.0)   # -> np.True_
 mse(np.array([1.0, 2.0]), np.array([1.0, 4.0]))   # -> np.float64(2.0)
 ```
 
-## Linear regression with gradient descent
+ليه softmax بيطرح الـ max؟ `np.exp(1000)` = inf. بعد الطرح أكبر رقم 0، والنتيجة نفسها رياضياً.
+
+## 6. Linear regression من الصفر
+
+<div class="mld-stepper" data-interval="3000">
+<svg viewBox="0 0 720 270" role="img" aria-label="Gradient descent">
+<marker id="m122" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><polyline class="vz-arrow" points="40,230 690,230" marker-end="url(#m122)"/></g>
+<g><polyline class="vz-arrow" points="40,230 40,30" marker-end="url(#m122)"/></g>
+<g><text class="vz-sub" x="680" y="250" text-anchor="end">w</text></g>
+<g><text class="vz-sub" x="50" y="40" text-anchor="start">loss</text></g>
+<g><polyline class="vz-arrow" points="80,50 160,130 250,185 360,205 470,185 560,130 640,50" marker-end="url(#m122)"/></g>
+<g data-only="1"><rect class="vz-box vz-kernel" x="86" y="58" width="16" height="16" rx="3"/><text class="vz-label" x="94" y="71" text-anchor="middle"></text></g>
+<g data-only="1"><text class="vz-label" style="fill:var(--vz-accent)" x="230" y="60" text-anchor="middle">w = 0, big loss</text></g>
+<g data-only="2"><rect class="vz-box vz-kernel" x="170" y="138" width="16" height="16" rx="3"/><text class="vz-label" x="178" y="151" text-anchor="middle"></text></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="300" y="110" text-anchor="middle">step down the slope</text></g>
+<g data-only="3"><rect class="vz-box vz-kernel" x="255" y="180" width="16" height="16" rx="3"/><text class="vz-label" x="263" y="193" text-anchor="middle"></text></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="150" text-anchor="middle">smaller slope, smaller step</text></g>
+<g data-only="4"><rect class="vz-box vz-app" x="352" y="197" width="16" height="16" rx="3"/><text class="vz-label" x="360" y="210" text-anchor="middle"></text></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="170" text-anchor="middle">w = 3, slope is 0</text></g>
+</svg>
+<ol class="mld-captions">
+<li>بدأنا بوزن غلط. الـ loss عالي.</li>
+<li>احسب <b>الميل</b> (gradient) وامشي <b>عكسه</b>.</li>
+<li>كل ما نقرب، الميل يقل فالخطوة تصغر.</li>
+<li>وصلنا للقاع. دي قيمة w.</li>
+</ol>
+</div>
 
 ```python
 import numpy as np
@@ -132,7 +193,9 @@ for epoch in range(500):
 np.round(w, 1), round(float(b), 1)         # -> (array([ 3., -2.]), 0.5)
 ```
 
-## Logistic regression (binary classification)
+السطر المهم: `X.T @ err / len(X)`. ده الـ gradient لكل الأوزان مرة واحدة.
+
+## 7. Logistic regression
 
 ```python
 import numpy as np
@@ -152,7 +215,17 @@ accuracy = (pred == y).mean()
 accuracy > 0.95                            # -> np.True_
 ```
 
-## Mini-batches
+نفس الـ loop، بس sigmoid على الناتج. والـ gradient نفس الشكل: `X.T @ (p - y)`.
+
+<div class="mld-quiz" data-answer="1">
+<p class="q">الـ loss بيكبر كل epoch لحد ما بقى nan. السبب الأول؟</p>
+<button>الداتا قليلة</button>
+<button>الـ learning rate كبير</button>
+<button>epochs كتير</button>
+<p class="why">بينط من ناحية للتانية وبيبعد. قلله 10 مرات. وبعدها شوف الـ features محتاجة scaling؟</p>
+</div>
+
+## 8. Mini-batches
 
 ```python
 import numpy as np
@@ -169,7 +242,7 @@ sizes = [len(xb) for xb, yb in iterate_minibatches(X, y, 4, rng)]
 sizes                                      # -> [4, 4, 2]
 ```
 
-## Evaluation metrics
+## 9. Metrics
 
 ```python
 import numpy as np
@@ -193,7 +266,10 @@ np.add.at(cm, (y_true, y_pred), 1)           # unbuffered in-place add
 cm                                           # -> array([[1, 1], [1, 3]])
 ```
 
-## Distances & nearest neighbours
+- **Precision**: من اللي قلت عليهم "أيوه"، كام صح؟
+- **Recall**: من كل الـ "أيوه" الحقيقيين، لقيت كام؟
+
+## 10. Distances و similarity
 
 ```python
 import numpy as np
@@ -216,7 +292,9 @@ def cosine_sim(a, b):
 cosine_sim(np.array([[1.0, 0.0]]), np.array([[1.0, 0.0], [0.0, 1.0]]))   # -> array([[1., 0.]])
 ```
 
-## Images as arrays
+الـ cosine similarity دي هي قلب الـ [vector databases](../vector-db/04-similarity.md).
+
+## 11. صور
 
 ```python
 import numpy as np
@@ -232,7 +310,7 @@ chw = batch.transpose(0, 3, 1, 2)                     # NHWC -> NCHW for PyTorch
 chw.shape                                             # -> (2, 3, 64, 64)
 ```
 
-## From NumPy to frameworks
+## 12. لـ PyTorch و TensorFlow
 
 | NumPy | PyTorch | TensorFlow |
 |---|---|---|
@@ -243,12 +321,22 @@ chw.shape                                             # -> (2, 3, 64, 64)
 | `a.mean(axis=0)` | `t.mean(dim=0)` | `tf.reduce_mean(t, axis=0)` |
 | `np.random.default_rng(0)` | `torch.manual_seed(0)` | `tf.random.set_seed(0)` |
 
-Frameworks add **GPU execution** and **automatic differentiation** on top of the same array ideas.
+## Exercises
+
+??? question "1. زوّد L2 regularization على الـ linear regression."
+    `grad_w = 2 * X.T @ err / len(X) + 2 * lam * w`
+
+??? question "2. model بيقول 0 دايماً، و 95% من الداتا 0. الـ accuracy والـ recall؟"
+    accuracy = **95%** و recall = **0**. علشان كده الـ accuracy لوحدها كدّابة.
 
 ## Quick recap
 
-- [x] `X (n_samples, n_features)`, `y (n_samples,)`; shuffle indices with `rng.permutation`.
-- [x] Scale with train statistics only; one-hot with `np.eye(k)[labels]`.
-- [x] Softmax: subtract the max; clip probabilities in log losses.
-- [x] Gradient descent = vectorised forward pass + `X.T @ err`.
-- [x] Broadcasting for pairwise distances; `np.add.at` for confusion matrices.
+- [x] (samples, features).
+- [x] fit على train بس.
+- [x] one-hot بـ `np.eye`.
+- [x] `w -= lr * X.T @ err / n`.
+- [x] softmax بعد طرح الـ max.
+
+## Resources
+
+- [NumPy tutorials: deep learning on MNIST](https://numpy.org/numpy-tutorials/) · [كورس الـ ML هنا](../ml-course/index.md)

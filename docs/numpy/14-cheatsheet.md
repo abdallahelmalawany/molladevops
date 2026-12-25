@@ -7,10 +7,45 @@ tags:
 
 # NumPy Cheat Sheet
 
+!!! abstract "أول 3 أسطر مع أي array غريب"
+    ```python
+    # no-run
+    print(a.shape, a.dtype)
+    print(a[:3])
+    print(np.isnan(a).sum())
+    ```
+
 ```python
 import numpy as np
 rng = np.random.default_rng(42)
 ```
+
+## "عايز أعمل كذا"
+
+| عايز | الكود |
+|---|---|
+| عمود من matrix | `m[:, 0]` |
+| فلترة بشرطين | `a[(a > 0) & (a < 5)]` |
+| if/else على الكل | `np.where(c, x, y)` |
+| vector يبقى عمود | `v[:, None]` |
+| مجموع كل صف | `m.sum(axis=1)` |
+| اقسم كل صف على مجموعه | `m / m.sum(axis=1, keepdims=True)` |
+| عدد اللي بيحققوا شرط | `(a > 0).sum()` |
+| أكبر k | `np.argsort(a)[::-1][:k]` |
+| batch من arrays | `np.stack(list_)` |
+| نسخة مستقلة | `a[1:4].copy()` |
+| نص الـ memory | `a.astype(np.float32)` |
+| لخبط X و y مع بعض | `i = rng.permutation(len(X)); X[i], y[i]` |
+
+## 5 errors هتقابلك
+
+| الرسالة | السبب | الحل |
+|---|---|---|
+| `operands could not be broadcast together` | shapes مش راكبة من اليمين | `[:, None]` أو `keepdims` |
+| `truth value of an array ... is ambiguous` | `and` / `or` أو `if array:` | `&` `|` أو `.any()` / `.all()` |
+| `cannot reshape array of size` | العدد مش مطابق | راجع `a.size`، واستخدم `-1` |
+| `Cannot cast ufunc 'add' output` | `int_arr += 0.5` | `a = a + 0.5` |
+| `module 'numpy' has no attribute 'float_'` | كود NumPy 1 | [الدرس 15](15-numpy2-migration.md) |
 
 ## Create
 
@@ -48,7 +83,7 @@ rng = np.random.default_rng(42)
 | `np.where(c, x, y)` | Element-wise if/else |
 | `a[..., 0]`, `a[:, None]` | Ellipsis, new axis |
 
-## Reshape & combine
+## Reshape و combine
 
 | Code | Effect |
 |---|---|
@@ -73,7 +108,7 @@ rng = np.random.default_rng(42)
 | `np.round(a, 2)`, `np.floor`, `np.ceil`, `np.trunc` | Rounding |
 | `np.isnan(a)`, `np.isclose(a, b)`, `np.allclose(a, b)` | Checks |
 
-## Aggregate (use `axis=`, `keepdims=`)
+## Aggregate
 
 | Code | Effect |
 |---|---|
@@ -85,7 +120,7 @@ rng = np.random.default_rng(42)
 | `np.any`, `np.all`, `np.count_nonzero` | Logic |
 | `np.unique(a, return_counts=True)` | Distinct values |
 
-## Sort & search
+## Sort و search
 
 | Code | Effect |
 |---|---|
@@ -107,7 +142,7 @@ rng = np.random.default_rng(42)
 | `np.linalg.eigh(S)`, `np.linalg.svd(M)` | Eigen / SVD |
 | `np.einsum("ij,jk->ik", A, B)` | Index-notation contraction |
 
-## Random (Generator)
+## Random
 
 | Code | Effect |
 |---|---|
@@ -128,7 +163,7 @@ rng = np.random.default_rng(42)
 | `np.load("big.npy", mmap_mode="r")` | Memory-map |
 | `a.tolist()`, `x.item()` | To Python |
 
-## Removed / renamed in NumPy 2.x
+## اتشال أو اتغير اسمه في NumPy 2
 
 | Old | Use |
 |---|---|

@@ -6,7 +6,13 @@ tags:
 
 # File I/O & Interoperability
 
-## NumPy binary formats (fast, exact)
+!!! abstract "الدرس ده في 30 ثانية"
+    - `.npy` لـ array واحد، و `.npz` لكذا واحد. سريع وبيحفظ الـ dtype والـ shape.
+    - CSV؟ `np.loadtxt`، بس الأحسن **pandas**.
+    - أكبر من الـ RAM؟ **`mmap_mode="r"`**.
+    - `allow_pickle=True` من ملف غريب = ممكن ينفذ كود على جهازك.
+
+## 1. `.npy` و `.npz`
 
 ```python
 import numpy as np
@@ -33,10 +39,10 @@ with np.load(os.path.join(d, "data.npz")) as data:       # lazy, dict-like
 | `.npz` | Several named arrays (zip); `savez_compressed` for smaller files |
 | Text (CSV) | Human-readable, slower, may lose precision |
 
-!!! warning "Security"
-    `np.load` refuses pickled object arrays by default (`allow_pickle=False`). Only set `allow_pickle=True` for files you trust — pickles can execute code.
+!!! danger "pickle"
+    `np.load` بيرفض الـ pickled objects افتراضياً. ماتحطش `allow_pickle=True` لملف من النت.
 
-## Text files (CSV)
+## 2. نصوص
 
 ```python
 import numpy as np
@@ -58,9 +64,25 @@ rec = np.genfromtxt(path, delimiter=",", names=True)
 rec["score"]                                     # -> array([85.5 , 90.  , 77.25])
 ```
 
-For real tabular data with mixed types and missing values, use **pandas** (`pd.read_csv`) and convert with `.to_numpy()`.
+## 3. أكبر من الـ RAM
 
-## Memory-mapped files (bigger than RAM)
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 240" role="img" aria-label="Memory mapping reads only what you touch">
+<marker id="m101" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="30" y="40" width="260" height="150" rx="3"/><text class="vz-label" x="160" y="111.5" text-anchor="middle">big.npy on disk</text><text class="vz-sub" x="160" y="129.5" text-anchor="middle">40 GB</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="480" y="60" width="200" height="110" rx="3"/><text class="vz-label" x="580" y="111.5" text-anchor="middle">RAM</text><text class="vz-sub" x="580" y="129.5" text-anchor="middle">8 GB</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="480,115 293,115" marker-end="url(#m101)"/></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="385" y="100" text-anchor="middle">mmap</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-kernel" x="60" y="135" width="80" height="36" rx="3"/><text class="vz-label" x="100" y="158" text-anchor="middle">rows 0-9</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow-accent vz-dash" points="140,153 477,153" marker-end="url(#m101)"/></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="225" text-anchor="middle">only these pages are loaded</text></g>
+</svg>
+<ol class="mld-captions">
+<li>ملف 40 GB.</li>
+<li>عندك 8 GB. <code>np.load</code> العادية هتقع.</li>
+<li>مع <b>memmap</b> بيجيب من الـ disk الجزء اللي لمسته بس.</li>
+</ol>
+</div>
 
 ```python
 import numpy as np
@@ -79,9 +101,15 @@ np.save(path + ".npy", np.zeros((1000, 100)))
 lazy = np.load(path + ".npy", mmap_mode="r")      # reads pages on demand
 ```
 
-## Interoperability
+<div class="mld-quiz" data-answer="1">
+<p class="q"><code>np.load("big.npy", mmap_mode="r").mean()</code> على ملف 40 GB و RAM 8 GB؟</p>
+<button>هيقع</button>
+<button>هيشتغل، بس لازم يقرا الملف كله من الـ disk</button>
+<button>هيرجّع متوسط جزء</button>
+<p class="why">الـ OS بيدخّل ويخرّج pages. شغال بس بطيء.</p>
+</div>
 
-### pandas
+## 4. pandas
 
 ```python
 import numpy as np
@@ -93,7 +121,9 @@ df["z"] = np.sqrt(df["x"])          # ufuncs work on Series
 back = pd.DataFrame(arr, columns=["x", "y"])
 ```
 
-### Python lists & scalars
+DataFrame فيه نصوص؟ `to_numpy()` هيرجّع `object` بطيء. اختار الأعمدة الرقمية الأول.
+
+## 5. Python
 
 ```python
 import numpy as np
@@ -104,7 +134,9 @@ a[0, 0].item()           # -> 1                  Python int
 float(np.float32(1.5))   # -> 1.5
 ```
 
-### Deep-learning frameworks & DLPack
+`json.dumps` بيقول `Object of type int64 is not JSON serializable`؟ `.item()` أو `.tolist()`.
+
+## 6. PyTorch و DLPack
 
 ```python
 # no-run — requires PyTorch
@@ -120,13 +152,13 @@ t2 = torch.from_dlpack(a)      # zero-copy exchange via the DLPack protocol
 a2 = np.from_dlpack(t)         # works with PyTorch, JAX, CuPy, TensorFlow…
 ```
 
-- **DLPack** is the standard for zero-copy array exchange between libraries.
-- GPU tensors must be moved to CPU first (`t.cpu().numpy()`).
-- **CuPy** offers a NumPy-compatible API on NVIDIA GPUs; **JAX** offers `jax.numpy`.
+- `torch.from_numpy(a)` **بيشارك الـ memory**: عدّلت واحد، التاني اتعدّل. عايز نسخة؟ `torch.tensor(a)`.
+- على GPU: `t.cpu().numpy()` الأول. وعليه gradient؟ `t.detach().cpu().numpy()`.
+- **CuPy** نفس الـ API على GPU، و **JAX** فيه `jax.numpy`.
 
-### The Array API standard
+### Array API
 
-NumPy 2 implements the Python **Array API standard** in its main namespace, so code written against it can run on NumPy, CuPy, PyTorch or JAX arrays:
+كود واحد يشتغل على NumPy و CuPy و PyTorch:
 
 ```python
 import numpy as np
@@ -139,7 +171,7 @@ def softmax(x):
 softmax(np.array([1.0, 2.0, 3.0])).round(3)   # -> array([0.09 , 0.245, 0.665])
 ```
 
-### Images
+## 7. صور
 
 ```python
 # no-run — requires Pillow
@@ -151,9 +183,30 @@ gray = img.mean(axis=2).astype(np.uint8)
 Image.fromarray(gray).save("gray.png")
 ```
 
+## Exercises
+
+??? question "1. احفظ X_train و y_train في ملف واحد مضغوط، ورجّعهم."
+    ```python
+    import numpy as np
+    import tempfile, os
+    f = os.path.join(tempfile.mkdtemp(), "train.npz")
+    np.savez_compressed(f, X=np.zeros((5, 2)), y=np.arange(5))
+    with np.load(f) as d:
+        shapes = d["X"].shape, d["y"].shape
+    shapes                 # -> ((5, 2), (5,))
+    ```
+
+??? question "2. بتبعت prediction من API وطلع error JSON."
+    `return {"pred": y_pred.tolist()}`.
+
 ## Quick recap
 
-- [x] `np.save/load` (.npy), `np.savez[_compressed]` (.npz); `allow_pickle=False` by default.
-- [x] `np.savetxt`, `np.loadtxt`, `np.genfromtxt` for text; pandas for messy tables.
-- [x] `np.memmap` / `np.load(mmap_mode="r")` for data larger than RAM.
-- [x] `df.to_numpy()`, `a.tolist()`, `.item()`; `torch.from_numpy` / DLPack for zero-copy exchange.
+- [x] `.npy` / `.npz`، و `allow_pickle=False`.
+- [x] pandas للجداول.
+- [x] memmap للكبير.
+- [x] `.tolist()` و `.item()` للـ JSON.
+- [x] `from_numpy` بيشارك الـ memory.
+
+## Resources
+
+- [Input and output](https://numpy.org/doc/stable/reference/routines.io.html) · [Interoperability](https://numpy.org/doc/stable/user/basics.interoperability.html)
