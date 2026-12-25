@@ -7,15 +7,13 @@ tags:
 
 # SLAs & Service Lifecycle
 
-## Service Level Agreements (SLAs)
+!!! abstract "الدرس ده في 30 ثانية"
+    - SLA = وعد بنسبة تشغيل. مااتحققش؟ **خصم**، مش تعويض خساير.
+    - **99.9%** ≈ 43 دقيقة وقوع في الشهر. **99.99%** ≈ 4 دقايق.
+    - خدمتين معتمدين على بعض؟ **اضرب** النسبتين، والنتيجة أقل من الاتنين.
+    - **Preview و Free: مفيش SLA.**
 
-- Microsoft's formal **commitment for uptime and connectivity** of each service, published in the *Service Level Agreements for Online Services* document.
-- Expressed as a percentage of monthly availability: 99.9%, 99.95%, 99.99%…
-- Each service has its own SLA; many depend on configuration (tier, redundancy, number of instances).
-- **Free services and preview features have no SLA.**
-- If Microsoft misses the SLA, you can claim **service credits** (a percentage of the monthly fee) — you must request them.
-
-### Downtime per month
+## 1. الأرقام
 
 | SLA | Max downtime / month |
 |---|---|
@@ -26,53 +24,94 @@ tags:
 | 99.99% | ~4 m 23 s |
 | 99.999% | ~26 s |
 
-### Example VM SLAs
-
-| Deployment | SLA |
+| VM | SLA |
 |---|---|
-| Single VM with Premium SSD/Ultra disks | 99.9% |
-| Two or more VMs in an **availability set** | 99.95% |
-| Two or more VMs across **availability zones** | 99.99% |
+| واحدة بـ Premium SSD | 99.9% |
+| 2+ في availability set | 99.95% |
+| 2+ على zones مختلفة | 99.99% |
 
-### Composite SLA
+## 2. Composite SLA
 
-When services depend on each other, multiply their SLAs:
+<div class="mld-stepper" data-interval="3600">
+<svg viewBox="0 0 720 280" role="img" aria-label="Composite SLA">
+<marker id="m121" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-app" x="40" y="40" width="160" height="60" rx="3"/><text class="vz-label" x="120" y="66.5" text-anchor="middle">Web app</text><text class="vz-sub" x="120" y="84.5" text-anchor="middle">99.95%</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-app" x="300" y="40" width="160" height="60" rx="3"/><text class="vz-label" x="380" y="66.5" text-anchor="middle">SQL Database</text><text class="vz-sub" x="380" y="84.5" text-anchor="middle">99.99%</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="200,70 297,70" marker-end="url(#m121)"/></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="590" y="75" text-anchor="middle">99.94%</text></g>
+<g data-only="2"><text class="vz-sub" x="590" y="97" text-anchor="middle">0.9995 x 0.9999</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="40" y="160" width="160" height="60" rx="3"/><text class="vz-label" x="120" y="186.5" text-anchor="middle">Web app</text><text class="vz-sub" x="120" y="204.5" text-anchor="middle">region 2</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="300" y="160" width="160" height="60" rx="3"/><text class="vz-label" x="380" y="186.5" text-anchor="middle">SQL Database</text><text class="vz-sub" x="380" y="204.5" text-anchor="middle">region 2</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="200,190 297,190" marker-end="url(#m121)"/></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="590" y="130" text-anchor="middle">99.99996%</text></g>
+<g data-only="3"><text class="vz-sub" x="590" y="152" text-anchor="middle">1 - 0.0006 x 0.0006</text></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="262" text-anchor="middle">both regions must fail at the same time</text></g>
+</svg>
+<ol class="mld-captions">
+<li>الـ app لوحده 99.95%.</li>
+<li>بس محتاج database. الاتنين لازم يشتغلوا: <b>اضرب</b>. بقت 99.94%، أقل من أي واحد فيهم.</li>
+<li>نسخة تانية في region تانية؟ لازم الاتنين يقعوا مع بعض. الرقم بيطلع جداً (من غير حساب الـ failover نفسه).</li>
+</ol>
+</div>
 
-- Web app **99.95%** × SQL Database **99.99%** = **99.94%** (lower than either).
-- Adding **redundancy** (e.g. a second region with failover) raises availability: P(both down) = (1 − 0.9994)² → ≈ **99.99996%** (ignoring the failover mechanism's own SLA).
+كل حاجة تزوّدها **على التوالي** بتقلل. كل نسخة **على التوازي** بتزوّد.
 
-### Factors that increase availability
+الـ SLA وعد مالي. إنت محتاج تصميم: **RTO** (ترجع في قد إيه) و **RPO** (تخسر داتا قد إيه).
 
-- Choose tiers/SKUs with higher SLAs.
-- Use **availability zones**, multiple instances, zone-redundant services.
-- Use **multi-region** designs and disaster recovery (Azure Site Recovery, geo-replication).
-- Remember: the SLA is a promise of compensation, not a guarantee — design for your own **availability targets (SLOs)**, **RTO** and **RPO**.
+<div class="mld-quiz" data-answer="1">
+<p class="q">99.9% × 99.95% = ؟</p>
+<button>99.95%</button>
+<button>99.85%</button>
+<button>99.9%</button>
+<p class="why">0.999 × 0.9995 = 0.9985.</p>
+</div>
 
-## Service lifecycle
+## 3. عمر الخدمة
 
-```mermaid
-flowchart LR
-    PP[Private preview<br/>selected customers] --> PUB[Public preview<br/>all customers, no SLA]
-    PUB --> GA[General availability<br/>SLA, support]
-    GA --> RET[Retirement<br/>advance notice]
-```
+<div class="mld-stepper" data-interval="3000">
+<svg viewBox="0 0 720 190" role="img" aria-label="Azure service lifecycle">
+<marker id="m122" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="15" y="60" width="150" height="60" rx="3"/><text class="vz-label" x="90" y="86.5" text-anchor="middle">Private preview</text><text class="vz-sub" x="90" y="104.5" text-anchor="middle">by invitation</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="195" y="60" width="150" height="60" rx="3"/><text class="vz-label" x="270" y="86.5" text-anchor="middle">Public preview</text><text class="vz-sub" x="270" y="104.5" text-anchor="middle">no SLA</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="165,90 192,90" marker-end="url(#m122)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="375" y="60" width="150" height="60" rx="3"/><text class="vz-label" x="450" y="86.5" text-anchor="middle">GA</text><text class="vz-sub" x="450" y="104.5" text-anchor="middle">SLA + support</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="345,90 372,90" marker-end="url(#m122)"/></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-kernel" x="555" y="60" width="150" height="60" rx="3"/><text class="vz-label" x="630" y="86.5" text-anchor="middle">Retirement</text><text class="vz-sub" x="630" y="104.5" text-anchor="middle">advance notice</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="525,90 552,90" marker-end="url(#m122)"/></g>
+</svg>
+<ol class="mld-captions">
+<li>ناس مختارة بتجرّب.</li>
+<li>الكل يجرّب، بس <b>من غير SLA</b>. ماتحطهاش في production.</li>
+<li><b>General Availability</b>: مدعومة رسمياً.</li>
+<li>هتتقفل؟ بيبلّغوا قبلها، عادة <b>12 شهر</b>.</li>
+</ol>
+</div>
 
-| Stage | Notes |
-|---|---|
-| **Private preview** | Limited audience by invitation |
-| **Public preview** | Anyone can try (portal "Preview" label); **no SLA**, limited support, may change; covered by *Supplemental Terms of Use for Previews* |
-| **General availability (GA)** | Fully supported, SLA applies; rolled out region by region |
-| **Retirement** | Under the Modern Lifecycle Policy, Microsoft typically gives at least **12 months' notice** before retiring a service without a replacement (shorter notice for some features/security reasons) |
+تابع: [Azure Updates](https://azure.microsoft.com/updates/)، و retirement workbook في Advisor.
 
-Track changes:
+<div class="mld-quiz" data-answer="1">
+<p class="q">feature في public preview وقعت وبوّظت production. تطالب بإيه؟</p>
+<button>service credits</button>
+<button>ولا حاجة</button>
+<button>استرداد كامل</button>
+<p class="why">الـ previews من غير SLA.</p>
+</div>
 
-- **Azure Updates** — <https://azure.microsoft.com/updates/> — new features, previews, GA and retirements (RSS feed, filters).
-- **Retirement workbooks** in Azure Advisor show retiring services in your subscriptions.
-- Enable previews per subscription in **Preview features** in the portal.
+## Exercises
+
+??? question "1. app = Front Door (99.99) + App Service (99.95) + SQL (99.99). الـ composite؟"
+    0.9999 × 0.9995 × 0.9999 ≈ **99.93%** (حوالي 30 دقيقة في الشهر).
+
+??? question "2. الخدمة وقعت وعديت الـ SLA. الفلوس بترجع لوحدها؟"
+    لأ. لازم **تطلب** service credits، وهي نسبة من فاتورة الخدمة دي بس.
 
 ## Quick recap
 
-- [x] SLA = uptime commitment per service; credits if missed; none for free/preview.
-- [x] 99.9% ≈ 43 min/month, 99.99% ≈ 4 min/month.
-- [x] Composite SLA = multiply; redundancy raises availability.
-- [x] Lifecycle: private preview → public preview (no SLA) → GA → retirement (advance notice); watch Azure Updates.
+- [x] 99.9 = 43 دقيقة · 99.99 = 4 دقايق.
+- [x] توالي = اضرب. توازي = يزيد.
+- [x] Free و preview من غير SLA.
+- [x] private ← public preview ← GA ← retirement.
+
+## Resources
+
+- [SLA documents](https://www.microsoft.com/licensing/docs/view/Service-Level-Agreements-SLA-for-Online-Services) · [Azure updates](https://azure.microsoft.com/updates/)

@@ -1,6 +1,6 @@
 // Tag the page with its top-level section (terraform, kubernetes, azure, numpy, pandas, ml-course, vector-db)
 // so CSS can apply a per-tool accent colour. Re-runs on instant navigation.
-var MLD_RTL_SECTIONS = ["vector-db", "linux", "terraform", "kubernetes"];          // sections written in Egyptian Arabic + English
+var MLD_RTL_SECTIONS = ["vector-db", "linux", "terraform", "kubernetes", "azure"];          // sections written in Egyptian Arabic + English
 var MLD_ARABIC = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
 
 function mldSetSection() {

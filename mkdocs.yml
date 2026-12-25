@@ -198,28 +198,27 @@ nav:
   - Azure:
       - azure/index.md
       - Foundations:
-          - Cloud Concepts: azure/01-cloud-concepts.md
-          - Azure Architecture: azure/02-architecture.md
+          - "01 · Cloud concepts": azure/01-cloud-concepts.md
+          - "02 · Azure architecture": azure/02-architecture.md
       - Core Services:
-          - Compute: azure/03-compute.md
-          - Networking: azure/04-networking.md
-          - Storage: azure/05-storage.md
-          - Databases: azure/06-databases.md
+          - "03 · Compute": azure/03-compute.md
+          - "04 · Networking": azure/04-networking.md
+          - "05 · Storage": azure/05-storage.md
+          - "06 · Databases": azure/06-databases.md
       - Identity & Security:
-          - Identity & Access: azure/07-identity.md
-          - Security: azure/08-security.md
-      - Management & Governance:
-          - Governance & Compliance: azure/09-governance-compliance.md
-          - Management & Monitoring Tools: azure/10-management-tools.md
-          - Cost Management: azure/11-cost-management.md
-          - SLAs & Service Lifecycle: azure/12-sla-lifecycle.md
-      - Solutions:
-          - IoT, Data, AI & DevOps: azure/13-solutions.md
+          - "07 · Identity & access": azure/07-identity.md
+          - "08 · Security": azure/08-security.md
+      - Management:
+          - "09 · Governance": azure/09-governance-compliance.md
+          - "10 · Management tools": azure/10-management-tools.md
+          - "11 · Cost": azure/11-cost-management.md
+          - "12 · SLAs & lifecycle": azure/12-sla-lifecycle.md
+          - "13 · IoT, data, AI & DevOps": azure/13-solutions.md
       - Practice & Exam:
-          - Hands-on Labs: azure/14-labs.md
-          - Azure CLI Cheat Sheet: azure/15-cheatsheet.md
-          - AZ-900 Exam Guide: azure/16-exam.md
-          - What Changed vs. the Course: azure/17-changes.md
+          - "14 · Labs": azure/14-labs.md
+          - "15 · CLI cheat sheet": azure/15-cheatsheet.md
+          - "16 · AZ-900 guide": azure/16-exam.md
+          - "17 · What changed": azure/17-changes.md
   - NumPy:
       - numpy/index.md
       - Basics:

@@ -9,22 +9,57 @@ tags:
 
 <span class="exam-tag">AZ-900 · Architecture & services</span>
 
-## Choosing a compute type
+!!! abstract "الدرس ده في 30 ثانية"
+    - محتاج الـ OS؟ **VM**. عندك web app بس؟ **App Service**. كود بيشتغل على event؟ **Functions**.
+    - container واحد؟ **ACI**. microservices من غير Kubernetes؟ **Container Apps**. Kubernetes كامل؟ **AKS**.
+    - **Availability set** = racks · **Zones** = datacenters · **Scale set** = بيكبر لوحده.
+    - VM متوقفة **deallocated**: مابتدفعش compute، بس بتدفع الـ disk.
 
-| Need | Service | Model |
-|---|---|---|
-| Full OS control, lift-and-shift | **Virtual Machines** | IaaS |
-| Many identical VMs that autoscale | **VM Scale Sets** | IaaS |
-| Remote desktops & apps for users | **Azure Virtual Desktop** | Desktop-as-a-service |
-| Host web apps/APIs without managing servers | **App Service** | PaaS |
-| Run one container quickly | **Azure Container Instances (ACI)** | PaaS / serverless containers |
-| Microservices in containers, scale to zero | **Azure Container Apps** | Serverless containers |
-| Full Kubernetes | **Azure Kubernetes Service (AKS)** | Managed Kubernetes |
-| Event-driven code | **Azure Functions** | Serverless |
-| Low-code workflows & integrations | **Logic Apps** | Serverless |
-| Large-scale parallel/HPC jobs | **Azure Batch** | PaaS |
+## 1. تختار إيه؟
 
-### Containers vs. VMs vs. functions
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 300" role="img" aria-label="Choosing a compute service">
+<marker id="m031" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="20" y="20" width="200" height="50" rx="3"/><text class="vz-label" x="120" y="50" text-anchor="middle">Need the OS itself?</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-kernel" x="500" y="20" width="200" height="50" rx="3"/><text class="vz-label" x="600" y="41.5" text-anchor="middle">Virtual Machines</text><text class="vz-sub" x="600" y="59.5" text-anchor="middle">IaaS</text></g>
+<g data-step="1" class="keep"><polyline class="vz-arrow" points="220,45 497,45" marker-end="url(#m031)"/></g>
+<g data-only="1"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="36" text-anchor="middle">yes</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-hw" x="20" y="90" width="200" height="50" rx="3"/><text class="vz-label" x="120" y="120" text-anchor="middle">Have a container?</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="500" y="90" width="200" height="50" rx="3"/><text class="vz-label" x="600" y="120" text-anchor="middle">ACI / Container Apps / AKS</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="120,70 120,87" marker-end="url(#m031)"/></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="220,115 497,115" marker-end="url(#m031)"/></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="106" text-anchor="middle">yes</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-hw" x="20" y="160" width="200" height="50" rx="3"/><text class="vz-label" x="120" y="190" text-anchor="middle">A web app or API?</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="500" y="160" width="200" height="50" rx="3"/><text class="vz-label" x="600" y="181.5" text-anchor="middle">App Service</text><text class="vz-sub" x="600" y="199.5" text-anchor="middle">PaaS</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="120,140 120,157" marker-end="url(#m031)"/></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="220,185 497,185" marker-end="url(#m031)"/></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="176" text-anchor="middle">yes</text></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-hw" x="20" y="230" width="200" height="50" rx="3"/><text class="vz-label" x="120" y="260" text-anchor="middle">Runs only on events?</text></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-app" x="500" y="230" width="200" height="50" rx="3"/><text class="vz-label" x="600" y="251.5" text-anchor="middle">Functions / Logic Apps</text><text class="vz-sub" x="600" y="269.5" text-anchor="middle">serverless</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="120,210 120,227" marker-end="url(#m031)"/></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="220,255 497,255" marker-end="url(#m031)"/></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="246" text-anchor="middle">yes</text></g>
+</svg>
+<ol class="mld-captions">
+<li>محتاج تتحكم في الـ OS أو بتنقل سيرفر قديم زي ما هو؟ <b>VM</b>.</li>
+<li>الـ app في container؟ اختار حسب التعقيد.</li>
+<li>موقع أو API؟ <b>App Service</b> وماتشيلش هم سيرفرات.</li>
+<li>بيشتغل لما حاجة تحصل؟ <b>Functions</b> بكود، أو <b>Logic Apps</b> برسم.</li>
+</ol>
+</div>
+
+| محتاج | الخدمة |
+|---|---|
+| OS كامل، lift-and-shift | **Virtual Machines** |
+| VMs متشابهة بتكبر لوحدها | **VM Scale Sets** |
+| desktop عن بعد للموظفين | **Azure Virtual Desktop** |
+| web app / API | **App Service** |
+| container واحد بسرعة | **Container Instances (ACI)** |
+| microservices وتنزل لصفر | **Container Apps** |
+| Kubernetes | **AKS** |
+| كود على event | **Functions** |
+| workflow من غير كود | **Logic Apps** |
+| آلاف المهام المتوازية | **Azure Batch** |
 
 | | Virtual machine | Container | Function |
 |---|---|---|---|
@@ -35,77 +70,97 @@ tags:
 | Billing | Per second while running | Per second (ACI/Container Apps) or per node (AKS) | Per execution / per usage |
 | Best for | Legacy, custom OS needs | Microservices, portability | Short event-driven tasks |
 
-## Virtual Machines (IaaS)
+## 2. Virtual Machines
 
-- Software emulation of a computer: vCPU, RAM, disks, network.
-- Windows or Linux; marketplace images (plain OS or with software pre-installed) or your own custom images.
-- You control and **patch** the OS → most control, most responsibility.
-- Use cases: lift-and-shift, test/dev, custom software, full control needs.
-- **Sizes/families**: general purpose (B, D), compute optimised (F), memory optimised (E, M), storage optimised (L), GPU (N), HPC (H).
-- Stopped (deallocated) VMs **don't incur compute cost**, but disks still cost.
+محتاجة 4 حاجات على الأقل: **size** · **disk** · **VNet/subnet** · **NIC**. واختياري: public IP و NSG.
 
-### Resources a VM needs
+العائلات: general (**B, D**) · compute (**F**) · memory (**E, M**) · storage (**L**) · GPU (**N**) · HPC (**H**).
 
-| Resource | Purpose |
-|---|---|
-| **Size** (CPU/RAM) | Compute capacity |
-| **Managed disks** | OS disk (+ optional data disks; temporary disk on many sizes) |
-| **Virtual network + subnet** | Private IP connectivity |
-| **Network interface (NIC)** | Connects the VM to the subnet |
-| **Public IP** (optional) | Internet reachability |
-| **Network security group** (optional) | Traffic filtering |
+!!! warning "Stopped مش زي Deallocated"
+    Shutdown من جوه الـ Windows = VM واقفة بس **محجوزة وبتدفع**. لازم **Stop (deallocate)** من الـ portal أو `az vm deallocate`. والـ disks بتتحاسب في الحالتين.
 
-### VM availability options
+### تحميها إزاي؟
 
-| Option | Protects against | Notes |
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 280" role="img" aria-label="Availability set, zones, scale set">
+<marker id="m032" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-only="1"><text class="vz-label" x="360" y="30" text-anchor="middle">Availability set: one datacenter</text></g>
+<g data-only="1"><rect x="60" y="50" width="180" height="180" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="70" y="68">fault domain 0</text></g>
+<g data-only="1"><rect x="270" y="50" width="180" height="180" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="280" y="68">fault domain 1</text></g>
+<g data-only="1"><rect x="480" y="50" width="180" height="180" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="490" y="68">fault domain 2</text></g>
+<g data-only="1"><rect class="vz-box vz-app" x="90" y="110" width="120" height="60" rx="3"/><text class="vz-label" x="150" y="145" text-anchor="middle">VM 1</text></g>
+<g data-only="1"><rect class="vz-box vz-app" x="300" y="110" width="120" height="60" rx="3"/><text class="vz-label" x="360" y="145" text-anchor="middle">VM 2</text></g>
+<g data-only="1"><rect class="vz-box vz-app" x="510" y="110" width="120" height="60" rx="3"/><text class="vz-label" x="570" y="145" text-anchor="middle">VM 3</text></g>
+<g data-only="1"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="262" text-anchor="middle">a rack fails: 1 VM lost</text></g>
+<g data-only="2"><text class="vz-label" x="360" y="30" text-anchor="middle">Availability zones: separate buildings</text></g>
+<g data-only="2"><rect x="60" y="50" width="180" height="180" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="70" y="68">zone 1</text></g>
+<g data-only="2"><rect x="270" y="50" width="180" height="180" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="280" y="68">zone 2</text></g>
+<g data-only="2"><rect x="480" y="50" width="180" height="180" rx="3" fill="none" class="vz-arrow" stroke-dasharray="5 5"/><text class="vz-sub" x="490" y="68">zone 3</text></g>
+<g data-only="2"><rect class="vz-box vz-app" x="90" y="110" width="120" height="60" rx="3"/><text class="vz-label" x="150" y="145" text-anchor="middle">VM 1</text></g>
+<g data-only="2"><rect class="vz-box vz-app" x="300" y="110" width="120" height="60" rx="3"/><text class="vz-label" x="360" y="145" text-anchor="middle">VM 2</text></g>
+<g data-only="2"><rect class="vz-box vz-app" x="510" y="110" width="120" height="60" rx="3"/><text class="vz-label" x="570" y="145" text-anchor="middle">VM 3</text></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="262" text-anchor="middle">a datacenter fails: 1 VM lost, 99.99% SLA</text></g>
+<g data-only="3"><text class="vz-label" x="360" y="30" text-anchor="middle">VM Scale Set: count follows the load</text></g>
+<g data-only="3"><rect class="vz-box vz-app" x="60" y="110" width="100" height="60" rx="3"/><text class="vz-label" x="110" y="145" text-anchor="middle">VM 1</text></g>
+<g data-only="3"><rect class="vz-box vz-app" x="180" y="110" width="100" height="60" rx="3"/><text class="vz-label" x="230" y="145" text-anchor="middle">VM 2</text></g>
+<g data-only="3"><rect class="vz-box vz-shell" x="300" y="110" width="100" height="60" rx="3"/><text class="vz-label" x="350" y="136.5" text-anchor="middle">VM 3</text><text class="vz-sub" x="350" y="154.5" text-anchor="middle">new</text></g>
+<g data-only="3"><rect class="vz-box vz-shell" x="420" y="110" width="100" height="60" rx="3"/><text class="vz-label" x="470" y="136.5" text-anchor="middle">VM 4</text><text class="vz-sub" x="470" y="154.5" text-anchor="middle">new</text></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="262" text-anchor="middle">CPU over 70%: added automatically</text></g>
+</svg>
+<ol class="mld-captions">
+<li><b>Availability set</b>: racks مختلفة (fault domains لحد 3)، وتحديثات على دفعات (update domains لحد 20). من غير تكلفة زيادة.</li>
+<li><b>Zones</b>: مباني مختلفة. SLA أعلى.</li>
+<li><b>Scale set</b>: نفس الـ VM بعدد بيتغير. وينفع تمتد على zones.</li>
+</ol>
+</div>
+
+<div class="mld-quiz" data-answer="1">
+<p class="q">عندك 2 VMs وعايز أعلى SLA جوه region واحدة. تختار؟</p>
+<button>availability set</button>
+<button>availability zones</button>
+<button>scale set في zone واحدة</button>
+<p class="why">zones = 99.99%، والـ set = 99.95%.</p>
+</div>
+
+### Azure Virtual Desktop
+
+Windows desktop على Azure بتدخله من أي جهاز. الميزة: **multi-session** (ناس كتير على VM واحدة). والداتا مابتنزلش على جهاز الموظف. (كان اسمه Windows Virtual Desktop.)
+
+## 3. App Service
+
+ترفع كود (.NET, Java, Node, Python, PHP) أو container، وهو عليه الباقي: autoscale، TLS، deployment slots، CI/CD.
+
+بتدفع على الـ **App Service plan** (الحجم والعدد)، مش على عدد الـ apps. 5 apps على نفس الـ plan = نفس السعر.
+
+**Deployment slots**: ترفع على staging، تجرّب، وتعمل **swap** في ثانية. غلط؟ swap تاني.
+
+## 4. Containers
+
+| | إيه | إمتى |
 |---|---|---|
-| **Availability set** | Rack/hardware failure and planned maintenance within one datacenter | VMs spread over **fault domains** (separate power/network racks, up to 3) and **update domains** (rebooted one at a time, up to 20). No extra cost |
-| **Availability zones** | Datacenter failure | Place VMs in different zones — higher SLA |
-| **VM Scale Sets** | Load & failures | Identical (or flexible) VMs, **autoscale** on metrics/schedule, can span zones, work with load balancers |
+| **ACI** | container من غير أي إدارة، بالثانية | job سريعة، تجربة |
+| **Container Apps** | Kubernetes مستخبي: autoscale، **لصفر**، revisions | microservices من غير فريق platform |
+| **AKS** | Kubernetes كامل، والـ control plane على Azure | محتاج تحكم كامل — [كورس Kubernetes](../kubernetes/index.md) |
 
-### Azure Virtual Desktop (AVD)
+والـ images في **Azure Container Registry (ACR)**.
 
-- Desktop and app virtualisation running in Azure; users connect from any device.
-- **Windows 11/10 Enterprise multi-session** — many users on one VM (cost-efficient).
-- Host pools (pooled or personal), centralised security with Microsoft Entra ID, MFA and Conditional Access; no data on the user's device.
+<div class="mld-quiz" data-answer="1">
+<p class="q">فريق من 3 مطورين وعنده 6 microservices، ومفيش حد فيهم يعرف Kubernetes. الأنسب؟</p>
+<button>AKS</button>
+<button>Container Apps</button>
+<button>6 VMs</button>
+<p class="why">autoscale و scale-to-zero و traffic splitting من غير ما حد يفتح kubectl.</p>
+</div>
 
-!!! warning "Renamed"
-    **Windows Virtual Desktop** was renamed **Azure Virtual Desktop** (2021).
+## 5. Functions و Logic Apps
 
-## App Service (PaaS)
+| | Functions | Logic Apps |
+|---|---|---|
+| بتعملها | بكود | بالرسم |
+| الـ state | stateless (إلا Durable) | stateful |
+| لـ | منطق خاص بيك | توصيل خدمات ببعض (1,400+ connector) |
 
-- Fully managed hosting for **web apps, REST APIs, mobile back ends**; also Web App for Containers.
-- Languages: .NET, Java, Node.js, Python, PHP (Windows/Linux).
-- Built-in **autoscale**, deployment slots (staging → swap), custom domains/TLS, authentication, CI/CD from GitHub/Azure DevOps.
-- Runs on an **App Service plan** (defines region, instance size and count — the thing you pay for).
-
-## Containers
-
-### Azure Container Instances (ACI)
-
-- Run a container **without managing VMs or orchestrators** — fastest, simplest way.
-- Per-second billing; good for simple apps, task automation, build jobs, burst from AKS (virtual nodes).
-
-### Azure Container Apps
-
-- **Serverless platform for microservices** built on Kubernetes (KEDA, Dapr, Envoy) without exposing Kubernetes.
-- Autoscale on HTTP/events, **scale to zero**, revisions & traffic splitting, jobs.
-
-### Azure Kubernetes Service (AKS)
-
-- Managed Kubernetes: Azure runs the control plane; you manage node pools and workloads.
-- Integrations: Entra ID, Azure CNI, Azure Monitor, Azure Container Registry, cluster autoscaler, KEDA.
-- See the [Kubernetes section](../kubernetes/index.md).
-
-**Azure Container Registry (ACR)** stores and manages private container images and Helm charts.
-
-## Serverless & integration
-
-### Azure Functions
-
-- Run small pieces of code in response to **triggers**: HTTP, timer, queue, Blob, Event Grid, Service Bus, Cosmos DB…
-- Languages: C#, JavaScript/TypeScript, Python, Java, PowerShell (+ custom handlers).
-- **Stateless** by default; **Durable Functions** add stateful orchestration.
+الـ function بتشتغل بـ **trigger**: HTTP، timer، queue، Blob، Event Grid، Service Bus، Cosmos DB.
 
 | Hosting plan | Notes | Timeout (default / max) |
 |---|---|---|
@@ -115,38 +170,30 @@ tags:
 | **Dedicated (App Service plan)** | Predictable cost, run on existing plan | 30 min / unbounded (Always On) |
 | **Container Apps** | Functions in containers | 30 min / unbounded |
 
-HTTP-triggered functions must respond within **230 seconds** regardless of plan.
+- الـ HTTP function لازم ترد في **230 ثانية** مهما كانت الخطة.
+- Linux على الـ Consumption plan بتقف **30 سبتمبر 2028** ← Flex Consumption.
 
-!!! warning "Retiring: Linux Consumption plan"
-    Hosting Functions on **Linux in the Consumption plan** retires on **30 Sep 2028** — migrate to **Flex Consumption**.
+**Azure Batch**: rendering و simulations و transcoding على pool من VMs. **Azure Marketplace**: images و خدمات جاهزة من شركات، وبتتحاسب على فاتورتك.
 
-### Logic Apps
+## Exercises
 
-- **Low-code / no-code workflow** automation designed in a visual designer.
-- **1,400+ connectors** (Microsoft 365, Salesforce, SAP, SQL, Service Bus…) plus on-prem data gateway.
-- Plans: Consumption (multi-tenant, per action) and Standard (single-tenant, VNet).
+??? question "1. موقع محتاج نسخة تجربة وتحوّل ليها من غير توقف، ومن غير إدارة OS."
+    App Service + deployment slot + swap.
 
-| | Functions | Logic Apps |
-|---|---|---|
-| Approach | Code-first | Designer-first (workflow) |
-| State | Stateless (Durable for state) | Stateful workflows |
-| Best for | Custom logic, compute | Integrations, orchestration between services |
+??? question "2. كل ما صورة تترفع على Blob، تتصغّر. الأرخص؟"
+    Azure Function بـ Blob / Event Grid trigger. بتدفع على التنفيذ بس.
 
-### Azure Batch
-
-- Run **large-scale parallel and HPC** jobs (rendering, media transcoding, simulations, OCR).
-- Batch creates and manages pools of VMs, schedules tasks, scales the pool; you pay only for the underlying compute.
-
-## Azure Marketplace
-
-- Catalogue of thousands of certified apps and services from Microsoft and partners (VM images, firewalls, databases, SaaS).
-- Deploy in a few clicks; charges appear on your Azure bill.
+??? question "3. قفلت الـ VM من جوه Linux بـ `shutdown` والفاتورة لسه شغالة."
+    لازم `az vm deallocate`. وحتى بعدها الـ disk والـ public IP بيتحاسبوا.
 
 ## Quick recap
 
-- [x] VMs = IaaS, most control; resources: size, disks, VNet/subnet, NIC, (public IP, NSG).
-- [x] Availability sets (fault/update domains) < availability zones < multi-region.
-- [x] VM Scale Sets autoscale identical VMs.
-- [x] App Service = PaaS web hosting; ACI = single containers; Container Apps = serverless microservices; AKS = managed Kubernetes.
-- [x] Functions (code, triggers) vs Logic Apps (low-code workflows); Batch for HPC.
-- [x] AVD = virtual desktops with multi-session Windows.
+- [x] VM = IaaS: size + disk + VNet + NIC.
+- [x] set (rack) < zones (datacenter) < multi-region.
+- [x] App Service = PaaS، والدفع على الـ plan.
+- [x] ACI بسيط · Container Apps serverless · AKS كامل.
+- [x] Functions كود، Logic Apps رسم، Batch لـ HPC.
+
+## Resources
+
+- [Choose a compute service](https://learn.microsoft.com/azure/architecture/guide/technology-choices/compute-decision-tree) · [Functions hosting](https://learn.microsoft.com/azure/azure-functions/functions-scale)

@@ -8,7 +8,26 @@ tags:
 
 # Azure CLI Cheat Sheet & Key Facts
 
-## Azure CLI basics
+!!! abstract "شكل أي أمر"
+    `az <group> <command> -g <resource-group> -n <name> -o table`
+
+    نسيت؟ `az vm create --help` أو `az find "az vm"`.
+
+## 1. "عايز أعمل كذا"
+
+| عايز | الأمر |
+|---|---|
+| أدخل وأختار subscription | `az login` ثم `az account set -s "<name>"` |
+| أشوف كل اللي في RG | `az resource list -g rg -o table` |
+| أوقف VM من غير ما أدفع compute | `az vm deallocate -g rg -n vm` |
+| أشغّل أمر جوه VM من غير SSH | `az vm run-command invoke ...` |
+| أعرف مين عمل إيه | `az monitor activity-log list -g rg --offset 1d` |
+| أجرّب deployment | `az deployment group what-if ...` |
+| أمسح كل حاجة | `az group delete -n rg --yes --no-wait` |
+
+## 2. الأوامر
+
+### الأساس
 
 ```bash
 az login                                   # browser / device code (--use-device-code)
@@ -22,7 +41,7 @@ az <group> --help
 az vm list --query "[].{name:name, rg:resourceGroup}" -o table
 ```
 
-## Resource groups & resources
+### Resource groups
 
 ```bash
 az group create -n rg-demo -l westeurope --tags Env=Dev
@@ -32,7 +51,7 @@ az group delete -n rg-demo --yes --no-wait
 az lock create -n no-del -g rg-demo --lock-type CanNotDelete
 ```
 
-## Compute
+### Compute
 
 ```bash
 az vm create -g rg-demo -n vm1 --image Ubuntu2404 --size Standard_B2s --generate-ssh-keys
@@ -49,7 +68,7 @@ az container create -g rg-demo -n aci1 --image mcr.microsoft.com/azuredocs/aci-h
   --ports 80 --ip-address Public --os-type Linux --cpu 1 --memory 1.5
 ```
 
-## Networking
+### Networking
 
 ```bash
 az network vnet create -g rg-demo -n vnet1 --address-prefixes 10.0.0.0/16 \
@@ -62,7 +81,7 @@ az network public-ip create -g rg-demo -n pip1 --sku Standard
 az network private-dns zone create -g rg-demo -n privatelink.blob.core.windows.net
 ```
 
-## Storage
+### Storage
 
 ```bash
 az storage account create -g rg-demo -n <name> --sku Standard_LRS --kind StorageV2
@@ -73,7 +92,7 @@ az storage share-rm create -g rg-demo --storage-account <sa> -n share1 --quota 1
 azcopy copy ./dir "https://<sa>.blob.core.windows.net/data" --recursive
 ```
 
-## Identity, governance, security
+### Identity و governance
 
 ```bash
 az ad signed-in-user show
@@ -84,7 +103,7 @@ az keyvault create -g rg-demo -n <kv> --enable-rbac-authorization true
 az keyvault secret set --vault-name <kv> -n MySecret --value '...'
 ```
 
-## Monitoring & cost
+### Monitoring و cost
 
 ```bash
 az monitor metrics list --resource <id> --metric "Percentage CPU"
@@ -94,7 +113,7 @@ az advisor recommendation list --category Cost -o table
 az consumption usage list --top 10 -o table
 ```
 
-## IaC
+### IaC
 
 ```bash
 az bicep install
@@ -103,7 +122,7 @@ az deployment group create  -g rg-demo -f main.bicep -p env=dev
 az group export -n rg-demo > exported.json         # export ARM template
 ```
 
-## AZ-900 key facts table
+## 3. حقايق AZ-900 في صفحة
 
 | Topic | Remember |
 |---|---|
@@ -128,7 +147,7 @@ az group export -n rg-demo > exported.json         # export ARM template
 | SLA | Free & preview = no SLA; credits if missed |
 | Pricing tools | Pricing calculator (estimate); Cost Management (actual) |
 
-## Renamed / retired cheat sheet
+## 4. أسماء اتغيرت
 
 | Old name | Current |
 |---|---|

@@ -8,137 +8,167 @@ tags:
 
 # AZ-900 Exam Guide
 
-## Exam facts
+!!! abstract "الامتحان في سطرين"
+    حوالي **45 دقيقة**، النجاح **700 من 1000**، والشهادة **مابتنتهيش**. نظري كله، والأسئلة عن "تختار أنهي خدمة".
 
-| Item | Detail |
+## 1. المعلومات
+
+| | |
 |---|---|
-| Exam | **AZ-900: Microsoft Azure Fundamentals** |
-| Skills measured | As of **20 July 2026** |
-| Passing score | **700** (scale 1–1000) |
-| Duration | ~45 minutes of exam time (plus admin time) |
-| Question types | Multiple choice, multiple response, yes/no statements, drag-and-drop, hot area |
-| Price | ~US$99 in the US — varies by country |
-| Validity | **Fundamentals certifications don't expire** |
-| Delivery | Pearson VUE test centre or online proctored |
+| الاسم | AZ-900: Microsoft Azure Fundamentals |
+| المنهج | نسخة **20 يوليو 2026** |
+| النجاح | **700** / 1000 |
+| الوقت | ~45 دقيقة |
+| الأسئلة | multiple choice، yes/no، drag-and-drop، hot area |
+| السعر | حوالي 99$ في أمريكا، وبيختلف حسب البلد |
+| الصلاحية | مابتنتهيش |
+| فين | Pearson VUE: مركز أو أونلاين |
 
-Official page & study guide: <https://learn.microsoft.com/credentials/certifications/azure-fundamentals/> · <https://learn.microsoft.com/credentials/certifications/resources/study-guides/az-900>
+[الصفحة الرسمية](https://learn.microsoft.com/credentials/certifications/azure-fundamentals/) · [Study guide](https://learn.microsoft.com/credentials/certifications/resources/study-guides/az-900). وفيه **practice assessment مجاني** على Microsoft Learn، و Virtual Training Days ساعات بتدي voucher.
 
-!!! tip "Free practice"
-    Microsoft Learn has a **free practice assessment** for AZ-900 and the free learning path **AZ-900T00**. Microsoft Virtual Training Days sometimes include a free exam voucher.
+## 2. المنهج فين؟
 
-## Domains → where to study
-
-| Domain | Weight | Pages |
+| Domain | % | الدروس |
 |---|---|---|
-| **Describe cloud concepts** | 25–30% | [Cloud Concepts](01-cloud-concepts.md) |
-| **Describe Azure architecture and services** | 35–40% | [Architecture](02-architecture.md), [Compute](03-compute.md), [Networking](04-networking.md), [Storage](05-storage.md), [Identity](07-identity.md), [Security](08-security.md) |
-| **Describe Azure management and governance** | 30–35% | [Cost](11-cost-management.md), [Governance & Compliance](09-governance-compliance.md), [Management & Monitoring](10-management-tools.md) |
+| **Cloud concepts** | 25–30 | [01](01-cloud-concepts.md) |
+| **Architecture & services** | 35–40 | [02](02-architecture.md) · [03](03-compute.md) · [04](04-networking.md) · [05](05-storage.md) · [07](07-identity.md) · [08](08-security.md) |
+| **Management & governance** | 30–35 | [09](09-governance-compliance.md) · [10](10-management-tools.md) · [11](11-cost-management.md) |
 
-### Detailed objective checklist
+**Checklist**
 
-**Cloud concepts**
+- [ ] shared responsibility، cloud models، consumption، serverless
+- [ ] HA، scalability، elasticity، reliability، predictability
+- [ ] IaaS / PaaS / SaaS
+- [ ] regions، pairs، sovereign، zones
+- [ ] management groups ← subscriptions ← RGs ← resources
+- [ ] VMs، scale sets، availability sets، AVD، containers، Functions
+- [ ] VNet، peering، DNS، VPN، ExpressRoute، endpoints
+- [ ] storage: خدمات، tiers، redundancy، أدوات النقل
+- [ ] Entra ID، Domain Services، MFA، passwordless، External ID، Conditional Access
+- [ ] RBAC، Zero Trust، defense in depth، Defender for Cloud
+- [ ] تكلفة، calculator، Cost Management، tags
+- [ ] Purview، Policy، locks
+- [ ] portal، Cloud Shell، CLI، Arc، IaC، ARM
+- [ ] Advisor، Service Health، Monitor
 
-- [ ] Cloud computing, shared responsibility, public/private/hybrid, use cases
-- [ ] Consumption-based model, pricing models, serverless
-- [ ] Benefits: HA & scalability, reliability & predictability, security & governance, manageability
-- [ ] IaaS, PaaS, SaaS and their use cases
+## 3. اللي بيوقّع الناس
 
-**Architecture & services**
+| السؤال | الإجابة |
+|---|---|
+| إيه اللي **دايماً** عليك؟ | data, devices, accounts/identities |
+| RG فيه regions مختلفة؟ | **ينفع**. nesting؟ لأ. resource في 2 RGs؟ لأ |
+| الـ tags بتتورّث؟ | **لأ**. RBAC و policy و locks **أيوه** |
+| Owner يمسح حاجة عليها lock؟ | لأ، يشيله الأول |
+| ExpressRoute على الإنترنت؟ | لأ. الـ VPN أيوه ومتشفّر |
+| Tier الـ offline؟ | Archive |
+| تقدير **قبل**؟ | Pricing calculator |
+| الـ budget بيوقف؟ | لأ، بينبّه |
+| Preview ليها SLA؟ | لأ |
+| Policy ولا RBAC؟ | شكل الـ resource ولا فعل المستخدم |
+| Secure score؟ | Defender for Cloud |
+| تقارير SOC / ISO؟ | Service Trust Portal |
 
-- [ ] Regions, region pairs, sovereign regions, availability zones, datacenters
-- [ ] Resources, resource groups, subscriptions, management groups and their hierarchy
-- [ ] Compute types: containers, VMs, functions; VMs, scale sets, availability sets, AVD; resources a VM needs
-- [ ] App hosting: web apps, containers, VMs
-- [ ] VNets, subnets, peering, Azure DNS, VPN Gateway, ExpressRoute; public vs private endpoints
-- [ ] Storage services, tiers, redundancy, account types; AzCopy, Storage Explorer, File Sync; Azure Migrate, Data Box
-- [ ] Entra ID & Entra Domain Services; SSO, MFA, passwordless; external identities; Conditional Access; Azure RBAC; Zero Trust; defense in depth; Defender for Cloud
+## 4. امتحان صغير
 
-**Management & governance**
+<div class="mld-quiz" data-answer="0">
+<p class="q">1. شركة عايزة تنقل VMs زي ما هي بأقل تعديل. النوع؟</p>
+<button>IaaS</button>
+<button>PaaS</button>
+<button>SaaS</button>
+<p class="why">lift-and-shift = VMs.</p>
+</div>
 
-- [ ] Cost factors, pricing calculator, Cost Management, tags
-- [ ] Microsoft Purview, Azure Policy, resource locks
-- [ ] Portal, Cloud Shell, CLI, PowerShell, Azure Arc, IaC, ARM & ARM templates
-- [ ] Advisor, Service Health, Azure Monitor (Log Analytics, alerts, Application Insights)
+<div class="mld-quiz" data-answer="1">
+<p class="q">2. نفس الـ policy على 20 subscription.</p>
+<button>20 assignment</button>
+<button>Management group</button>
+<button>Resource group</button>
+<p class="why">assignment واحد وبينزل للكل.</p>
+</div>
 
-## Common traps
+<div class="mld-quiz" data-answer="1">
+<p class="q">3. الداتا تستحمل وقوع region، وتتقري من التانية في أي وقت.</p>
+<button>GRS</button>
+<button>RA-GRS</button>
+<button>ZRS</button>
+<p class="why">RA = Read Access. ولو عايز كمان تستحمل zone: RA-GZRS.</p>
+</div>
 
-!!! question "Which items are *always* the customer's responsibility?"
-    Information & data, devices, accounts & identities — in IaaS, PaaS and SaaS.
+<div class="mld-quiz" data-answer="1">
+<p class="q">4. MFA لما المستخدم يدخل من بره المكتب بس.</p>
+<button>NSG</button>
+<button>Conditional Access</button>
+<button>Azure Policy</button>
+<p class="why">signal (المكان) ← decision (MFA).</p>
+</div>
 
-!!! question "Scale up vs scale out?"
-    Scale **up** = bigger VM (vertical). Scale **out** = more VMs (horizontal). Elasticity = automatic scaling.
+<div class="mld-quiz" data-answer="0">
+<p class="q">5. تدير Linux servers عندك بـ Azure Policy.</p>
+<button>Azure Arc</button>
+<button>Azure Migrate</button>
+<button>Azure Monitor</button>
+<p class="why">Arc بيخليهم يظهروا كـ Azure resources.</p>
+</div>
 
-!!! question "Can a resource group contain resources from different regions?"
-    **Yes.** Can RGs be nested? **No.** Can a resource be in two RGs? **No.**
+<div class="mld-quiz" data-answer="2">
+<p class="q">6. 80 TB وإنترنت بطيء.</p>
+<button>AzCopy</button>
+<button>Storage Explorer</button>
+<button>Azure Data Box</button>
+<p class="why">نقل بالشحن.</p>
+</div>
 
-!!! question "Are tags inherited from the resource group?"
-    **No** — only via Azure Policy. Locks, RBAC and policies **are** inherited.
+<div class="mld-quiz" data-answer="0">
+<p class="q">7. تفلتر traffic على subnet بالـ IP والـ port.</p>
+<button>NSG</button>
+<button>Key Vault</button>
+<button>Front Door</button>
+<p class="why">و Azure Firewall لو محتاج FQDN.</p>
+</div>
 
-!!! question "Can an Owner delete a resource with a CanNotDelete lock?"
-    **No** — the lock must be removed first.
+<div class="mld-quiz" data-answer="2">
+<p class="q">8. "minimise blast radius" تبع أنهي مبدأ؟</p>
+<button>Verify explicitly</button>
+<button>Least privilege</button>
+<button>Assume breach</button>
+<p class="why">لو افترضت إنك مخترق، هتقسّم وتقلل الضرر.</p>
+</div>
 
-!!! question "Does ExpressRoute use the internet?"
-    **No.** VPN Gateway does (encrypted).
+<div class="mld-quiz" data-answer="1">
+<p class="q">9. فين تشوف صيانة مخططة هتأثر على الـ subscription بتاعتك؟</p>
+<button>Azure Advisor</button>
+<button>Service Health</button>
+<button>Resource Health</button>
+<p class="why">Resource Health للـ resource الواحد، و Azure status للعالم.</p>
+</div>
 
-!!! question "Which storage tier is offline?"
-    **Archive** — rehydrate before reading.
+<div class="mld-quiz" data-answer="1">
+<p class="q">10. تطبيق قديم عايز LDAP و Kerberos من غير DCs.</p>
+<button>Entra ID</button>
+<button>Entra Domain Services</button>
+<button>Entra Connect</button>
+<p class="why">managed domain.</p>
+</div>
 
-!!! question "Which tool estimates costs *before* deployment?"
-    **Pricing calculator.** Cost Management analyses **actual** spend; budgets alert but don't stop resources.
+<div class="mld-quiz" data-answer="0">
+<p class="q">11. اقتراحات تقلل التكلفة وتزوّد الـ reliability.</p>
+<button>Azure Advisor</button>
+<button>Cost Management</button>
+<button>Defender for Cloud</button>
+<p class="why">Advisor بيغطي 5 مجالات منهم الاتنين.</p>
+</div>
 
-!!! question "Does a preview feature have an SLA?"
-    **No.** Neither do free services.
+<div class="mld-quiz" data-answer="1">
+<p class="q">12. نقلت app لـ App Service. مين يعمل patching للـ OS؟</p>
+<button>إنت</button>
+<button>Microsoft</button>
+<button>الاتنين</button>
+<p class="why">PaaS. إنت على الكود والداتا.</p>
+</div>
 
-!!! question "Azure Policy vs RBAC?"
-    Policy controls **what resources look like**; RBAC controls **what users can do**.
+## 5. يوم الامتحان
 
-!!! question "Which service gives a secure score?"
-    **Microsoft Defender for Cloud.**
-
-!!! question "Where do you download SOC/ISO audit reports?"
-    **Service Trust Portal.**
-
-## Practice questions
-
-??? question "1. A company wants to move existing VMs to Azure with minimal changes. Which service type?"
-    **IaaS** (lift-and-shift to Azure VMs).
-
-??? question "2. You need to apply the same policy to 20 subscriptions. What do you use?"
-    A **management group** containing the subscriptions, with the policy assigned to it.
-
-??? question "3. Data must survive a full regional outage and be readable from the secondary region at any time. Which redundancy?"
-    **RA-GRS** (or **RA-GZRS** to also survive a zone failure in the primary).
-
-??? question "4. Users must sign in with MFA when connecting from outside the corporate network. What do you configure?"
-    **Microsoft Entra Conditional Access** (with MFA).
-
-??? question "5. Which tool manages on-premises Linux servers with Azure Policy?"
-    **Azure Arc** (Arc-enabled servers).
-
-??? question "6. Two services with SLAs of 99.9% and 99.95% are both required. Composite SLA?"
-    0.999 × 0.9995 ≈ **99.85%**.
-
-??? question "7. You need to copy 80 TB to Azure but have a slow internet link."
-    **Azure Data Box.**
-
-??? question "8. Which service filters traffic to a subnet by IP, port and protocol?"
-    A **network security group (NSG)**.
-
-??? question "9. Which identity principle means 'minimise blast radius and segment access'?"
-    **Assume breach** (Zero Trust).
-
-??? question "10. Where can you see planned maintenance affecting your subscription's regions?"
-    **Azure Service Health.**
-
-??? question "11. A legacy app requires LDAP and Kerberos in Azure without managing domain controllers."
-    **Microsoft Entra Domain Services.**
-
-??? question "12. Which service provides recommendations to reduce cost and improve reliability?"
-    **Azure Advisor.**
-
-## Exam-day tips
-
-- Read each statement in **yes/no** series independently.
-- Watch for **old names** in distractors (Azure AD = Entra ID, Security Center = Defender for Cloud).
-- "Most cost-effective", "least administrative effort" → usually PaaS/SaaS answers.
-- Flag uncertain questions and review at the end — there's no penalty for guessing.
+- في الـ **yes/no**، كل جملة لوحدها.
+- "least administrative effort" = غالباً PaaS أو SaaS.
+- الاختيارات فيها **أسماء قديمة**: Azure AD = Entra ID، و Security Center = Defender for Cloud.
+- مفيش خصم على الغلط. ماتسيبش حاجة فاضية.

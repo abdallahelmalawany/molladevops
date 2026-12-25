@@ -7,36 +7,48 @@ tags:
 
 # Governance & Compliance
 
-<span class="exam-tag">AZ-900 · Management & governance</span>
+<span class="exam-tag">AZ-900 · Management & governance · 30–35%</span>
 
-## Azure role-based access control (RBAC)
+!!! abstract "الدرس ده في 30 ثانية"
+    - **RBAC** = **مين** يقدر يعمل إيه. **Policy** = الـ **resources** نفسها شكلها إيه.
+    - **Lock** بيمنع المسح حتى على الـ Owner.
+    - **Tags** للتكلفة والتنظيم، و**مابتتورّثش**.
+    - **Purview** = داتا وcompliance. **Service Trust Portal** = تقارير الـ audit.
+    - Blueprints بتتقفل **31 يناير 2027**.
 
-Authorisation system for **Azure resources**: who (**security principal**) can do what (**role definition**) where (**scope**).
+## 1. RBAC {#rbac}
 
-```mermaid
-flowchart LR
-    SP[Security principal<br/>user, group, service principal, managed identity] --> RA((Role assignment))
-    RD[Role definition<br/>e.g. Virtual Machine Contributor] --> RA
-    SC[Scope<br/>MG / subscription / RG / resource] --> RA
-```
+3 أسئلة: **مين** (principal) + **يعمل إيه** (role) + **فين** (scope) = role assignment.
 
-- **Built-in roles** cover common needs; create **custom roles** when needed.
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 250" role="img" aria-label="Azure RBAC assignment">
+<marker id="m091" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="20" y="90" width="160" height="60" rx="3"/><text class="vz-label" x="100" y="116.5" text-anchor="middle">Who</text><text class="vz-sub" x="100" y="134.5" text-anchor="middle">group: helpdesk</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-app" x="270" y="20" width="200" height="60" rx="3"/><text class="vz-label" x="370" y="46.5" text-anchor="middle">What</text><text class="vz-sub" x="370" y="64.5" text-anchor="middle">VM Contributor</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-hw" x="270" y="160" width="200" height="60" rx="3"/><text class="vz-label" x="370" y="186.5" text-anchor="middle">Where</text><text class="vz-sub" x="370" y="204.5" text-anchor="middle">rg-prod-vms</text></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-kernel" x="550" y="90" width="150" height="60" rx="3"/><text class="vz-label" x="625" y="125" text-anchor="middle">Assignment</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="180,110 547,113" marker-end="url(#m091)"/></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="470,50 580,87" marker-end="url(#m091)"/></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="470,190 580,153" marker-end="url(#m091)"/></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="625" y="185" text-anchor="middle">VMs in this RG only</text></g>
+</svg>
+<ol class="mld-captions">
+<li><b>مين</b>: user أو group أو service principal أو managed identity.</li>
+<li><b>إيه</b>: role جاهز أو custom.</li>
+<li><b>فين</b>: management group أو subscription أو RG أو resource. وبيتورّث لتحت.</li>
+<li>النتيجة: الـ helpdesk يديروا الـ VMs في الـ group ده <b>بس</b>.</li>
+</ol>
+</div>
 
-| Built-in role | Can |
+| Role | |
 |---|---|
-| **Owner** | Everything, including assigning roles |
-| **Contributor** | Create/manage all resources, **cannot grant access** |
-| **Reader** | View only |
-| **User Access Administrator** | Manage user access only |
-| Service-specific | e.g. Virtual Machine Contributor, Storage Blob Data Reader, Key Vault Secrets User |
+| **Owner** | كل حاجة، وكمان يدي صلاحيات |
+| **Contributor** | كل حاجة **إلا** إنه يدي صلاحيات |
+| **Reader** | يتفرج |
+| **User Access Administrator** | يدي صلاحيات بس |
 
-- Scopes: **management group → subscription → resource group → resource**. Assignments are **inherited** by child scopes.
-- RBAC is an **allow model** — effective permissions are the union of all assignments. **Deny assignments** (created by Azure, e.g. Deployment Stacks/managed apps) override allows.
-- Enforced by **Azure Resource Manager** for every request.
-- Example: assign *Virtual Machine Contributor* to the Helpdesk group on `rg-prod-vms` → they can manage only VMs in that resource group.
-
-!!! note "Azure RBAC vs. Microsoft Entra roles"
-    **Azure RBAC** controls access to Azure **resources**. **Microsoft Entra roles** (Global Administrator, User Administrator…) control the **directory** (users, groups, apps).
+- **Allow model**: صلاحياتك = مجموع كل اللي اتدالك. Reader على الـ subscription + Contributor على RG = Contributor على الـ RG.
+- **Azure RBAC** للـ resources. **Entra roles** (Global Administrator…) للـ directory. حاجتين مختلفين.
 
 ```bash
 az role assignment create --assignee helpdesk@contoso.com \
@@ -45,100 +57,123 @@ az role assignment create --assignee helpdesk@contoso.com \
 az role assignment list --resource-group rg-prod-vms -o table
 ```
 
-## Resource tags
+<div class="mld-quiz" data-answer="1">
+<p class="q">موظف محتاج ينشئ resources بس مايقدرش يدي صلاحيات لحد. الـ role؟</p>
+<button>Owner</button>
+<button>Contributor</button>
+<button>User Access Administrator</button>
+<p class="why">ده الفرق الوحيد بين Owner و Contributor. سؤال مضمون.</p>
+</div>
 
-- **Name–value pairs** applied to resources, resource groups and subscriptions.
-- Uses: **cost management** (group costs by `CostCenter`), resource management, operations (criticality, SLA), security (data classification), governance/automation.
-- **Not inherited** by default — use Azure Policy (e.g. *Inherit a tag from the resource group*) to apply/require them.
-- Up to 50 tags per resource; not every resource type supports tags.
-
-```bash
-az group update -n rg-payments --tags Env=Prod CostCenter=1234 Owner=abdallah
-az resource list --tag Env=Prod -o table
-```
-
-## Resource locks
-
-Prevent **accidental deletion or modification**.
-
-| Lock | Effect |
-|---|---|
-| **CanNotDelete** ("Delete") | Read and modify allowed; **delete blocked** |
-| **ReadOnly** | Read only — no modify, no delete |
-
-- Apply at **subscription, resource group or resource**; **inherited** by children.
-- Apply even to **Owners** — the lock must be **removed first** (requires `Microsoft.Authorization/locks/*` permission, e.g. Owner or User Access Administrator).
-- ReadOnly can have side effects (e.g. blocks listing storage keys, scaling).
-
-```bash
-az lock create -n no-delete -g rg-payments --lock-type CanNotDelete
-az lock list -g rg-payments -o table
-```
-
-## Azure Policy
-
-Create, assign and manage rules that **evaluate resources** for compliance and **enforce** organisational standards.
-
-- **Policy definition**: a rule (JSON) — e.g. *Allowed locations*, *Require a tag*, *Only HTTPS for App Service*, *Allowed VM SKUs*.
-- **Initiative**: a group of policy definitions (e.g. *Microsoft cloud security benchmark*, ISO 27001).
-- **Assignment** at a scope: management group, subscription or resource group (with exclusions).
-- **Effects**:
-
-| Effect | Behaviour |
-|---|---|
-| `Deny` | Block non-compliant create/update |
-| `Audit` / `AuditIfNotExists` | Allow but flag as non-compliant |
-| `Append` / `Modify` | Add or change properties/tags |
-| `DeployIfNotExists` | Deploy a missing resource/config (e.g. diagnostic settings) |
-| `Disabled` | Turn off |
-
-- Evaluates **new and existing** resources; **remediation tasks** fix existing non-compliant ones.
-- Hundreds of built-in definitions; integrates with Azure DevOps/GitHub for policy-as-code.
-
-Example: assign *App Service apps should only be accessible over HTTPS* with `Deny` → creating a web app without HTTPS fails.
+## 2. Azure Policy
 
 | | Azure RBAC | Azure Policy |
 |---|---|---|
 | Controls | **User actions** (who can do what) | **Resource properties** (what resources may look like) |
 | Default | Deny unless granted | Allow unless a policy denies |
 
-## Azure Blueprints → Deployment Stacks
-
-!!! warning "Retiring: Azure Blueprints"
-    Azure Blueprints packaged role assignments, policy assignments, ARM templates and resource groups into repeatable environments. It is being **retired on 31 January 2027** (phased retirement started July 2026). Replacements: **Template Specs** (store/version templates) + **Deployment Stacks** (deploy, manage lifecycle and lock resources with deny assignments), or IaC from Git (Bicep/Terraform) + Azure Policy. For landing zones, use the **Azure Landing Zones** accelerators.
-
-## Microsoft Purview
-
-Unified **data governance, risk and compliance** solution.
-
-- **Data governance**: discover, classify and catalogue data across on-prem, multicloud and SaaS (Data Map, Unified Catalog, lineage).
-- **Risk & compliance**: protect sensitive data (Information Protection labels), DLP, insider risk, eDiscovery, audit, **Compliance Manager** (compliance score).
-- Works across Microsoft 365, Azure (Storage, SQL…), AWS, on-prem.
-
-## Frameworks
-
-| Framework | Purpose |
+| Effect | |
 |---|---|
-| **Cloud Adoption Framework (CAF)** | Guidance, best practices and tools for the whole cloud journey: Strategy → Plan → Ready (landing zones) → Adopt (migrate/innovate) → Govern → Secure → Manage |
-| **Well-Architected Framework (WAF)** | Design quality of workloads: **Reliability, Security, Cost Optimization, Operational Excellence, Performance Efficiency** |
+| `Deny` | يمنع |
+| `Audit` | يسمح ويعلّم |
+| `Modify` / `Append` | يعدّل (يزوّد tag) |
+| `DeployIfNotExists` | يعمل الناقص (diagnostic settings) |
+| `Disabled` | مقفولة |
 
-## Privacy, compliance & trust documents
+- **Definition** (قاعدة) ← **Initiative** (مجموعة قواعد) ← **Assignment** (على scope).
+- بتقيّم **الجديد والقديم**. القديم المخالف محتاج **remediation task**، مش بيتمسح.
 
-| Resource | What it is |
+<div class="mld-stepper" data-interval="3200">
+<svg viewBox="0 0 720 220" role="img" aria-label="Policy evaluates every request">
+<marker id="m092" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="20" y="70" width="170" height="70" rx="3"/><text class="vz-label" x="105" y="101.5" text-anchor="middle">Contributor</text><text class="vz-sub" x="105" y="119.5" text-anchor="middle">create VM in eastus</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-app" x="270" y="70" width="180" height="70" rx="3"/><text class="vz-label" x="360" y="101.5" text-anchor="middle">RBAC</text><text class="vz-sub" x="360" y="119.5" text-anchor="middle">allowed: yes</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="190,105 267,105" marker-end="url(#m092)"/></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-kernel" x="530" y="70" width="170" height="70" rx="3"/><text class="vz-label" x="615" y="101.5" text-anchor="middle">Policy</text><text class="vz-sub" x="615" y="119.5" text-anchor="middle">only westeurope</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="450,105 527,105" marker-end="url(#m092)"/></g>
+<g data-only="4"><path d="M476 91L504 119M504 91L476 119" style="stroke:var(--vz-kernel-s);stroke-width:4;fill:none"/></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="185" text-anchor="middle">RequestDisallowedByPolicy</text></g>
+</svg>
+<ol class="mld-captions">
+<li>عنده صلاحية؟</li>
+<li>الـ RBAC بيقول أيوه.</li>
+<li>الـ Policy بتقول المكان ده ممنوع.</li>
+<li>اترفض. <b>حتى لو Owner</b>.</li>
+</ol>
+</div>
+
+## 3. Locks {#locks}
+
+| Lock | |
 |---|---|
-| **Microsoft Privacy Statement** | What personal data Microsoft collects, how and why it uses it |
-| **Microsoft Product Terms** (formerly *Online Services Terms*) | Licensing terms and conditions for Microsoft products & online services |
-| **Data Protection Addendum (DPA)** | Microsoft's data-processing and security commitments for customer data (processing, location/transfer, retention/deletion, GDPR) |
-| **Microsoft Trust Center** | Portal on Microsoft's approach to security, privacy, compliance and transparency |
-| **Service Trust Portal** | Download **audit reports** (SOC, ISO, PCI), compliance guides and whitepapers; requires sign-in for some content |
-| **Compliance offerings** | Azure holds the broadest set of certifications: **global** (ISO 27001, SOC 1/2/3), **US government** (FedRAMP, DoD IL), **industry** (HIPAA, PCI DSS), **regional** (GDPR, regional clouds) |
+| **CanNotDelete** | عدّل براحتك، بس ماتمسحش |
+| **ReadOnly** | ولا تعديل ولا مسح |
+
+- على subscription أو RG أو resource، وبتتورّث.
+- بتمشي على **الـ Owner** كمان. لازم يشيلها **الأول**.
+- `ReadOnly` ليها مفاجآت: ممكن تمنعك تشوف storage keys أو تعمل scale.
+
+```bash
+az lock create -n no-delete -g rg-payments --lock-type CanNotDelete
+az lock list -g rg-payments -o table
+```
+
+<div class="mld-quiz" data-answer="1">
+<p class="q">إنت Owner والـ RG عليه CanNotDelete. مسحته. إيه اللي هيحصل؟</p>
+<button>اتمسح، أنا Owner</button>
+<button>اترفض لحد ما تشيل الـ lock</button>
+<button>الـ resources اتمسحت والـ RG فضل</button>
+<p class="why">الـ lock مش صلاحية، ده فرملة ضد الغلط.</p>
+</div>
+
+## 4. Tags
+
+```bash
+az group update -n rg-payments --tags Env=Prod CostCenter=1234 Owner=abdallah
+az resource list --tag Env=Prod -o table
+```
+
+لحد **50** tag للـ resource. **مابتنزلش** من الـ RG للي جواه، إلا بـ Policy اسمها *Inherit a tag from the resource group*.
+
+| بينزل لتحت | مابينزلش |
+|---|---|
+| RBAC · Policy · Locks | **Tags** |
+
+## 5. Blueprints ← Deployment Stacks
+
+!!! warning "Azure Blueprints بتتقفل 31 يناير 2027"
+    كانت بتجمع RBAC و policies و templates في حزمة. البديل: **Template Specs** + **Deployment Stacks**، أو Bicep / Terraform من Git + Policy.
+
+## 6. Compliance
+
+| | لإيه |
+|---|---|
+| **Microsoft Purview** | تكتشف وتصنّف الداتا، DLP، eDiscovery، Compliance Manager |
+| **Service Trust Portal** | تنزّل **تقارير الـ audit** (SOC, ISO, PCI) |
+| **Trust Center** | Microsoft بتتعامل مع الأمان والخصوصية إزاي |
+| **Privacy Statement** | بتجمع بيانات شخصية إيه وليه |
+| **Product Terms** | شروط الرخص (كان Online Services Terms) |
+| **DPA** | التزاماتها في معالجة داتا العملاء (GDPR) |
+
+- **Cloud Adoption Framework**: إزاي **المؤسسة** تنتقل: Strategy ← Plan ← Ready ← Adopt ← Govern ← Secure ← Manage.
+- **Well-Architected Framework**: إزاي **الـ workload** يتصمم: Reliability · Security · Cost · Operational Excellence · Performance.
+
+## Exercises
+
+??? question "1. كل resource لازم يكون عليه tag اسمه CostCenter."
+    Policy: *Require a tag on resources* بـ `Deny`، على الـ management group.
+
+??? question "2. الـ auditor عايز شهادة ISO 27001 بتاعة Azure."
+    **Service Trust Portal**.
 
 ## Quick recap
 
-- [x] RBAC = principal + role + scope; inherited; allow model; Owner/Contributor/Reader/User Access Admin.
-- [x] Tags = name–value metadata, **not inherited** (use Policy).
-- [x] Locks = CanNotDelete / ReadOnly, inherited, apply to Owners too.
-- [x] Policy = rules on resource properties; effects Deny/Audit/Modify/DeployIfNotExists; initiatives.
-- [x] Blueprints retiring (Jan 2027) → Template Specs + Deployment Stacks.
-- [x] Purview = data governance & compliance; CAF = adoption journey; WAF = 5 pillars.
-- [x] Service Trust Portal = audit reports.
+- [x] RBAC: مين + role + scope. Owner بس اللي بيدي صلاحيات (أو User Access Admin).
+- [x] Policy: شكل الـ resources. Deny / Audit / Modify / DeployIfNotExists.
+- [x] Lock بيوقف الـ Owner.
+- [x] Tags مابتتورّثش.
+- [x] Purview · Service Trust Portal · CAF · WAF.
+
+## Resources
+
+- [Azure RBAC](https://learn.microsoft.com/azure/role-based-access-control/overview) · [Azure Policy](https://learn.microsoft.com/azure/governance/policy/overview) · [Locks](https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources) · [Service Trust Portal](https://servicetrust.microsoft.com/)

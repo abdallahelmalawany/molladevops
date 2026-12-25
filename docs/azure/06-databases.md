@@ -7,68 +7,103 @@ tags:
 
 # Databases
 
-!!! info
-    Databases are no longer a separate AZ-900 objective, but they appear across the exam as PaaS examples and are essential in practice.
+!!! abstract "الدرس ده في 30 ثانية"
+    - app جديد و SQL؟ **Azure SQL Database**.
+    - بتنقل SQL Server كامل؟ **Managed Instance**. محتاج الـ OS؟ **SQL على VM**.
+    - NoSQL عالمي وسريع؟ **Cosmos DB**.
+    - PostgreSQL أو MySQL؟ **Flexible Server** (الـ Single Server اتقفل).
 
-## Overview
+مش objective لوحده في AZ-900، بس بييجي كأمثلة PaaS.
 
-| Service | Engine / model | Type |
-|---|---|---|
-| **Azure SQL Database** | SQL Server engine, single DB or elastic pool | PaaS |
-| **Azure SQL Managed Instance** | Near 100% SQL Server compatibility, instance-level features | PaaS |
-| **SQL Server on Azure VMs** | Full SQL Server, you manage OS & SQL | IaaS |
-| **Azure Cosmos DB** | Globally distributed multi-model NoSQL | PaaS / serverless |
-| **Azure Database for PostgreSQL – Flexible Server** | PostgreSQL | PaaS |
-| **Azure Database for MySQL – Flexible Server** | MySQL | PaaS |
-| **Azure Cache for Redis / Azure Managed Redis** | In-memory cache | PaaS |
+## 1. تختار إيه؟
 
-## Azure SQL family
+<div class="mld-stepper" data-interval="3400">
+<svg viewBox="0 0 720 290" role="img" aria-label="Choosing a database">
+<marker id="m061" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-step="1" class="keep"><rect class="vz-box vz-hw" x="20" y="20" width="210" height="50" rx="3"/><text class="vz-label" x="125" y="50" text-anchor="middle">Relational?</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-kernel" x="500" y="20" width="200" height="50" rx="3"/><text class="vz-label" x="600" y="41.5" text-anchor="middle">Cosmos DB</text><text class="vz-sub" x="600" y="59.5" text-anchor="middle">global NoSQL</text></g>
+<g data-step="2" class="keep"><polyline class="vz-arrow" points="230,45 497,45" marker-end="url(#m061)"/></g>
+<g data-only="2"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="36" text-anchor="middle">no</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-hw" x="20" y="95" width="210" height="50" rx="3"/><text class="vz-label" x="125" y="125" text-anchor="middle">PostgreSQL / MySQL?</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="500" y="95" width="200" height="50" rx="3"/><text class="vz-label" x="600" y="125" text-anchor="middle">Flexible Server</text></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="125,70 125,92" marker-end="url(#m061)"/></g>
+<g data-step="3" class="keep"><polyline class="vz-arrow" points="230,120 497,120" marker-end="url(#m061)"/></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="111" text-anchor="middle">yes</text></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-hw" x="20" y="170" width="210" height="50" rx="3"/><text class="vz-label" x="125" y="200" text-anchor="middle">SQL Agent, cross-DB?</text></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-app" x="500" y="170" width="200" height="50" rx="3"/><text class="vz-label" x="600" y="200" text-anchor="middle">Managed Instance</text></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="125,145 125,167" marker-end="url(#m061)"/></g>
+<g data-step="4" class="keep"><polyline class="vz-arrow" points="230,195 497,195" marker-end="url(#m061)"/></g>
+<g data-only="4"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="186" text-anchor="middle">yes</text></g>
+<g data-step="5" class="keep"><rect class="vz-box vz-app" x="500" y="235" width="200" height="45" rx="3"/><text class="vz-label" x="600" y="262.5" text-anchor="middle">Azure SQL Database</text></g>
+<g data-step="5" class="keep"><polyline class="vz-arrow" points="125,220 125,257 497,257" marker-end="url(#m061)"/></g>
+<g data-only="5"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="248" text-anchor="middle">no</text></g>
+</svg>
+<ol class="mld-captions">
+<li>جداول وعلاقات؟</li>
+<li>لأ، documents والعالم كله: <b>Cosmos DB</b>.</li>
+<li>open source؟ <b>Flexible Server</b>.</li>
+<li>بتنقل SQL Server بخصائص الـ instance؟ <b>Managed Instance</b>.</li>
+<li>غير كده: <b>Azure SQL Database</b>.</li>
+</ol>
+</div>
 
-| | Azure SQL Database | SQL Managed Instance | SQL Server on Azure VM |
+## 2. عيلة Azure SQL
+
+| | SQL Database | Managed Instance | SQL على VM |
 |---|---|---|---|
-| Model | PaaS (database-scoped) | PaaS (instance-scoped) | IaaS |
-| Compatibility | Most common features | Near 100% SQL Server (SQL Agent, cross-DB queries, CLR, linked servers) | 100% |
-| Management | Fully managed (patching, backups, HA) | Fully managed | You manage OS and SQL |
-| Best for | Modern cloud apps, SaaS | Lift-and-shift of SQL Server estates | Full control, OS-level access |
+| | PaaS | PaaS | IaaS |
+| التوافق | الشائع | ~100% (SQL Agent, linked servers, CLR) | 100% |
+| الـ patching والـ backup | عليهم | عليهم | **عليك** |
+| لـ | app جديد | lift-and-shift | تحكم في الـ OS |
 
-Azure SQL Database highlights:
+- vCore أو DTU، و **serverless** بيقف لوحده لما محدش يستخدمه. و **Hyperscale** للأحجام الضخمة.
+- SLA لحد **99.99%**، و geo-replication و failover groups.
+- الدخول: firewall rules بالـ IP، أو private endpoint، و Entra authentication.
+- عندك رخص SQL؟ **Azure Hybrid Benefit**.
 
-- Always runs the **latest stable SQL Server engine**; automatic patching, backups and point-in-time restore.
-- Purchasing models: **vCore** (General Purpose, Business Critical, **Hyperscale**) or DTU; **serverless** compute tier auto-pauses.
-- Built-in HA up to **99.99%** SLA (higher with zone redundancy in some tiers); active geo-replication & failover groups.
-- **Server-level firewall rules** restrict access by IP; private endpoints for private access; Microsoft Entra authentication.
-- **Azure Hybrid Benefit** lets you reuse SQL Server licences for vCore-based SQL DB/MI.
+<div class="mld-quiz" data-answer="1">
+<p class="q">عندك SQL Server قديم عليه 40 SQL Agent job و queries بين databases. عايز PaaS بأقل تعديل.</p>
+<button>SQL Database</button>
+<button>Managed Instance</button>
+<button>SQL على VM</button>
+<p class="why">SQL Database مفيهوش SQL Agent. والـ VM مش PaaS.</p>
+</div>
 
-## Azure Cosmos DB
+## 3. Cosmos DB
 
-- **Globally distributed**, multi-region writes, **single-digit-millisecond** latency, automatic and instant scalability.
-- Multiple APIs: **NoSQL** (native), **MongoDB**, **Apache Cassandra**, **Table**, **Apache Gremlin** (graph), and **PostgreSQL** (distributed relational).
-- Five consistency levels: Strong, Bounded staleness, Session (default), Consistent prefix, Eventual.
-- Capacity: provisioned throughput (RU/s), autoscale, or serverless.
-- Up to **99.999%** availability SLA with multi-region accounts.
+- **global**: كتابة من أكتر من region، و latency أقل من 10 ms.
+- APIs: NoSQL و MongoDB و Cassandra و Table و Gremlin (graph) و PostgreSQL.
+- SLA لحد **99.999%** مع multi-region.
+- بتدفع بـ **RU/s** أو autoscale أو serverless.
 
-## Azure Database for PostgreSQL / MySQL — Flexible Server
-
-- Fully managed community engines: automatic backups, **point-in-time restore**, patching, monitoring and alerts.
-- **Zone-redundant high availability** (standby in another zone), read replicas, stop/start to save cost.
-- VNet integration or private endpoints, Microsoft Entra authentication.
-
-!!! warning "Retired: Single Server"
-    **Azure Database for MySQL – Single Server** (retired Sept 2024) and **Azure Database for PostgreSQL – Single Server** (retired March 2025) are gone. The course's "single server" option is replaced by **Flexible Server**. The old "Hyperscale (Citus)" option became **Azure Cosmos DB for PostgreSQL**.
-
-## Choosing quickly
-
-| Requirement | Pick |
+| Consistency | يعني |
 |---|---|
-| New relational app, minimal ops | Azure SQL Database (or PostgreSQL Flexible Server) |
-| Migrate SQL Server with instance features | SQL Managed Instance |
-| Need OS access / unsupported features | SQL Server on Azure VM |
-| Global NoSQL, low latency, multi-region writes | Cosmos DB |
-| Open-source engine (PostgreSQL/MySQL) | Flexible Server |
-| Caching, session state | Azure Cache for Redis / Azure Managed Redis |
+| **Strong** | الكل شايف آخر قيمة. الأبطأ |
+| **Bounded staleness** | متأخر بحد أقصى معروف |
+| **Session** (الافتراضي) | إنت شايف كتابتك على طول |
+| **Consistent prefix** | بالترتيب، بس ممكن متأخر |
+| **Eventual** | هيوصل في الآخر. الأسرع |
+
+## 4. PostgreSQL / MySQL و Redis
+
+**Flexible Server**: backups و point-in-time restore، و standby في **zone تانية**، و read replicas، وتقدر **توقفه** وتوفّر. الـ **Single Server** اتقفل (MySQL سبتمبر 2024، و PostgreSQL مارس 2025).
+
+**Azure Managed Redis / Cache for Redis**: cache و sessions في الـ memory.
+
+<div class="mld-quiz" data-answer="1">
+<p class="q">user بعت comment، وعايزه يشوفه فوراً، والباقي مش مهم لو اتأخر ثانية. الـ consistency؟</p>
+<button>Strong</button>
+<button>Session</button>
+<button>Eventual</button>
+<p class="why">read-your-own-writes، وأرخص وأسرع من Strong.</p>
+</div>
 
 ## Quick recap
 
-- [x] SQL Database (PaaS, DB-scoped) · Managed Instance (PaaS, instance-scoped, lift-and-shift) · SQL on VM (IaaS).
-- [x] Cosmos DB: global, multi-model APIs, 5 consistency levels.
-- [x] PostgreSQL/MySQL → **Flexible Server** (Single Server retired).
+- [x] SQL Database · Managed Instance · SQL على VM.
+- [x] Cosmos DB: global، 5 consistency levels.
+- [x] PostgreSQL / MySQL = Flexible Server.
+
+## Resources
+
+- [Azure SQL options](https://learn.microsoft.com/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview) · [Cosmos DB](https://learn.microsoft.com/azure/cosmos-db/introduction)

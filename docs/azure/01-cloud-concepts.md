@@ -7,146 +7,110 @@ tags:
 
 # Cloud Concepts
 
-<span class="exam-tag">AZ-900 · Cloud concepts</span>
+<span class="exam-tag">AZ-900 · Cloud concepts · 25–30%</span>
 
-## What is cloud computing?
+!!! abstract "الدرس ده في 30 ثانية"
+    - Cloud = **بتأجّر** compute و storage و network وقت ما تحتاج، وتدفع على قد استخدامك.
+    - **Public / Private / Hybrid** = مين صاحب الـ hardware.
+    - **IaaS / PaaS / SaaS** = إنت بتدير قد إيه.
+    - الـ **data والـ devices والـ accounts** دايماً عليك، في أي نموذج.
+    - scale **up** = أكبر. scale **out** = أكتر.
 
-**Delivering computing services — compute, storage, networking, databases, analytics, AI — over the internet, on demand, paying only for what you use.**
+## 1. ليه cloud؟
 
-- You **rent** resources instead of buying and running hardware.
-- The provider manages the physical datacenter: servers, power, cooling, networking.
-- You spend time on applications and workloads, not on procurement and racking.
-- Resources can be created and removed in minutes.
+زي الكهربا: مش بتشتري مولّد، بتوصّل وتدفع العدّاد.
 
-### Traditional datacenter vs. cloud
-
-| Situation | On-premises | Cloud |
+| | On-premises | Cloud |
 |---|---|---|
-| New project | Buy, install, configure hardware — weeks/months | Provision resources in minutes |
-| Demand drops | Hardware sits idle, still maintained | Delete resources, stop paying |
-| Cost model | Upfront investment | Pay for consumption |
-| Maintenance | Your team (hardware refresh every ~3–5 years) | Provider |
+| مشروع جديد | تشتري hardware: أسابيع أو شهور | دقايق |
+| الطلب قل | السيرفرات قاعدة وبتتصان | تمسحها وتبطّل تدفع |
+| الفلوس | مقدّم | حسب الاستهلاك |
+| الصيانة | عليك (hardware جديد كل 3–5 سنين) | على Microsoft |
 
-## Cloud models (deployment types)
+### CapEx و OpEx
 
-| | Public cloud | Private cloud | Hybrid cloud |
+| **CapEx** | **OpEx** |
+|---|---|
+| تشتري أصول مرة واحدة (datacenter) | تدفع كل شهر على اللي استخدمته |
+| قيمتها بتقل مع الوقت | توقف وقت ما تحب |
+
+الـ cloud = **OpEx**.
+
+## 2. مين صاحب الـ hardware؟
+
+| | Public | Private | Hybrid |
 |---|---|---|---|
-| Owned/managed by | Cloud provider (Microsoft, AWS, Google) | Your organisation (on-prem or hosted) | Mix |
-| Access | Over the internet, any customer | Your organisation (and federated partners) | Both |
-| Hardware control | None — can't bring your own servers | Full control | Partial |
-| New features | Very frequent | Your pace | Mixed |
-| Cost model | OpEx | CapEx | Mostly OpEx |
-| Example use | Startups, web apps, burst capacity | Strict regulation, legacy hardware | Web tier in Azure, database on-prem |
+| المالك | Microsoft, AWS, Google | إنت | الاتنين |
+| التحكم في الـ hardware | مفيش | كامل | جزئي |
+| التكلفة | OpEx | CapEx | أغلبها OpEx |
+| مثال | startup، موقع | قوانين صارمة، أجهزة قديمة | الموقع على Azure والـ database عندك |
 
-- **Multi-cloud**: using two or more public cloud providers (e.g. Azure + AWS).
-- **Azure Arc** manages servers, Kubernetes clusters and databases running on-prem or in other clouds from Azure → see [Management tools](10-management-tools.md#azure-arc).
-- **Azure VMware Solution** runs VMware workloads natively in Azure.
+- **Multi-cloud** = أكتر من public cloud (Azure + AWS).
+- **Azure Arc** بيدير سيرفرات بره Azure من جوه Azure — [الدرس 10](10-management-tools.md#azure-arc).
+- **Azure VMware Solution**: VMware جوه Azure.
 
-### Use cases
+<div class="mld-quiz" data-answer="2">
+<p class="q">بنك لازم داتا العملاء تفضل عنده، والموقع عايزه يكبر وقت الزحمة. النموذج؟</p>
+<button>Public</button>
+<button>Private</button>
+<button>Hybrid</button>
+<p class="why">الداتا on-prem والـ web tier على Azure.</p>
+</div>
 
-- **Public**: no capital investment, quick scale, global reach, unpredictable demand.
-- **Private**: full control, data that must stay on specific hardware, very specific compliance.
-- **Hybrid**: keep sensitive systems on-prem while using cloud scale; gradual migration; cloud bursting; disaster recovery.
+## 3. IaaS و PaaS و SaaS
 
-## CapEx vs. OpEx
+زي البيتزا: **IaaS** = إيجار مطبخ وإنت تطبخ. **PaaS** = العجينة والفرن جاهزين وإنت تحط الـ toppings. **SaaS** = دليفري.
 
-| Capital Expenditure (CapEx) | Operational Expenditure (OpEx) |
-|---|---|
-| Buy physical assets upfront | Pay for services/products as you use them |
-| Value depreciates over time | Billed per period (hour, second, month) |
-| Assumes long-term use; idle when demand drops | Remove unneeded resources anytime |
-| Example: building a datacenter | Example: running Azure VMs |
-
-Cloud computing is mainly **OpEx**.
-
-## Consumption-based model & pricing
-
-- **Consumption-based**: no upfront cost, pay for what you use, stop paying when you stop using it.
-- **Pay-as-you-go** pricing: billed per use (per second/hour/GB/transaction).
-
-Pricing models compared:
-
-| Model | Description |
-|---|---|
-| **Pay-as-you-go** | No commitment, highest unit price, maximum flexibility |
-| **Reserved instances / reservations** | Commit to 1 or 3 years for a specific resource → large discount |
-| **Savings plan for compute** | Commit to an hourly spend for 1 or 3 years across compute services |
-| **Spot VMs** | Unused capacity at a big discount; can be evicted at any time |
-| **Azure Hybrid Benefit** | Reuse existing Windows Server/SQL Server licences in Azure |
-
-See [Cost Management](11-cost-management.md).
-
-## Serverless
-
-- You deploy **code or workflows**, the provider runs and scales the infrastructure automatically.
-- **Event-driven**, scales to zero, billed per execution/usage.
-- Azure examples: **Azure Functions**, **Logic Apps**, **Azure Container Apps** (consumption), Event Grid.
-- "Serverless" ≠ no servers — you just don't manage them.
-
-## Benefits of the cloud
-
-| Benefit | Meaning |
-|---|---|
-| **High availability** | Resources stay available despite failures; measured by **SLAs** (e.g. 99.9%) |
-| **Scalability** | Adjust capacity to demand. **Vertical** = bigger resource (scale up/down: more CPU/RAM). **Horizontal** = more instances (scale out/in) |
-| **Elasticity** | Scaling happens **automatically** in response to demand |
-| **Reliability** | Recover from failures; decentralised global design, availability zones, region pairs |
-| **Fault tolerance** | Keep running when a component fails (redundancy) |
-| **Disaster recovery** | Restore service after a major event (backup, geo-replication, Azure Site Recovery) |
-| **Predictability** | *Performance* predictability (autoscaling, load balancing) and *cost* predictability (pricing & TCO tools, budgets) |
-| **Security & governance** | Templates, policies, compliance features; provider handles physical security and patching (for PaaS/SaaS) |
-| **Manageability** | *Of* the cloud: autoscaling, monitoring, templates. *In* the cloud: portal, CLI, APIs, PowerShell |
-| **Global reach** | Deploy close to users in many regions |
-| **Agility** | Provision and experiment quickly |
-
-## Cloud service types
-
-```mermaid
-flowchart LR
-    subgraph IaaS
-        direction TB
-        A1[You: apps, data, runtime, OS]
-        A2[Provider: virtualisation, servers, storage, network]
-    end
-    subgraph PaaS
-        direction TB
-        B1[You: apps, data]
-        B2[Provider: runtime, OS, infra]
-    end
-    subgraph SaaS
-        direction TB
-        C1[You: data, users, config]
-        C2[Provider: everything else]
-    end
-```
-
-### Infrastructure as a Service (IaaS)
-
-- Rent infrastructure: **VMs, disks, virtual networks**.
-- **Most control and most responsibility** (you patch the OS).
-- Ideal for **lift-and-shift** migrations, test/dev, custom software.
-- Azure examples: Virtual Machines, VM Scale Sets, Managed Disks, Virtual Network.
-
-### Platform as a Service (PaaS)
-
-- A managed environment to build and run applications — the provider handles OS, patching, runtime.
-- Focus on code and data.
-- Azure examples: App Service, Azure SQL Database, Azure Functions, Container Apps, AKS (managed control plane).
-
-### Software as a Service (SaaS)
-
-- Complete, ready-to-use software, usually per-user subscription.
-- **Least management**.
-- Examples: Microsoft 365, Teams, Dynamics 365, Outlook.com.
+<div class="mld-stepper" data-interval="3600">
+<svg viewBox="0 0 720 330" role="img" aria-label="Who manages what">
+<marker id="m011" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g><text class="vz-label" x="20" y="45" text-anchor="start">Data, users</text></g>
+<g><text class="vz-label" x="20" y="95" text-anchor="start">Application</text></g>
+<g><text class="vz-label" x="20" y="145" text-anchor="start">Runtime</text></g>
+<g><text class="vz-label" x="20" y="195" text-anchor="start">OS</text></g>
+<g><text class="vz-label" x="20" y="245" text-anchor="start">Servers, network</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="170" y="22" width="110" height="34" rx="3"/><text class="vz-label" x="225" y="44" text-anchor="middle">you</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="170" y="72" width="110" height="34" rx="3"/><text class="vz-label" x="225" y="94" text-anchor="middle">you</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="170" y="122" width="110" height="34" rx="3"/><text class="vz-label" x="225" y="144" text-anchor="middle">you</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="170" y="172" width="110" height="34" rx="3"/><text class="vz-label" x="225" y="194" text-anchor="middle">you</text></g>
+<g data-step="1" class="keep"><rect class="vz-box vz-shell" x="170" y="222" width="110" height="34" rx="3"/><text class="vz-label" x="225" y="244" text-anchor="middle">you</text></g>
+<g data-step="1" class="keep"><text class="vz-label" x="225" y="290" text-anchor="middle">On-prem</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="300" y="22" width="110" height="34" rx="3"/><text class="vz-label" x="355" y="44" text-anchor="middle">you</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="300" y="72" width="110" height="34" rx="3"/><text class="vz-label" x="355" y="94" text-anchor="middle">you</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="300" y="122" width="110" height="34" rx="3"/><text class="vz-label" x="355" y="144" text-anchor="middle">you</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-shell" x="300" y="172" width="110" height="34" rx="3"/><text class="vz-label" x="355" y="194" text-anchor="middle">you</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-hw" x="300" y="222" width="110" height="34" rx="3"/><text class="vz-label" x="355" y="244" text-anchor="middle">Microsoft</text></g>
+<g data-step="2" class="keep"><text class="vz-label" x="355" y="290" text-anchor="middle">IaaS: VM</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="430" y="22" width="110" height="34" rx="3"/><text class="vz-label" x="485" y="44" text-anchor="middle">you</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-shell" x="430" y="72" width="110" height="34" rx="3"/><text class="vz-label" x="485" y="94" text-anchor="middle">you</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-hw" x="430" y="122" width="110" height="34" rx="3"/><text class="vz-label" x="485" y="144" text-anchor="middle">Microsoft</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-hw" x="430" y="172" width="110" height="34" rx="3"/><text class="vz-label" x="485" y="194" text-anchor="middle">Microsoft</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-hw" x="430" y="222" width="110" height="34" rx="3"/><text class="vz-label" x="485" y="244" text-anchor="middle">Microsoft</text></g>
+<g data-step="3" class="keep"><text class="vz-label" x="485" y="290" text-anchor="middle">PaaS: App Service</text></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-shell" x="570" y="22" width="110" height="34" rx="3"/><text class="vz-label" x="625" y="44" text-anchor="middle">you</text></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-hw" x="570" y="72" width="110" height="34" rx="3"/><text class="vz-label" x="625" y="94" text-anchor="middle">Microsoft</text></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-hw" x="570" y="122" width="110" height="34" rx="3"/><text class="vz-label" x="625" y="144" text-anchor="middle">Microsoft</text></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-hw" x="570" y="172" width="110" height="34" rx="3"/><text class="vz-label" x="625" y="194" text-anchor="middle">Microsoft</text></g>
+<g data-step="4" class="keep"><rect class="vz-box vz-hw" x="570" y="222" width="110" height="34" rx="3"/><text class="vz-label" x="625" y="244" text-anchor="middle">Microsoft</text></g>
+<g data-step="4" class="keep"><text class="vz-label" x="625" y="290" text-anchor="middle">SaaS: M365</text></g>
+<g data-only="5"><text class="vz-label" style="fill:var(--vz-accent)" x="360" y="320" text-anchor="middle">the top row is always yours</text></g>
+</svg>
+<ol class="mld-captions">
+<li>عندك: كل حاجة عليك.</li>
+<li><b>IaaS</b>: Microsoft شالت الـ hardware. الـ OS والـ patching لسه عليك.</li>
+<li><b>PaaS</b>: ارفع الكود بس.</li>
+<li><b>SaaS</b>: ادخل واستخدم.</li>
+<li>في كل الحالات: <b>الداتا والمستخدمين</b> عليك.</li>
+</ol>
+</div>
 
 | | IaaS | PaaS | SaaS |
 |---|---|---|---|
-| Control | Highest | Medium | Lowest |
-| You manage | OS, runtime, apps, data | Apps, data | Data, users, settings |
-| Example | Azure VM | App Service, Azure SQL DB | Microsoft 365 |
-| Use case | Lift-and-shift, full control | Develop apps fast | Email, CRM, productivity |
+| التحكم | الأعلى | متوسط | الأقل |
+| أمثلة | VMs, Managed Disks, VNet | App Service, Azure SQL, Functions, AKS | Microsoft 365, Teams, Dynamics |
+| إمتى | lift-and-shift، تحكم كامل | تبني app بسرعة | email و CRM |
 
-## Shared responsibility model
+### Shared responsibility بالتفصيل
 
 | Responsibility | On-prem | IaaS | PaaS | SaaS |
 |---|---|---|---|---|
@@ -159,14 +123,82 @@ flowchart LR
 | Operating system | You | You | Microsoft | Microsoft |
 | Physical hosts, network, datacenter | You | Microsoft | Microsoft | Microsoft |
 
-!!! tip "Always yours, in every model"
-    **Data, devices, and accounts/identities**. Always Microsoft's in cloud: **physical datacenter, hosts and network**.
+<div class="mld-quiz" data-answer="1">
+<p class="q">VM على Azure اتخترقت لأن الـ Windows عليها مااتحدّثش من سنة. الغلط على مين؟</p>
+<button>Microsoft</button>
+<button>إنت</button>
+<button>الاتنين</button>
+<p class="why">VM = IaaS، والـ OS patching عليك. في App Service (PaaS) كانت هتبقى على Microsoft.</p>
+</div>
+
+## 4. بتدفع إزاي؟
+
+| Model | |
+|---|---|
+| **Pay-as-you-go** | من غير التزام، وأغلى سعر للوحدة |
+| **Reservations** | تلتزم سنة أو 3 بـ resource معين، بخصم كبير |
+| **Savings plan** | تلتزم بمبلغ في الساعة، ومرن |
+| **Spot VMs** | رخيص جداً، بس ممكن ياخدها منك في أي لحظة |
+| **Azure Hybrid Benefit** | تستخدم رخص Windows / SQL اللي عندك |
+
+**Serverless**: بترفع كود، ويشتغل لما حاجة تحصل، وينزل لصفر، وتدفع على التنفيذ. Azure Functions و Logic Apps و Container Apps. (فيه سيرفرات، بس مش شغلتك.)
+
+## 5. المميزات اللي بيسألوا عنها
+
+| الكلمة | معناها |
+|---|---|
+| **High availability** | شغال رغم الأعطال، وبيتقاس بـ SLA |
+| **Scalability** | تكبّر: **vertical** (up) أو **horizontal** (out) |
+| **Elasticity** | الـ scaling بيحصل **لوحده** |
+| **Reliability** | يرجع من العطل |
+| **Fault tolerance** | يكمّل وجزء منه واقع |
+| **Disaster recovery** | ترجع بعد كارثة |
+| **Predictability** | أداء وتكلفة تقدر تتوقعهم |
+| **Manageability** | *of the cloud*: autoscaling و templates. *in the cloud*: portal و CLI و API |
+| **Agility** | تجرّب بسرعة |
+
+<div class="mld-stepper" data-interval="3000">
+<svg viewBox="0 0 720 220" role="img" aria-label="Scale up versus scale out">
+<marker id="m012" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="vz-head" d="M0 0L10 5L0 10z"/></marker>
+<g data-only="1"><rect class="vz-box vz-app" x="80" y="100" width="100" height="60" rx="3"/><text class="vz-label" x="130" y="135" text-anchor="middle">4 CPU</text></g>
+<g data-only="1"><rect class="vz-box vz-app" x="420" y="100" width="100" height="60" rx="3"/><text class="vz-label" x="470" y="135" text-anchor="middle">4 CPU</text></g>
+<g data-only="1"><text class="vz-label" x="130" y="60" text-anchor="middle">scale up</text></g>
+<g data-only="1"><text class="vz-label" x="470" y="60" text-anchor="middle">scale out</text></g>
+<g data-only="2"><rect class="vz-box vz-app" x="50" y="70" width="170" height="110" rx="3"/><text class="vz-label" x="135" y="130" text-anchor="middle">16 CPU</text></g>
+<g data-only="2"><text class="vz-label" x="130" y="50" text-anchor="middle">scale up: bigger</text></g>
+<g data-only="2"><rect class="vz-box vz-app" x="330" y="100" width="90" height="60" rx="3"/><text class="vz-label" x="375" y="135" text-anchor="middle">4 CPU</text></g>
+<g data-only="2"><rect class="vz-box vz-app" x="430" y="100" width="90" height="60" rx="3"/><text class="vz-label" x="475" y="135" text-anchor="middle">4 CPU</text></g>
+<g data-only="2"><rect class="vz-box vz-app" x="530" y="100" width="90" height="60" rx="3"/><text class="vz-label" x="575" y="135" text-anchor="middle">4 CPU</text></g>
+<g data-only="2"><text class="vz-label" x="470" y="50" text-anchor="middle">scale out: more</text></g>
+<g data-only="3"><rect class="vz-box vz-kernel" x="50" y="70" width="170" height="110" rx="3"/><text class="vz-label" x="135" y="113" text-anchor="middle">16 CPU</text><text class="vz-sub" x="135" y="131" text-anchor="middle">restart needed</text><text class="vz-sub" x="135" y="149" text-anchor="middle">has a maximum</text></g>
+<g data-only="3"><rect class="vz-box vz-app" x="330" y="100" width="90" height="60" rx="3"/><text class="vz-label" x="375" y="135" text-anchor="middle">4 CPU</text></g>
+<g data-only="3"><rect class="vz-box vz-kernel" x="430" y="100" width="90" height="60" rx="3"/><text class="vz-label" x="475" y="135" text-anchor="middle">down</text></g>
+<g data-only="3"><rect class="vz-box vz-app" x="530" y="100" width="90" height="60" rx="3"/><text class="vz-label" x="575" y="135" text-anchor="middle">4 CPU</text></g>
+<g data-only="3"><text class="vz-label" style="fill:var(--vz-accent)" x="470" y="200" text-anchor="middle">one dies, the rest work</text></g>
+</svg>
+<ol class="mld-captions">
+<li>عندك سيرفر واحد وزحمة.</li>
+<li>يا تكبّره (<b>up</b>)، يا تزوّد جنبه (<b>out</b>).</li>
+<li>الـ up محتاج restart وليه سقف. الـ out بيستحمل وقوع واحد.</li>
+</ol>
+</div>
+
+## Exercises
+
+??? question "1. صنّف: Azure SQL Database، Outlook.com، VM عليها MySQL، Azure Functions."
+    PaaS · SaaS · IaaS · PaaS (serverless).
+
+??? question "2. موقع تذاكر بيتزحم ساعة واحدة في الشهر. أنهي ميزة أهم؟"
+    **Elasticity**: يكبر لوحده الساعة دي وينزل بعدها.
 
 ## Quick recap
 
-- [x] Cloud = on-demand resources, pay for use (OpEx).
-- [x] Public / private / hybrid (+ multi-cloud); Azure Arc for hybrid management.
-- [x] IaaS (most control) → PaaS → SaaS (least management).
-- [x] You always own data, devices, identities.
-- [x] Scale up (vertical) vs scale out (horizontal); elasticity = automatic scaling.
-- [x] Serverless = event-driven, scale to zero, pay per execution.
+- [x] Cloud = OpEx، وتدفع على قد استخدامك.
+- [x] Public / Private / Hybrid / Multi-cloud.
+- [x] IaaS (أكتر تحكم) ← PaaS ← SaaS (أقل إدارة).
+- [x] دايماً عليك: data, devices, identities. دايماً عليهم: المباني والـ hosts والشبكة.
+- [x] up = أكبر، out = أكتر، elasticity = لوحده.
+
+## Resources
+
+- [Describe cloud computing](https://learn.microsoft.com/training/modules/describe-cloud-compute/) · [Shared responsibility](https://learn.microsoft.com/azure/security/fundamentals/shared-responsibility)

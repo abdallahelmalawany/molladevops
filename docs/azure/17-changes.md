@@ -8,9 +8,9 @@ tags:
 
 # What Changed vs. the Course
 
-The source was an **AZ-900 course PDF** (11 modules, 212 slides) written for an older version of the exam. Content was rewritten, reorganised to the **July 2026** skills outline, and checked against Microsoft Learn.
+المصدر PDF لكورس AZ-900 (11 module, 212 slide) على نسخة قديمة من الامتحان. اتكتب من جديد على منهج **يوليو 2026** واتراجع على Microsoft Learn.
 
-## Renamed or retired products
+## 1. أسماء اتغيرت أو خدمات اتقفلت
 
 | In the course | Now |
 |---|---|
@@ -31,7 +31,7 @@ The source was an **AZ-900 course PDF** (11 modules, 212 slides) written for an 
 | Managed vs unmanaged disks | Unmanaged disks retired (**30 Sep 2025**) |
 | Function Apps "~10 min window", "per-second consumption" | Flex Consumption is the recommended plan; Consumption 5/10 min; others unbounded; Linux Consumption retiring 2028 |
 
-## Corrected statements
+## 2. معلومات اتصلحت
 
 | Course said | Correct version |
 |---|---|
@@ -49,19 +49,17 @@ The source was an **AZ-900 course PDF** (11 modules, 212 slides) written for an 
 | ARM template schema `2021-06-01` | Current schema `2019-04-01/deploymentTemplate.json` |
 | AKS "scaling out a container to a separate ACI" | Virtual nodes (ACI) for burst — niche; main point: managed control plane |
 
-## Added (missing from the course)
+## 3. زيادات
 
-- Consumption model, pricing models, **serverless**, reliability/predictability/manageability benefits, use cases per cloud model
-- Management group limits, resource IDs, ARM request flow
-- **VM Scale Sets, availability sets** (fault/update domains), resources needed for a VM, **Azure Container Apps**, ACR, Functions hosting plans comparison, Functions vs Logic Apps
-- **VNet peering, Azure DNS, public vs private endpoints**, service endpoints, load-balancing services, Bastion, NAT gateway
-- Storage account types & endpoints, **redundancy**, **AzCopy, Storage Explorer, File Sync**, **Azure Migrate, Data Box**, lifecycle policies
-- SQL family comparison, Cosmos DB consistency levels
-- **Entra Domain Services**, licences, SSO, **passwordless**, **external identities**, **Zero Trust**, mandatory MFA
-- Defender for Cloud capabilities, Key Vault CLI, confidential computing
-- RBAC built-in roles & scopes, Policy effects & initiatives, **Microsoft Purview**, Well-Architected Framework
-- **Azure Arc**, **IaC & Bicep**, Copilot in Azure, Azure Monitor details (**Log Analytics/KQL, alerts, Application Insights**), Resource Health
-- Cost-saving options (reservations, savings plans, spot), budgets & alerts CLI
-- Composite SLA math, VM SLA by deployment type, lifecycle stages
-- Microsoft Fabric, Azure Data Factory, Foundry, Azure OpenAI, GitHub Actions OIDC example
-- Labs with CLI solutions, CLI cheat sheet, renamed-products table, AZ-900 exam guide with practice questions
+- **Concepts**: consumption، pricing models، serverless، use cases.
+- **Compute**: scale sets، availability sets، Container Apps، ACR، Functions plans.
+- **Network**: peering، Azure DNS، private endpoints، Bastion، NAT Gateway، وتغيير الـ default outbound في 2026.
+- **Storage**: account types، redundancy، AzCopy، File Sync، Migrate، Data Box.
+- **Databases**: مقارنة SQL، و Cosmos DB consistency.
+- **Identity**: Domain Services، licences، passwordless، External ID، Zero Trust، mandatory MFA.
+- **Security**: Defender for Cloud، Key Vault، confidential computing.
+- **Governance**: roles و scopes، policy effects، Purview، Well-Architected.
+- **Management**: Arc، Bicep، Log Analytics، Application Insights، Resource Health.
+- **Cost و SLA**: reservations، savings plans، spot، composite SLA.
+- **Data و AI**: Fabric، Foundry، Azure OpenAI، GitHub Actions + OIDC.
+- **التطبيق**: diagrams متحركة، quizzes، labs بحلول CLI، cheat sheet، وامتحان صغير.

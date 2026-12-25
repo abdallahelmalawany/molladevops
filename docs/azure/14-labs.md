@@ -8,7 +8,10 @@ tags:
 
 # Hands-on Labs
 
-Use a free account or a sandbox subscription. Run labs in **Cloud Shell (Bash)** or locally after `az login`. **Delete the resource group at the end of every lab.**
+!!! abstract "قبل ما تبدأ"
+    - free account أو sandbox، ومن **Cloud Shell (Bash)**.
+    - حاول الأول وبعدين افتح الحل.
+    - **امسح الـ resource group في الآخر.** أمر واحد بيمسح كله.
 
 ```bash
 # Common variables for all labs
@@ -17,13 +20,13 @@ LOC=westeurope
 az group create -n $RG -l $LOC
 ```
 
-## Lab 1 — Explore the hierarchy
+## Lab 1 — الـ hierarchy
 
-1. Find your tenant ID, subscriptions and current subscription.
-2. List management groups (if you have access).
-3. Create a resource group with tags `Env=Lab` and `Owner=<you>`.
+1. الـ tenant ID والـ subscription الحالية.
+2. الـ management groups (لو عندك صلاحية).
+3. RG عليه tags: `Env=Lab` و `Owner=<you>`.
 
-??? success "Solution"
+??? success "الحل"
 
     ```bash
     az account show --query "{tenant:tenantId, sub:name, id:id}" -o table
@@ -32,14 +35,14 @@ az group create -n $RG -l $LOC
     az group create -n $RG -l $LOC --tags Env=Lab Owner=abdallah
     ```
 
-## Lab 2 — Linux VM in a VNet with an NSG
+## Lab 2 — Linux VM
 
-1. Create a VNet `10.10.0.0/16` with subnet `10.10.1.0/24`.
-2. Create an Ubuntu VM (B-series) in that subnet with SSH key auth.
-3. Allow inbound HTTP (80) via the NSG and install nginx with Run Command.
-4. Browse to the public IP. Then **deallocate** the VM and note what still costs money.
+1. VNet `10.10.0.0/16` و subnet `10.10.1.0/24`.
+2. Ubuntu VM بـ SSH key.
+3. افتح 80، وسطّب nginx من غير ما تدخل (Run Command).
+4. افتحها من المتصفح. وبعدين **deallocate** وشوف إيه لسه بيتحاسب.
 
-??? success "Solution"
+??? success "الحل"
 
     ```bash
     az network vnet create -g $RG -n vnet-lab --address-prefixes 10.10.0.0/16 \
@@ -57,14 +60,14 @@ az group create -n $RG -l $LOC
     az vm deallocate -g $RG -n vm-web      # compute billing stops; disk + public IP still billed
     ```
 
-## Lab 3 — Storage account, tiers and redundancy
+## Lab 3 — Storage
 
-1. Create a GPv2 storage account with **ZRS**.
-2. Create a container, upload a file, set its tier to **Cool**, then **Archive**.
-3. Add a lifecycle rule that moves blobs to Cool after 30 days.
-4. Change the account redundancy to **GZRS** (where supported).
+1. GPv2 بـ **ZRS**.
+2. container، ارفع ملف، خليه **Cool** ثم **Archive**.
+3. lifecycle rule: Cool بعد 30 يوم.
+4. حوّل لـ **GZRS**.
 
-??? success "Solution"
+??? success "الحل"
 
     ```bash
     SA=stlab$RANDOM
@@ -84,15 +87,17 @@ az group create -n $RG -l $LOC
     az storage account update -g $RG -n $SA --sku Standard_GZRS
     ```
 
-    `--auth-mode login` requires a data-plane role such as *Storage Blob Data Contributor* on the account.
+    `--auth-mode login` محتاج role على الداتا نفسها، زي *Storage Blob Data Contributor*. الـ Owner لوحده مش كفاية!
 
-## Lab 4 — Web app on App Service
+    خد بالك: الـ blob اللي في **Archive** ممكن يمنع التحويل، لأن Archive مش مدعوم مع GZRS. امسحه الأول.
 
-1. Create an App Service plan (B1 Linux) and a web app.
-2. Deploy a sample from a local folder (`az webapp up`).
-3. Enforce HTTPS only and scale out to 2 instances.
+## Lab 4 — App Service
 
-??? success "Solution"
+1. plan (B1 Linux) و web app.
+2. ارفع app بـ `az webapp up`.
+3. HTTPS only، و 2 instances.
+
+??? success "الحل"
 
     ```bash
     az appservice plan create -g $RG -n plan-lab --is-linux --sku B1
@@ -103,14 +108,14 @@ az group create -n $RG -l $LOC
     az appservice plan update -g $RG -n plan-lab --number-of-workers 2
     ```
 
-## Lab 5 — Governance: RBAC, locks, tags, policy
+## Lab 5 — Governance
 
-1. Give a colleague (or a test user) the **Reader** role on the resource group.
-2. Add a **CanNotDelete** lock; try deleting the RG — it should fail.
-3. Assign the built-in policy **"Allowed locations"** to the RG with only `westeurope`, then try creating a resource in `eastus`.
-4. Remove the lock.
+1. حد تاني **Reader** على الـ RG.
+2. lock من نوع **CanNotDelete**، وجرّب تمسح.
+3. policy **Allowed locations** = `westeurope` بس، وجرّب تعمل حاجة في `eastus`.
+4. شيل الـ lock.
 
-??? success "Solution"
+??? success "الحل"
 
     ```bash
     RG_ID=$(az group show -n $RG --query id -o tsv)
@@ -127,12 +132,14 @@ az group create -n $RG -l $LOC
     az lock delete -n keep -g $RG
     ```
 
-## Lab 6 — Key Vault secret
+    الـ policy ممكن تاخد لحد نص ساعة علشان تشتغل.
 
-1. Create a Key Vault with RBAC authorisation.
-2. Grant yourself *Key Vault Secrets Officer*, store a secret, read it back.
+## Lab 6 — Key Vault
 
-??? success "Solution"
+1. Key Vault بـ RBAC.
+2. ادي نفسك *Key Vault Secrets Officer*، وخزّن secret واقراه.
+
+??? success "الحل"
 
     ```bash
     KV=kv-lab-$RANDOM
@@ -144,13 +151,15 @@ az group create -n $RG -l $LOC
     az keyvault secret show --vault-name $KV -n DbPassword --query value -o tsv
     ```
 
-## Lab 7 — Monitoring & cost
+    جالك `Forbidden` مع إنك Owner؟ طبيعي: الـ role assignment بياخد دقيقة أو اتنين.
 
-1. Create a **budget** of 10 (your currency) on the subscription with an 80% alert (portal: Cost Management → Budgets).
-2. Create a **CPU > 80%** metric alert on the VM from Lab 2 with an email action group.
-3. Check **Azure Advisor** recommendations and **Service Health** for your regions.
+## Lab 7 — Monitoring
 
-??? success "Solution"
+1. budget بـ 10 مع alert عند 80%.
+2. alert لو CPU فوق 80%.
+3. شوف Advisor و Service Health.
+
+??? success "الحل"
 
     ```bash
     az monitor action-group create -g $RG -n ag-email --short-name email \
@@ -162,11 +171,11 @@ az group create -n $RG -l $LOC
     az advisor recommendation list -o table
     ```
 
-## Lab 8 — Bicep deployment
+## Lab 8 — Bicep
 
-Deploy the storage account from [Management tools → Bicep](10-management-tools.md#bicep) with `what-if` first, then `create`.
+نفس الـ storage account بتاع [Bicep](10-management-tools.md#bicep): `what-if` الأول، وبعدين `create`. غيّر الـ SKU وشغّل `what-if` تاني واقرا الفرق.
 
-## Clean up
+## التنضيف
 
 ```bash
 az group delete -n $RG --yes --no-wait
