@@ -180,7 +180,7 @@ sudo firewall-cmd --permanent --add-service=cockpit && sudo firewall-cmd --reloa
 
 | بعد RH124 | الموضوع |
 |---|---|
-| **RH134** (SysAdmin II) | bash scripts، cron / timers، tuning، SELinux، partitions، LVM، `fstab`، NFS، boot troubleshooting، firewall، containers |
+| [**RH134** · Linux II](../linux2/index.md) | bash scripts، cron / timers، tuning، SELinux، partitions، LVM، `fstab`، NFS، boot troubleshooting، firewall، containers |
 | **EX200** | امتحان الـ **RHCSA** — عملي 100% على VMs. راجع الـ [objectives الرسمية](https://www.redhat.com/en/services/training/ex200-red-hat-certified-system-administrator-rhcsa-exam) والـ RHEL version قبل ما تحجز |
 
 ## Resources

@@ -6,10 +6,12 @@ To add a course: put it in the nav, then give it a route and a description below
 from html import escape
 from math import hypot
 
-# folder: (sign text, Arabic description, route on the 1120x500 map, sign position)
+# folder: (sign text, Arabic description, route on the 1120x540 map, sign position)
 COURSES = {
-    "linux": ("Linux", "إدارة RHEL من الصفر: الـ command line والـ users والصلاحيات والـ services والشبكات. على منهج RH124.",
-              [(50, 100), (400, 100), (490, 190)], (50, 72)),
+    "linux": ("Linux I", "إدارة RHEL من الصفر: الـ command line والـ users والصلاحيات والـ services والشبكات. على منهج RH124.",
+              [(400, 20), (80, 20), (50, 50), (50, 100)], (80, -8)),
+    "linux2": ("Linux II", "النص التاني من الـ RHCSA: scripts و cron و SELinux و LVM و boot و firewall و Podman. على منهج RH134.",
+               [(50, 100), (400, 100), (490, 190)], (74, 72)),
     "terraform": ("Terraform", "تكتب الـ infrastructure كـ code: providers و state و modules، لحد امتحان Associate 004.",
                   [(50, 280), (400, 280), (490, 190)], (50, 252)),
     "kubernetes": ("Kubernetes", "من الـ Pod لحد الـ production: الشبكات والتخزين والـ security و EKS والـ GPUs. للـ CKA والـ CKS.",
@@ -27,11 +29,11 @@ COURSES = {
     "vector-db": ("Vector databases", "الـ embeddings والـ similarity search والـ indexing، وإزاي تبني RAG.",
                   [(800, 440), (1070, 440)], (812, 478)),
 }
-HUBS = [(490, 190), (340, 440), (620, 440), (800, 440)]
+HUBS = [(50, 100), (490, 190), (340, 440), (620, 440), (800, 440)]
 
 
 # (delay, route) of the little trains that ride across connected lines
-TRAINS = [(2, "50,100 400,100 490,190 580,280 1070,280"), (9, "50,280 400,280 490,190 580,100 1070,100"), (5, "50,440 1070,440")]
+TRAINS = [(2, "400,20 80,20 50,50 50,100 400,100 490,190 580,280 1070,280"), (9, "50,280 400,280 490,190 580,100 1070,100"), (5, "50,440 1070,440")]
 
 
 def leaves(node):
@@ -73,7 +75,7 @@ def along(points, n):
     return res
 
 
-VIEW = (30, 40, 1060, 460)      # x, y, width, height of the drawing
+VIEW = (30, -40, 1060, 540)      # x, y, width, height of the drawing
 
 
 def at(x, y):
@@ -101,7 +103,7 @@ def draw_map(data):
     # the change between the ML line and MLOps
     later = '<polyline class="ln later" points="803,440 803,360"/>'
     return ('<div class="oi-map"><div class="oi-plan">'
-            f'<svg viewBox="{" ".join(map(str, VIEW))}" role="img" aria-label="Map of the courses: Linux and Terraform '
+            f'<svg viewBox="{" ".join(map(str, VIEW))}" role="img" aria-label="Map of the courses: Linux I leads to Linux II; Linux and Terraform '
             'lead to Kubernetes, Azure and MLOps; NumPy leads to pandas, machine learning and vector databases">'
             f'{later}{"".join(lines)}{trains}{hubs}</svg>{"".join(stations)}{"".join(names)}</div>'
             '</div>')

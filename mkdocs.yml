@@ -116,7 +116,7 @@ not_in_nav: |
 
 nav:
   - Home: index.md
-  - Linux:
+  - Linux I:
       - linux/index.md
       - Essentials:
           - "01 · Introduction to RHEL": linux/01-intro-rhel.md
@@ -138,6 +138,32 @@ nav:
       - Practice:
           - "15 · Support & review labs": linux/15-review.md
           - "16 · Cheat sheet": linux/16-cheatsheet.md
+  - Linux II:
+      - linux2/index.md
+      - Automation:
+          - "01 · Install & Kickstart": linux2/01-install-kickstart.md
+          - "02 · Shell scripts": linux2/02-shell-scripts.md
+          - "03 · Regular expressions": linux2/03-regex.md
+          - "04 · Scheduling": linux2/04-scheduling.md
+      - Tuning & Security:
+          - "05 · Tuning": linux2/05-tuning.md
+          - "06 · ACLs": linux2/06-acls.md
+          - "07 · SELinux": linux2/07-selinux.md
+      - Storage:
+          - "08 · Partitions & swap": linux2/08-basic-storage.md
+          - "09 · LVM": linux2/09-lvm.md
+          - "10 · Stratis & VDO": linux2/10-stratis-vdo.md
+          - "11 · NFS & autofs": linux2/11-nfs-autofs.md
+      - Boot & Network:
+          - "12 · Boot & recovery": linux2/12-boot.md
+          - "13 · Firewall & ports": linux2/13-network-security.md
+      - Containers:
+          - "14 · Podman": linux2/14-podman.md
+          - "15 · Quadlet": linux2/15-quadlet.md
+          - "16 · Image mode": linux2/16-image-mode.md
+      - RHCSA:
+          - "17 · Practice labs": linux2/17-exam-labs.md
+          - "18 · Cheat sheet": linux2/18-cheatsheet.md
   - Terraform:
       - terraform/index.md
       - Basics:

@@ -35,7 +35,7 @@ tags:
 </ol>
 </div>
 
-عمل الـ partitions والـ LVM والـ `/etc/fstab` في **RH134** (الكورس الجاي). هنا بنتعلم نشوف ونركّب ونفك.
+عمل الـ partitions والـ LVM والـ `/etc/fstab` في [Linux II](../linux2/08-basic-storage.md). هنا بنتعلم نشوف ونركّب ونفك.
 
 <div class="mld-term" data-title="disks and space" data-prompt="[root@servera ~]#">
 <pre class="cmd">lsblk -f</pre>
