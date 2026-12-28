@@ -33,7 +33,6 @@ theme:
     - navigation.tabs.sticky
     - navigation.sections
     - navigation.indexes
-    - navigation.path
     - navigation.top
     - navigation.footer
     - navigation.instant
@@ -49,7 +48,7 @@ theme:
     - content.tooltips
 
 hooks:
-  - hooks/course_map.py    # draws the home-page map from the nav below
+  - hooks/course_map.py    # builds the home-page wall from the nav below
 
 plugins:
   - search:
@@ -110,6 +109,7 @@ extra_css:
 extra_javascript:
   - assets/extra.js
   - assets/mld-viz.js
+  - assets/oi-dots.js
 
 not_in_nav: |
   /tags.md

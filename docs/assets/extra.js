@@ -11,6 +11,8 @@ function mldSetSection() {
     if (known.indexOf(parts[i]) !== -1) { section = parts[i]; break; }
   }
   document.body.setAttribute("data-section", section);
+  var isCourse = section !== "home" && new RegExp("/" + section + "/(index\\.html)?$").test(window.location.pathname);
+  document.body.setAttribute("data-page", document.querySelector(".oi-wall") ? "home" : isCourse ? "course" : section === "home" ? "other" : "lesson");
   mldFixDirection(MLD_RTL_SECTIONS.indexOf(section) !== -1);
 }
 

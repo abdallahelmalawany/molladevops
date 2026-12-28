@@ -1,20 +1,20 @@
 /* ===== OopsIT visual components (see mld-viz.js) ===== */
 :root {
-  --vz-bg: #f4f5f7; --vz-panel: #fff; --vz-line: #cfd3da; --vz-text: #17191d; --vz-muted: #5b616c;
+  --vz-bg: #f1f1f3; --vz-panel: #fff; --vz-line: #cfd3da; --vz-text: #131316; --vz-muted: #5b616c;
   --vz-hw: #e9ebef; --vz-kernel: #fbe3e1; --vz-kernel-s: #c4161c; --vz-shell: #e1eafa; --vz-shell-s: #1f5cc0;
   --vz-app: #e0f1ea; --vz-app-s: #0b6a4e; --vz-accent: #b85a00;
-  --vz-term-bg: #17191d; --vz-term-bar: #24272d; --vz-term-fg: #f1f2f4; --vz-term-prompt: #7cc9ad; --vz-term-out: #b7bcc6;
+  --vz-term-bg: #131316; --vz-term-bar: #242429; --vz-term-fg: #f1f2f4; --vz-term-prompt: #7cc9ad; --vz-term-out: #b7bcc6;
 }
 [data-md-color-scheme="slate"] {
-  --vz-bg: #1c1f25; --vz-panel: #262a31; --vz-line: #424853; --vz-text: #f1f2f4; --vz-muted: #a5abb6;
+  --vz-bg: #212126; --vz-panel: #2c2c33; --vz-line: #474751; --vz-text: #f1f2f4; --vz-muted: #a5abb6;
   --vz-hw: #2c3038; --vz-kernel: #47201f; --vz-kernel-s: #f07a76; --vz-shell: #20304d; --vz-shell-s: #7ea9f2;
   --vz-app: #1c3d31; --vz-app-s: #7cc9ad; --vz-accent: #f0a052;
-  --vz-term-bg: #0d0f12; --vz-term-bar: #1c1f25;
+  --vz-term-bg: #08080a; --vz-term-bar: #1c1c21;
 }
 
 /* ---------- terminal ---------- */
 .md-typeset .mld-term {
-  margin: 1.2em 0; border-radius: 18px; overflow: hidden; direction: ltr; text-align: left;
+  margin: 1.2em 0; border-radius: 0; overflow: hidden; direction: ltr; text-align: left;
   background: var(--vz-term-bg); border: 1px solid var(--vz-line);
   font-family: var(--md-code-font-family); font-size: .7rem; line-height: 1.6;
 }
@@ -39,7 +39,7 @@
 /* ---------- stepper (animated diagram) ---------- */
 .md-typeset .mld-stepper {
   border-color: transparent !important;
-  margin: 1.4em 0; padding: 1rem 1rem .8rem; border-radius: 18px;
+  margin: 1.4em 0; padding: 1rem 1rem .8rem; border-radius: 0;
   background: var(--vz-bg); border: 1px solid var(--vz-line);
 }
 .mld-stepper svg { display: block; width: 100%; height: auto; max-height: 26rem; direction: ltr; font-family: var(--md-text-font-family); }
@@ -51,7 +51,7 @@
 .mld-stepper [data-step].keep.on { opacity: 1; }
 .mld-stepper .now .vz-box { stroke: var(--vz-accent); stroke-width: 3; }
 .mld-stepper__caption {
-  margin-top: .8rem; min-height: 3.2em; padding: .6rem .8rem; border-radius: 9px;
+  margin-top: .8rem; min-height: 3.2em; padding: .6rem .8rem; border-radius: 0;
   background: var(--vz-panel); border: 1px solid var(--vz-line); font-size: .75rem; line-height: 1.75;
 }
 .mld-stepper__num {
@@ -60,7 +60,7 @@
 }
 .mld-stepper__ctrl { display: flex; align-items: center; gap: .4rem; margin-top: .6rem; direction: ltr; }
 .mld-stepper__ctrl > button {
-  font: inherit; font-size: .65rem; font-weight: 600; cursor: pointer; padding: .2rem .65rem; border-radius: 9px;
+  font: inherit; font-size: .65rem; font-weight: 600; cursor: pointer; padding: .2rem .65rem; border-radius: 0;
   color: var(--vz-text); background: var(--vz-panel); border: 1px solid var(--vz-line);
 }
 .mld-stepper__ctrl > button:hover { border-color: var(--vz-accent); color: var(--vz-accent); }
@@ -87,29 +87,29 @@
 .vz-chip-text { fill: var(--vz-bg); font-size: 12px; font-weight: 700; }
 .vz-head { fill: var(--vz-muted); }
 
-/* ---------- quiz ---------- */
-.md-typeset .mld-quiz {
-  margin: 1.2em 0; padding: .9rem 1rem; border-radius: 18px; border: 1px solid var(--vz-line); background: var(--vz-bg);
-}
-.md-typeset .mld-quiz .q { margin: 0 0 .6rem; font-weight: 650; }
-.md-typeset .mld-quiz .q::before { content: ""; }
+/* ---------- quiz: a block in the course colour ---------- */
+.md-typeset .mld-quiz { margin: 2rem calc(-1 * var(--oi-pad, 0px)); padding: 1.6rem var(--oi-pad, 1rem); background: var(--tile); color: var(--on); }
+.md-typeset .mld-quiz .q { margin: 0 0 .9rem; font: 800 1.05rem/1.6 var(--oi-display); }
+.md-typeset .mld-quiz .q code { background: none; color: inherit; padding: 0; }
 .md-typeset .mld-quiz button {
-  display: block; width: 100%; margin: .35rem 0; padding: .5rem .8rem; border-radius: 9px; cursor: pointer;
-  font: inherit; font-size: .74rem; text-align: start; color: var(--vz-text);
-  background: var(--vz-panel); border: 1px solid var(--vz-line); transition: border-color .15s, background .15s;
+  display: block; width: 100%; min-height: 2.5rem; margin: .4rem 0; padding: .55rem .9rem; border: 0; cursor: pointer; font: inherit; font-size: .78rem; text-align: start;
+  background: var(--on); color: #131316; transition: background .25s, color .25s, transform .3s cubic-bezier(.2, 1.4, .4, 1);
 }
-.md-typeset .mld-quiz button:hover:not(:disabled) { border-color: var(--vz-accent); }
-.md-typeset .mld-quiz button:disabled { cursor: default; }
-.md-typeset .mld-quiz button.right { border-color: #16a34a; background: rgba(22, 163, 74, .14); }
-.md-typeset .mld-quiz button.right::after { content: "  ✔"; color: #16a34a; font-weight: 700; }
-.md-typeset .mld-quiz button.wrong { border-color: #dc2626; background: rgba(220, 38, 38, .12); }
-.md-typeset .mld-quiz button.wrong::after { content: "  ✘"; color: #dc2626; font-weight: 700; }
-.md-typeset .mld-quiz .why { display: none; margin: .6rem 0 0; padding: .5rem .7rem; border-radius: 9px; background: var(--vz-panel); font-size: .72rem; }
+.md-typeset .mld-quiz button code { background: none; color: inherit; }
+[data-section]:is([data-section="linux2"], [data-section="azure"], [data-section="numpy"], [data-section="ml-course"]) .mld-quiz button { color: #fff; }
+.md-typeset .mld-quiz button:is(:hover, :focus-visible):not(:disabled) { transform: translateX(-.4rem); }
+.md-typeset .mld-quiz button:disabled { cursor: default; opacity: 1; }
+.md-typeset .mld-quiz button.right { background: #13763f; color: #fff !important; }
+.md-typeset .mld-quiz button.right::after { content: "  ✔"; font-weight: 700; }
+.md-typeset .mld-quiz button.wrong { background: #a31621; color: #fff !important; }
+.md-typeset .mld-quiz button.wrong::after { content: "  ✘"; font-weight: 700; }
+.md-typeset .mld-quiz .why { display: none; margin: 1rem 0 0; font-size: .8rem; }
 .md-typeset .mld-quiz .why.shown { display: block; }
+.md-typeset .mld-quiz .why code { background: none; color: inherit; padding: 0; font-weight: 600; }
 
 /* ---------- chmod / umask calculators ---------- */
 .md-typeset .mld-chmod, .md-typeset .mld-umask {
-  margin: 1.2em 0; padding: 1rem; border-radius: 9px; border: 1px solid var(--vz-line); background: var(--vz-bg);
+  margin: 1.2em 0; padding: 1rem; border-radius: 0; border: 1px solid var(--vz-line); background: var(--vz-bg);
   direction: ltr; text-align: left; font-size: .74rem;
 }
 .mld-chmod__grid { display: grid; grid-template-columns: 8rem repeat(3, 1fr) 3rem; gap: .4rem; align-items: center; }
@@ -119,17 +119,17 @@
 .mld-chmod__grid label { display: flex; justify-content: center; }
 .mld-chmod__grid input, .mld-chmod__special input { display: none; }
 .mld-chmod__grid label i {
-  width: 2.6rem; height: 2rem; display: grid; place-items: center; border-radius: 9px; cursor: pointer;
+  width: 2.6rem; height: 2rem; display: grid; place-items: center; border-radius: 0; cursor: pointer;
   font-style: normal; font-family: var(--md-code-font-family); font-weight: 700; color: var(--vz-muted);
   background: var(--vz-panel); border: 1px solid var(--vz-line); transition: all .15s;
 }
 .mld-chmod__grid input:checked + i { color: var(--vz-bg); background: var(--vz-accent); border-color: var(--vz-accent); }
 .mld-chmod__digit { text-align: center; font-family: var(--md-code-font-family); font-size: 1.1rem; font-weight: 800; color: var(--vz-accent); }
 .mld-chmod__special { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-top: .7rem; color: var(--vz-muted); }
-.mld-chmod__special label { cursor: pointer; padding: .15rem .55rem; border-radius: 9px; border: 1px solid var(--vz-line); color: var(--vz-text); }
+.mld-chmod__special label { cursor: pointer; padding: .15rem .55rem; border-radius: 0; border: 1px solid var(--vz-line); color: var(--vz-text); }
 .mld-chmod__special label:has(input:checked) { border-color: var(--vz-kernel-s); color: var(--vz-kernel-s); font-weight: 650; }
 .mld-chmod__out { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: .8rem; }
-.mld-chmod__out > div { flex: 1; min-width: 9rem; padding: .5rem .7rem; border-radius: 9px; background: var(--vz-panel); border: 1px solid var(--vz-line); }
+.mld-chmod__out > div { flex: 1; min-width: 9rem; padding: .5rem .7rem; border-radius: 0; background: var(--vz-panel); border: 1px solid var(--vz-line); }
 .mld-chmod__out small { display: block; color: var(--vz-muted); font-size: .66rem;  }
 .mld-chmod__oct, .mld-umask__in {
   width: 5rem; font: 700 1rem var(--md-code-font-family); color: var(--vz-accent); background: transparent;
