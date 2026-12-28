@@ -11,7 +11,7 @@
 @font-face { font-family: "Plex Mono"; src: url("fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 
 /* =========================================================================
-   OopsIT: a wall of flat colour panels, and dots (oi-dots.js) that draw on them.
+   OopsIT: a wall of flat colour panels, and icons (oi-icons.js) that live on them.
    Each course owns: --tile (its panel, same in both themes), --on (text on the panel)
    and --tool (the same hue tuned for text on the page background).
    ========================================================================= */
@@ -88,10 +88,10 @@ body, [data-section] { --tile: #131316; --on: #fff; }
 [data-md-color-scheme="slate"][data-section="vector-db"]  { --tool: #e0a878; }
 body[data-md-color-scheme] { --md-typeset-a-color: var(--tool); --vz-accent: var(--tool); }
 
-/* the dots sit above the page and below the header, search and drawer */
-.oi-cv { top: 0; left: 0; z-index: 3; pointer-events: none; }
+/* icons fill their panel, under its text */
+.oi-icon { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.oi-cell > :not(.oi-icon) { position: relative; z-index: 1; }
 .oi-veil { position: fixed; inset: 0; z-index: 2; display: none; pointer-events: none; }
-@media screen and (max-width: 76.1875em) { .oi-cv { z-index: 1; } }
 
 /* ---------- header ---------- */
 .md-header, .md-header--shadow { box-shadow: none; background: var(--md-default-bg-color); }
@@ -165,7 +165,7 @@ html:not(.oi-in) .oi-logo .it { animation: oi-drop 1.5s .35s both; }         /* 
     position: fixed; top: var(--oi-head) !important; left: 0; bottom: 0; width: var(--oi-pan); height: auto; padding: 0; align-self: stretch;
     display: flex; flex-direction: column; background: var(--tile); color: var(--on); transition: background .4s;
   }
-  .oi-side { flex: 0 0 44%; }
+  .oi-side { flex: 0 0 44%; position: relative; }
   [data-page="course"] .oi-side { flex-basis: 54%; }
   .md-sidebar--primary .md-sidebar__scrollwrap { flex: 1; height: auto !important; min-height: 0; margin: 0; scrollbar-gutter: auto; scrollbar-color: var(--on) transparent; scrollbar-width: thin; }
   .md-sidebar--primary .md-sidebar__inner { padding: 0 1.1rem 1rem !important; }
@@ -187,13 +187,13 @@ html:not(.oi-in) .oi-logo .it { animation: oi-drop 1.5s .35s both; }         /* 
 .md-sidebar--secondary .md-nav { font-size: .68rem; }
 .md-sidebar--secondary { background: none; }
 
-/* small screens: a banner for the dots, and a row of colours to change course */
+/* small screens: a banner for the icon, and a row of colours to change course */
 @media screen and (max-width: 76.1875em) {
   .md-main__inner { margin-top: 0; }
   .oi-strip { display: flex; margin: 0 calc(-1 * var(--oi-pad)); }
   .md-typeset .oi-strip a { flex: 1; height: 44px; background: var(--tile); }
   .md-typeset .oi-strip a[aria-current] { box-shadow: inset 0 0 0 5px var(--on); }
-  .oi-pan { height: 34vh; margin: 0 calc(-1 * var(--oi-pad)) 1.4rem; background: var(--tile); }
+  .oi-pan { position: relative; height: 34vh; margin: 0 calc(-1 * var(--oi-pad)) 1.4rem; background: var(--tile); }
   [data-page="lesson"] .oi-pan { height: 27vh; }
   .md-content__inner > .md-tags { display: none !important; }
 }
@@ -283,14 +283,16 @@ html:not(.oi-in) .oi-logo .it { animation: oi-drop 1.5s .35s both; }         /* 
 .oi-cell:is(.big, :focus-visible) .d { opacity: 1; transform: none; }
 .md-typeset .oi-cell:focus-visible { outline: .2rem solid var(--on); outline-offset: -.45rem; }
 .md-typeset .oi-title { grid-column: span 2; background: var(--md-default-bg-color); }
-.md-typeset .oi-title h1 { margin: auto 0 0; font-weight: 900; font-size: clamp(1rem, 1.7vw, 1.5rem); line-height: 1.4; }
+.oi-title .oi-logo { height: clamp(3.2rem, 8vw, 6.4rem); max-width: 100%; margin: auto auto auto 0; align-self: flex-end; color: var(--md-default-fg-color); direction: ltr; }
+[data-page="home"] .md-header .md-logo { visibility: hidden; }        /* the big one is right below */
+.md-typeset .oi-title h1 { margin: 0; font-weight: 900; font-size: clamp(1rem, 1.7vw, 1.5rem); line-height: 1.4; }
 @media screen and (max-width: 60em) { .oi-wall { grid-template: 12rem / repeat(3, 1fr); grid-auto-rows: 10.5rem; height: auto; } .md-typeset .oi-title { grid-column: 1 / -1; } .oi-cell:last-child { grid-column: 1 / -1; } }
 @media screen and (max-width: 720px) { .oi-wall { grid-template: 11rem / repeat(2, 1fr); grid-auto-rows: 9.4rem; } .oi-cell:last-child { grid-column: auto; } .oi-cell .d { display: none; } .md-typeset .oi-cell { padding: .5rem .7rem; } }
 @media (prefers-reduced-motion: reduce) { .oi-cell, .oi-wall, .oi-cell .d { animation: none !important; transition: none; } }
 
 /* ---------- print ---------- */
 @media print {
-  .oi-cv, .oi-pan, .oi-strip, .md-header, .md-tabs, .md-sidebar, .md-footer, .md-path, .md-clipboard, .md-source-file { display: none !important; }
+  .oi-pan, .oi-strip, .md-header, .md-tabs, .md-sidebar, .md-footer, .md-path, .md-clipboard, .md-source-file { display: none !important; }
   .md-content, .md-main__inner { margin: 0 !important; }
   .md-typeset :is(.admonition.abstract, h2#quick-recap + ul, .mld-quiz) { background: none; color: #000; }
   .md-typeset { font-size: 9.5pt; color: #000; }

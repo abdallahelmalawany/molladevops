@@ -2,9 +2,11 @@
 
 Add a lesson to the nav and its course's count updates by itself.
 To add a course: put it in the nav, add it below, give it colours in assets/extra.css
-and a drawing in assets/oi-dots.js.
+and an icon in assets/oi-icons.js.
 """
 from html import escape
+from pathlib import Path
+import re
 
 # folder: (name, Arabic description)
 COURSES = {
@@ -43,13 +45,19 @@ def lessons(n):
     return f"{n} دروس" if 3 <= n <= 10 else f"{n} درس"
 
 
+def wordmark():
+    """The animated logo, from the same partial the header uses."""
+    svg = (Path(__file__).parent.parent / "overrides/partials/logo.html").read_text(encoding="utf-8")
+    return re.sub(r"\{#.*?#\}|\s*\n\s*", "", svg, flags=re.S)
+
+
 def draw_wall(nav):
     counts = lesson_counts(nav)
     cells = "".join(
         f'<a class="oi-cell" href="{folder}/" data-c="{folder}" data-section="{folder}"><span class="n">{escape(name)}</span>'
         f'<span class="d">{lessons(counts[folder])}. {desc}</span></a>'
         for folder, (name, desc) in COURSES.items())
-    return f'<div class="oi-cell oi-title"><h1>كل كورس بيرسم نفسه.</h1></div>{cells}'
+    return f'<div class="oi-cell oi-title">{wordmark()}<h1>كورسات DevOps و ML بالعربي، من الأول لحد الـ production.</h1></div>{cells}'
 
 
 def on_page_markdown(markdown, page, config, files):

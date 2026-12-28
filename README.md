@@ -19,7 +19,7 @@ One-time setup: **Repo → Settings → Pages → Build and deployment → Sourc
 
 1. Create a folder: `docs/<tool>/` with an `index.md` (overview) and one Markdown file per topic.
 2. Add the tool to the `nav:` section of `mkdocs.yml` (copy the Terraform block as a template).
-3. Add it to `COURSES` in `hooks/course_map.py` (home-page panel), give it colours in `docs/assets/extra.css`, and a drawing plus lesson icons in `docs/assets/oi-dots.js`.
+3. Add it to `COURSES` in `hooks/course_map.py` (home-page panel), give it colours in `docs/assets/extra.css`, and an icon plus lesson icons in `docs/assets/oi-icons.js`.
 4. Commit and push — the site rebuilds automatically.
 
 ## Structure
@@ -28,7 +28,7 @@ One-time setup: **Repo → Settings → Pages → Build and deployment → Sourc
 docs/
 ├── index.md              # Home page (the wall is built by hooks/course_map.py)
 ├── assets/extra.css      # Colours and layout
-├── assets/oi-dots.js     # The dots: course drawings and lesson icons
+├── assets/oi-icons.js    # Course and lesson icons (solid shapes with the logo's eyes)
 ├── assets/mld-viz.*      # Animated terminals, step diagrams, quizzes
 └── terraform/            # One folder per tool
     ├── index.md

@@ -109,7 +109,7 @@ extra_css:
 extra_javascript:
   - assets/extra.js
   - assets/mld-viz.js
-  - assets/oi-dots.js
+  - assets/oi-icons.js
 
 not_in_nav: |
   /tags.md
