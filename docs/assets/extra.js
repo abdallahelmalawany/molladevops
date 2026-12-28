@@ -166,3 +166,30 @@ if (typeof document$ !== "undefined") {
 } else {
   document.addEventListener("DOMContentLoaded", mldSetSection);
 }
+
+// ---------------------------------------------------------------------------
+// The wordmark's eyes: they follow the pointer, and look around when it rests.
+// ---------------------------------------------------------------------------
+(function () {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var root = document.documentElement, last = 0, queued = false, px = 0, py = 0;
+  function look(x, y) {
+    var d = Math.hypot(x, y) || 1, r = Math.min(4.6, d / 14);
+    root.style.setProperty("--look-x", (x / d * r).toFixed(2) + "px");
+    root.style.setProperty("--look-y", (y / d * r).toFixed(2) + "px");
+  }
+  addEventListener("pointermove", function (e) {
+    px = e.clientX; py = e.clientY; last = Date.now();
+    if (queued) return; queued = true;
+    requestAnimationFrame(function () {
+      queued = false;
+      var logo = document.querySelector(".md-header .oi-logo"); if (!logo) return;
+      var b = logo.getBoundingClientRect(); look(px - b.left - b.width * .22, py - b.top - b.height * .55);
+    });
+  }, { passive: true });
+  setInterval(function () {
+    if (document.hidden || Date.now() - last < 4000) return;
+    var a = Math.random() * 6.28; look(Math.cos(a) * 90, Math.sin(a) * 60);
+  }, 1700);
+  setTimeout(function () { root.classList.add("oi-in"); }, 2600);
+})();

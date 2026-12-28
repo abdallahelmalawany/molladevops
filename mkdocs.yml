@@ -9,9 +9,9 @@ copyright: "&copy; Abdallah Elmalawany — OopsIT"
 
 theme:
   name: material
+  custom_dir: overrides   # partials/logo.html: the animated wordmark
   language: en
-  logo: assets/logo.svg
-  favicon: assets/logo.svg
+  favicon: assets/logo.svg   # the surprised face
   font: false          # self-hosted in assets/extra.css
   icon:
     repo: fontawesome/brands/github
