@@ -97,7 +97,7 @@ body[data-md-color-scheme] { --md-typeset-a-color: var(--tool); --vz-accent: var
 .md-header, .md-header--shadow { box-shadow: none; background: var(--md-default-bg-color); }
 .md-header__inner { height: var(--oi-head); max-width: none; padding: 0 .6rem; }
 .md-header__title { font-family: var(--oi-display); font-weight: 900; margin-inline-start: .2rem; }
-.md-header__button.md-logo img { height: 1.6rem; width: auto; }
+.md-header__button.md-logo img { height: 1.9rem; width: auto; }
 .md-search__form { border-radius: 0; background: var(--oi-soft); }
 .md-search__form:hover { background: var(--oi-rule); }
 .md-search__input::placeholder, .md-search__input + .md-search__icon { color: var(--md-default-fg-color--light); }
