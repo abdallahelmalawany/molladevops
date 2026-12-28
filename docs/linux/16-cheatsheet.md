@@ -78,6 +78,7 @@ tags:
 | Status | `ip -br addr` · `ip route` · `ss -tlnp` |
 | Static IP | `nmcli con add con-name X type ethernet ifname IF ipv4.method manual ipv4.addresses A/P ipv4.gateway G ipv4.dns D` |
 | طبّق | `nmcli con mod X …` ثم `nmcli con up X` |
+| نسيت الـ options | `nmtui` ثم `nmcli con up X` |
 | Hostname | `hostnamectl set-hostname NAME` |
 | DNS test | `getent hosts NAME` · `dig NAME` |
 | Keys | `ssh-keygen -t ed25519` · `ssh-copy-id user@host` |

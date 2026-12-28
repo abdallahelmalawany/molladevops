@@ -13,7 +13,7 @@ tags:
 !!! abstract "الدرس ده في 30 ثانية"
     - أي جهاز محتاج 4 حاجات: **IP address**، **prefix (netmask)**، **gateway**، **DNS**.
     - `ip addr` و `ip route` و `ss -tln` بيعرضوا الحالة **دلوقتي**.
-    - `nmcli` بيعدّل الإعدادات **الدائمة** (NetworkManager).
+    - `nmcli` (أوامر) و `nmtui` (menus) بيعدّلوا الإعدادات **الدائمة** (NetworkManager).
     - فرّق بين الـ **device** (الكارت) والـ **connection** (الـ profile بتاع الإعدادات).
     - مشكلة network؟ امشي من تحت لفوق: link ← IP ← gateway ← DNS ← port.
 
@@ -105,7 +105,6 @@ Wired connection 1  7c0f6a02-31dd-3e1b-9d8c-5d3f4b2f6a10  ethernet  enp1s0</pre>
 | `nmcli con up NAME` | **طبّق** |
 | `nmcli con mod NAME connection.autoconnect yes` | مع الـ boot |
 | `nmcli con reload` | بعد ما تعدّل الملف بإيدك |
-| `nmtui` | نفس الشغل بـ menus — مسموح في الامتحان |
 
 !!! danger "أشهر غلطتين"
     1. غيرت الـ IP ونسيت **`ipv4.method manual`** — هيفضل ياخد من الـ DHCP كمان.
@@ -115,7 +114,74 @@ Wired connection 1  7c0f6a02-31dd-3e1b-9d8c-5d3f4b2f6a10  ethernet  enp1s0</pre>
 
 الملفات: على RHEL 9 و 10 في `/etc/NetworkManager/system-connections/*.nmconnection`. على RHEL 8 القديم في `/etc/sysconfig/network-scripts/ifcfg-*`.
 
-## 4. Hostname والأسماء
+## 4. `nmtui`: نفس الشغل بـ menus
+
+مش فاكر أسماء الـ options بتاعة `nmcli`؟ `nmtui` بيوريك الخانات وإنت تملاها. شغال من الـ terminal ومن SSH، ومش محتاج GUI. ومسموح في الامتحان.
+
+```bash
+sudo dnf install -y NetworkManager-tui      # if the command is missing
+sudo nmtui                                  # the main menu
+sudo nmtui edit lab                         # or go straight to one profile
+```
+
+القايمة: **Edit a connection** (الـ profiles) · **Activate a connection** (شغّل واقفل) · **Set system hostname**.
+
+IP ثابت في 4 خطوات:
+
+<div class="mld-stepper" data-interval="3600">
+<svg viewBox="0 0 720 330" role="img" aria-label="Filling in the nmtui edit screen">
+<g><rect class="vz-box" x="20" y="15" width="680" height="300" rx="3"/>
+<text class="vz-label vz-mono" x="360" y="42" text-anchor="middle">Edit Connection</text>
+<text class="vz-label vz-mono" x="200" y="78" text-anchor="end">Profile name</text><text class="vz-label vz-mono" x="220" y="78">lab</text>
+<text class="vz-label vz-mono" x="200" y="104" text-anchor="end">Device</text><text class="vz-label vz-mono" x="220" y="104">enp1s0</text>
+<text class="vz-label vz-mono" x="40" y="142">IPv4 CONFIGURATION</text>
+<text class="vz-label vz-mono" x="60" y="284">Automatically connect</text></g>
+<g data-only="1"><text class="vz-label vz-mono" x="220" y="142">&lt;Automatic&gt;</text><text class="vz-label vz-mono" x="620" y="142">&lt;Show&gt;</text><text class="vz-label vz-mono" x="30" y="284">[ ]</text></g>
+<g data-step="2" class="keep"><rect class="vz-box vz-kernel" x="215" y="124" width="92" height="26" rx="3"/><text class="vz-label vz-mono" x="222" y="142">&lt;Manual&gt;</text><text class="vz-label vz-mono" x="620" y="142">&lt;Hide&gt;</text></g>
+<g data-only="2"><text class="vz-label vz-mono" x="30" y="284">[ ]</text></g>
+<g data-step="3" class="keep"><rect class="vz-box vz-app" x="215" y="158" width="200" height="26" rx="3"/><text class="vz-label vz-mono" x="200" y="176" text-anchor="end">Addresses</text><text class="vz-label vz-mono" x="222" y="176">172.25.250.111/24</text>
+<rect class="vz-box vz-app" x="215" y="188" width="200" height="26" rx="3"/><text class="vz-label vz-mono" x="200" y="206" text-anchor="end">Gateway</text><text class="vz-label vz-mono" x="222" y="206">172.25.250.254</text>
+<rect class="vz-box vz-app" x="215" y="218" width="200" height="26" rx="3"/><text class="vz-label vz-mono" x="200" y="236" text-anchor="end">DNS servers</text><text class="vz-label vz-mono" x="222" y="236">172.25.250.220</text>
+<text class="vz-label" style="fill:var(--vz-accent)" x="435" y="176">do not forget the /24</text></g>
+<g data-only="3"><text class="vz-label vz-mono" x="30" y="284">[ ]</text></g>
+<g data-step="4" class="keep"><text class="vz-label vz-mono" x="30" y="284">[X]</text><rect class="vz-box vz-shell" x="612" y="266" width="60" height="28" rx="3"/><text class="vz-label vz-mono" x="642" y="285" text-anchor="middle">&lt;OK&gt;</text></g>
+</svg>
+<ol class="mld-captions">
+<li><b>Edit a connection</b> ← اختار الـ profile. الـ IPv4 لسه <code>Automatic</code>، يعني DHCP.</li>
+<li>على <code>Automatic</code> اضغط Enter واختار <b>Manual</b>. وبعدين <b>Show</b> علشان الخانات تظهر.</li>
+<li>املا الـ address <b>ومعاه الـ prefix</b>، والـ gateway والـ DNS. (<code>Add...</code> بيزوّد سطر.)</li>
+<li>علّم على <b>Automatically connect</b> بـ Space، و <b>OK</b>. كده اتحفظ، <b>بس لسه ماتطبقش</b>.</li>
+</ol>
+</div>
+
+التنقل: الأسهم أو `Tab` · `Enter` يفتح ويختار · `Space` يعلّم · `Esc` يرجع.
+
+<div class="mld-term" data-title="after saving in nmtui" data-prompt="[root@servera ~]#">
+<pre class="cmd">nmcli con up lab</pre>
+<pre class="note">nmtui saved the profile, this applies it</pre>
+<pre class="cmd">nmcli -f ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns con show lab</pre>
+<pre class="out">ipv4.method:                            manual
+ipv4.addresses:                         172.25.250.111/24
+ipv4.gateway:                           172.25.250.254
+ipv4.dns:                               172.25.250.220</pre>
+</div>
+
+أو من `nmtui` نفسه: **Activate a connection** ← `Deactivate` ثم `Activate`. (على SSH استخدم `nmcli con up`: الـ Deactivate هيقطع عليك.)
+
+<div class="mld-quiz" data-answer="1">
+<p class="q">غيّرت الـ IP في <code>nmtui</code> وعملت OK، و <code>ip addr</code> لسه القديم. ليه؟</p>
+<button>nmtui مابيحفظش</button>
+<button>اتحفظ في الـ profile بس. محتاج <code>nmcli con up</code></button>
+<button>لازم reboot</button>
+<p class="why">نفس قاعدة <code>nmcli con mod</code>: حفظ ثم تطبيق. الاتنين بيعدّلوا نفس الملف في <code>system-connections</code>.</p>
+</div>
+
+| | `nmcli` | `nmtui` |
+|---|---|---|
+| سريع وتكتبه في script | أيوه | لأ |
+| مش فاكر الـ options | `man nmcli-examples` | قدامك كلها |
+
+## 5. Hostname والأسماء
 
 ```bash
 sudo hostnamectl set-hostname servera.lab.example.com   # permanent → /etc/hostname
@@ -127,7 +193,7 @@ dig www.redhat.com                                      # asks DNS directly (pac
 - `/etc/hosts` بيتشاف **قبل** الـ DNS (الترتيب في `/etc/nsswitch.conf`).
 - ماتعدلش `/etc/resolv.conf` بإيدك — NetworkManager هيمسح تعديلك. استخدم `nmcli … ipv4.dns`.
 
-## 5. "النت مش شغال": امشي من تحت لفوق
+## 6. "النت مش شغال": امشي من تحت لفوق
 
 <div class="mld-stepper" data-interval="2600">
 <svg viewBox="0 0 720 270" role="img" aria-label="Network troubleshooting ladder">
@@ -180,12 +246,13 @@ dig www.redhat.com                                      # asks DNS directly (pac
 - [x] IP + prefix + gateway + DNS.
 - [x] `ip addr` · `ip route` · `ss -tlnp` (الحالة دلوقتي).
 - [x] `nmcli con add/mod/up` (دائم) — وماتنساش `ipv4.method manual` و `con up`.
+- [x] `nmtui` لو نسيت الـ options، وبعده `nmcli con up`.
 - [x] `hostnamectl set-hostname`، و `/etc/hosts` قبل الـ DNS.
 - [x] troubleshooting من تحت لفوق.
 
 ## Resources
 
-- `man 1 nmcli` · `man 7 nmcli-examples` (**مليان أمثلة جاهزة**) · `man 8 ip` · `man 8 ss`
+- `man 1 nmcli` · `man 1 nmtui` · `man 7 nmcli-examples` (**مليان أمثلة جاهزة**) · `man 8 ip` · `man 8 ss`
 - [NetworkManager documentation](https://networkmanager.dev/docs/)
 
 Previous: [11 · Logs](11-logs.md) · Next: [13 · Software packages](13-software.md)

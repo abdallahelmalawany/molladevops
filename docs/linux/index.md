@@ -31,7 +31,7 @@ tags:
 | 09 | [Services & systemd](09-services.md) | boot، start vs enable، unit files |
 | 10 | [SSH](10-ssh.md) | keys handshake، hardening بأمان |
 | 11 | [Logs & time](11-logs.md) | journald، rsyslog، chrony |
-| 12 | [Networking](12-networking.md) | رحلة الـ packet، `nmcli`، troubleshooting |
+| 12 | [Networking](12-networking.md) | رحلة الـ packet، `nmcli` و `nmtui`، troubleshooting |
 | 13 | [Software packages](13-software.md) | `dnf`، `rpm`، repositories |
 | 14 | [File systems, search & archives](14-filesystems.md) | mount، disk full، `find`، `tar`، `rsync` |
 | 15 | [Support tools & review labs](15-review.md) | Cockpit، sos، **5 labs** بشكل الـ RHCSA |
